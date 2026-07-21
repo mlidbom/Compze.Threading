@@ -1,4 +1,4 @@
-namespace Compze.Threading.Interprocess;
+namespace Compze.Threading.Interprocess.Internal;
 
 /// <summary>
 /// A cross-process signaling mechanism backed by an <see cref="InterprocessChangeCounter"/>.

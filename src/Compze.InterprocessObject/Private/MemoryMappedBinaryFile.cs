@@ -2,7 +2,7 @@ using System.IO.MemoryMappedFiles;
 using Compze.Contracts;
 using Compze.Internals.SystemCE.IOCE;
 
-namespace Compze.InterprocessObject;
+namespace Compze.InterprocessObject.Private;
 
 class MemoryMappedBinaryFile : IBinaryFile
 {
