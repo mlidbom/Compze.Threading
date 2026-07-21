@@ -1,4 +1,4 @@
-namespace Compze.Threading.Utilities;
+namespace Compze.Threading._private.Utilities;
 
 static class CompzeEnvironment
 {

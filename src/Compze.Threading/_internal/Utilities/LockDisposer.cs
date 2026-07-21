@@ -1,6 +1,6 @@
 using Compze.Contracts;
 
-namespace Compze.Threading.Utilities;
+namespace Compze.Threading._internal.Utilities;
 
 ///<summary>Simple utility class that calls the supplied action when the instance is disposed. Implements all lock token interfaces so it can be returned as any of them.</summary>
 class LockDisposer : ILock, IReadLock, IUpdateLock
