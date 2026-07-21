@@ -1,7 +1,7 @@
 using System.IO.MemoryMappedFiles;
 using System.Runtime.CompilerServices;
 
-namespace Compze.Threading.Interprocess.Internal;
+namespace Compze.Threading.Interprocess._internal;
 
 class InterprocessChangeCounter : IDisposable
 {

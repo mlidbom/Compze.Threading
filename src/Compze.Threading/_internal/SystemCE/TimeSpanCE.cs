@@ -1,4 +1,4 @@
-namespace Compze.Threading.Internal.SystemCE;
+namespace Compze.Threading._internal.SystemCE;
 
 static class TimeSpanCE
 {
