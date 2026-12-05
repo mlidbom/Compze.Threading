@@ -15,10 +15,23 @@ public class When_deleting_a_shared_object
       var first = Open(directory);
       using var second = Open(directory);
       first.Update(it => it.Name = "Previous");
+      second.Read(it => it.Name).Must().Be("Previous");
       first.Dispose();
       first.Delete();
       using var recreated = Open(directory);
       second.Read(it => it.Name).Must().Be("Default");
+   }
+
+   [XF] public void an_instance_already_open_finds_no_file_until_the_object_is_created_again()
+   {
+      using var temporaryDirectory = new TemporaryDirectory();
+      var directory = temporaryDirectory.Directory;
+      using var deleter = Open(directory);
+      using var reader = Open(directory);
+      deleter.Update(it => it.Name = "Previous");
+      reader.Read(it => it.Name).Must().Be("Previous");
+      deleter.Delete();
+      MustActions.Invoking(() => reader.Read(it => it.Name)).Must().Throw<FileNotFoundException>();
    }
 
    [XF] public void a_file_held_against_deletion_on_windows_reports_the_sharing_violation_and_keeps_its_value()
