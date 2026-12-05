@@ -1,7 +1,5 @@
 using System.Runtime.CompilerServices;
-using System.Transactions;
 using Compze.Contracts;
-using Compze.Internals.SystemCE.TransactionsCE.Testing;
 using Compze.Threading.Exceptions;
 
 namespace Compze.Threading.Testing;
@@ -54,11 +52,4 @@ public partial interface IThreadGate
 
    ///<summary>Injects an action that throws <paramref name="exception"/> when threads exit <see cref="IThreadGateVisitor.AwaitPassThrough()"/>.</summary>
    IThreadGate ThrowPostPassThrough(Exception exception) => SetPostPassThroughAction(_ => throw exception);
-
-   ///<summary>Fails the transaction of threads calling <see cref="IThreadGateVisitor.AwaitPassThrough()"/> with <paramref name="exception"/> on prepare.</summary>
-   IThreadGate FailTransactionOnPreparePostPassThrough(Exception exception) => SetPostPassThroughAction(_ =>
-   {
-      State.NotNull(Transaction.Current);
-      Transaction.Current.FailOnPrepare(exception);
-   });
 }

@@ -1,15 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Nullable>enable</Nullable>
-    <Version>0.9.2-alpha</Version>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Compze.Contracts\Compze.Contracts.csproj" />
     <ProjectReference Include="..\Compze.Underscore\Compze.Underscore.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Compze.Internals.Logging" Version="0.9.1-alpha" />
-    <PackageReference Include="Compze.Internals.SystemCE" Version="0.19.0-internal" />
     <ProjectReference Include="..\Compze.Threading\Compze.Threading.csproj" />
   </ItemGroup>
 </Project>

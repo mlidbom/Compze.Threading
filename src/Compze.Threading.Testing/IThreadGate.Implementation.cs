@@ -1,6 +1,5 @@
 using Compze.Contracts;
-using Compze.Internals.Logging;
-using Compze.Internals.SystemCE.ThreadingCE;
+using Compze.Threading.Testing._private;
 using Compze.Threading.Tasks;
 using Compze.Threading.Exceptions;
 using System.Runtime.CompilerServices;
@@ -21,23 +20,23 @@ public partial interface IThreadGate
 
       public IReadOnlyList<ThreadSnapshot> PassedThrough => _monitor.Read(() => _passedThreads.ToList());
 
-      public IThreadGate Open() => _monitor.Update(() => LogMethodEntryExit(() =>
+      public IThreadGate Open() => _monitor.Update(() =>
       {
          IsOpen = true;
          _singlePass = null;
-      })).__(this);
+      }).__(this);
 
-      public IThreadGate Close() => _monitor.Update(() => LogMethodEntryExit(() =>
+      public IThreadGate Close() => _monitor.Update(() =>
       {
          IsOpen = false;
-      })).__(this);
+      }).__(this);
 
-      public IThreadGate SetPostPassThroughAction(Action<ThreadSnapshot> action) => _monitor.Update(() => LogMethodEntryExit(() =>
+      public IThreadGate SetPostPassThroughAction(Action<ThreadSnapshot> action) => _monitor.Update(() =>
       {
          _postPassThroughAction = action;
-      })).__(this);
+      }).__(this);
 
-      public ThreadSnapshot AwaitLetOneThreadPassThrough(CancellationToken cancellationToken = default) => LogMethodEntryExit(() =>
+      public ThreadSnapshot AwaitLetOneThreadPassThrough(CancellationToken cancellationToken = default)
       {
          var pass = _monitor.Update(OpenForOnePass, cancellationToken);
          try
@@ -48,9 +47,9 @@ public partial interface IThreadGate
          {
             WithdrawIfStillOpen(pass);
          }
-      });
+      }
 
-      public Task<ThreadSnapshot> AwaitLetOneThreadPassThroughAsync(CancellationToken cancellationToken = default) => LogMethodEntryExitAsync(async () =>
+      public async Task<ThreadSnapshot> AwaitLetOneThreadPassThroughAsync(CancellationToken cancellationToken = default)
       {
          var pass = _monitor.Update(OpenForOnePass, cancellationToken);
          try
@@ -61,86 +60,73 @@ public partial interface IThreadGate
          {
             WithdrawIfStillOpen(pass);
          }
-      });
+      }
 
       public bool TryAwait(Func<IThreadGate, bool> condition, WaitTimeout? timeout, CancellationToken cancellationToken, [CallerArgumentExpression(nameof(condition))] string? conditionExpression = null!) =>
-         _monitor.Read(() => LogMethodEntryExit(() => _monitor.TryAwait(() => condition(this), cancellationToken, waitTimeout: timeout),
-                                                message: $"condition: '{conditionExpression}'",
-                                                logResult: true), cancellationToken);
+         _monitor.Read(() => _monitor.TryAwait(() => condition(this), cancellationToken, waitTimeout: timeout), cancellationToken);
 
       public Task<bool> TryAwaitAsync(Func<IThreadGate, bool> condition, WaitTimeout? timeout, CancellationToken cancellationToken, [CallerArgumentExpression(nameof(condition))] string? conditionExpression = null!) =>
-         LogMethodEntryExitAsync(() => _monitor.TryAwaitAsync(() => condition(this), cancellationToken, waitTimeout: timeout),
-                                 message: $"condition: '{conditionExpression}'",
-                                 logResult: true);
+         _monitor.TryAwaitAsync(() => condition(this), cancellationToken, waitTimeout: timeout);
 
       public TResult ExecuteWithExclusiveLockWhen<TResult>(Func<IThreadGate, bool> condition, Func<TResult> func, CancellationToken cancellationToken = default, WaitTimeout? timeout = null, [CallerArgumentExpression(nameof(condition))] string? conditionExpression = null!)
-         => _monitor.Update(() => LogMethodEntryExit(() =>
-                                                     {
-                                                        try
-                                                        {
-                                                           using(_monitor.TakeUpdateLockWhen(() => condition(this), cancellationToken, waitTimeout: timeout))
-                                                           {
-                                                              return func();
-                                                           }
-                                                        }
-                                                        catch(AwaitingConditionTimeoutException parentException)
-                                                        {
-                                                           throw TimedOutAwaiting(conditionExpression, parentException);
-                                                        }
-                                                     },
-                                                     message: $"condition: '{conditionExpression}'"), cancellationToken);
+         => _monitor.Update(() =>
+         {
+            try
+            {
+               using(_monitor.TakeUpdateLockWhen(() => condition(this), cancellationToken, waitTimeout: timeout))
+               {
+                  return func();
+               }
+            }
+            catch(AwaitingConditionTimeoutException parentException)
+            {
+               throw TimedOutAwaiting(conditionExpression, parentException);
+            }
+         }, cancellationToken);
 
-      public Task<TResult> ExecuteWithExclusiveLockWhenAsync<TResult>(Func<IThreadGate, bool> condition, Func<TResult> func, CancellationToken cancellationToken = default, WaitTimeout? timeout = null, [CallerArgumentExpression(nameof(condition))] string? conditionExpression = null!)
-         => LogMethodEntryExitAsync(async () =>
-                                    {
-                                       try
-                                       {
-                                          return await _monitor.UpdateWhenAsync(() => condition(this), func, cancellationToken, waitTimeout: timeout).caf();
-                                       }
-                                       catch(AwaitingConditionTimeoutException parentException)
-                                       {
-                                          throw TimedOutAwaiting(conditionExpression, parentException);
-                                       }
-                                    },
-                                    message: $"condition: '{conditionExpression}'");
+      public async Task<TResult> ExecuteWithExclusiveLockWhenAsync<TResult>(Func<IThreadGate, bool> condition, Func<TResult> func, CancellationToken cancellationToken = default, WaitTimeout? timeout = null, [CallerArgumentExpression(nameof(condition))] string? conditionExpression = null!)
+      {
+         try
+         {
+            return await _monitor.UpdateWhenAsync(() => condition(this), func, cancellationToken, waitTimeout: timeout).caf();
+         }
+         catch(AwaitingConditionTimeoutException parentException)
+         {
+            throw TimedOutAwaiting(conditionExpression, parentException);
+         }
+      }
 
       public Unit AwaitPassThrough(CancellationToken cancellationToken)
       {
          using var gate = BeginVisit(cancellationToken);
-         return LogMethodEntryExit(() =>
+         var passingThread = new ThreadSnapshot();
+         _monitor.Update(() => _queuedThreads.AddLast(passingThread));
+         try
          {
-            var passingThread = new ThreadSnapshot();
-            _monitor.Update(() => _queuedThreads.AddLast(passingThread));
-            try
-            {
-               using(_monitor.TakeUpdateLockWhen(() => IsOpen, cancellationToken)) PassThrough(passingThread);
-            }
-            catch
-            {
-               _queuedThreads.Remove(passingThread);
-               throw;
-            }
-         });
+            using(_monitor.TakeUpdateLockWhen(() => IsOpen, cancellationToken)) PassThrough(passingThread);
+         }
+         catch
+         {
+            _queuedThreads.Remove(passingThread);
+            throw;
+         }
+         return unit;
       }
 
       public async Task AwaitPassThroughAsync(CancellationToken cancellationToken)
       {
          //Taken before the first await, so it records the caller's state, such as its ambient transaction.
          var passingThread = new ThreadSnapshot();
-         await LogMethodEntryExitAsync(async () =>
+         using(BeginVisit(cancellationToken)) _queuedThreads.AddLast(passingThread);
+         try
          {
-            using(BeginVisit(cancellationToken)) _queuedThreads.AddLast(passingThread);
-            try
-            {
-               await _monitor.UpdateWhenAsync(() => IsOpen, () => PassThrough(passingThread), cancellationToken).caf();
-            }
-            catch
-            {
-               _monitor.Update(() => _queuedThreads.Remove(passingThread));
-               throw;
-            }
-            return unit;
-         }).caf();
+            await _monitor.UpdateWhenAsync(() => IsOpen, () => PassThrough(passingThread), cancellationToken).caf();
+         }
+         catch
+         {
+            _monitor.Update(() => _queuedThreads.Remove(passingThread));
+            throw;
+         }
       }
 
       ///<summary>Opens the gate for exactly one pass: the passing thread closes it again. The pass records how many threads had passed before, the index in<br/>
@@ -202,53 +188,6 @@ public partial interface IThreadGate
       }
 
       public override string ToString() => $"{{ {nameof(Name)}: {Name} {nameof(IsOpen)} : {IsOpen}, {nameof(Queued)}: {Queued}, {nameof(Passed)}: {Passed}, {nameof(Requested)}: {Requested} }}";
-
-      void LogMethodEntry(string message = "", [CallerMemberName] string method = null!)
-      {
-         var messageSection = string.IsNullOrEmpty(message) ? "" : $" {message}";
-         this.Log().Info($"Thread:{Thread.CurrentThread.GetHashCode()} Entering gate method:{Name}.{method}{messageSection}");
-      }
-
-      void LogMethodExit(string message = "", string exitInfo = "", [CallerMemberName] string method = null!)
-      {
-         var messageSection = string.IsNullOrEmpty(message) ? "" : $" {message}";
-         var exitSection = string.IsNullOrEmpty(exitInfo) ? "" : $" {exitInfo}";
-         _monitor.Read(() => this.Log().Info($"Thread:{Thread.CurrentThread.GetHashCode()} Exiting gate method:{Name}.{method}{messageSection} {this}{exitSection}"));
-      }
-
-      Unit LogMethodEntryExit(Action action, string message = "", bool logResult = false, [CallerMemberName] string method = null!) => LogMethodEntryExit(action.ToFunc(), message, logResult, method);
-
-      TResult LogMethodEntryExit<TResult>(Func<TResult> body, string message = "", bool logResult = false, [CallerMemberName] string method = null!)
-      {
-         LogMethodEntry(message, method);
-         try
-         {
-            var result = body();
-            LogMethodExit(message, logResult ? $"Result: {result}" : "", method);
-            return result;
-         }
-         catch(Exception exception)
-         {
-            this.Log().Info($"Thread:{Thread.CurrentThread.GetHashCode()} Exiting gate method:{Name}.{method} {message} Exception: {exception.GetType().Name}");
-            throw;
-         }
-      }
-
-      async Task<TResult> LogMethodEntryExitAsync<TResult>(Func<Task<TResult>> body, string message = "", bool logResult = false, [CallerMemberName] string method = null!)
-      {
-         LogMethodEntry(message, method);
-         try
-         {
-            var result = await body().caf();
-            LogMethodExit(message, logResult ? $"Result: {result}" : "", method);
-            return result;
-         }
-         catch(Exception exception)
-         {
-            this.Log().Info($"Thread:{Thread.CurrentThread.GetHashCode()} Exiting gate method:{Name}.{method} {message} Exception: {exception.GetType().Name}");
-            throw;
-         }
-      }
 
       string Name { get; }
       readonly IAwaitableMonitor _monitor;
