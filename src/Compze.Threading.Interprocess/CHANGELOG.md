@@ -4,6 +4,15 @@ All notable changes to Compze.Threading.Interprocess will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.20.0-alpha
+
+- **An interprocess object keeps its file mapped into memory for as long as an instance lives, so its reads and updates open no file.** Each read opened the file, and each update wrote a new file and renamed it over the old one. Where Windows Defender scans the folder, as it scans `%LOCALAPPDATA%`, each update and the read after it waited for a scan: 6 to 8 ms on a quiet machine, seconds under load. An update now writes the new value into the second of two slots in the file, then commits it in one 8-byte store, so a writer killed while writing still leaves the committed value.
+- **Breaking: an interprocess object's file is in format version 3, and `IInterprocessObject.FileFormatVersion` is 3.** Versions 0.17 to 0.19, of format version 2, refuse the file, as this version refuses theirs and the files of every earlier version, with an `InterprocessObjectDeserializationException`. Processes of different format versions can't share an object's file: an object shared with applications built against other versions gets a file named by `IInterprocessObject.FileFormatVersion`. `ReplaceIfUnreadable` replaces a file an earlier version wrote.
+- **The file reserves room for two values of `maxBytes`, plus a 16-byte header,** where the committed file and the staged one reserved room for one each. An instance given a larger `maxBytes` than the file has room for grows the file, and the instances that have it open map it again.
+- **Another program that opens an object's file while an instance has it open must share it for reading and writing,** with `FileShare.ReadWrite`: `File.ReadAllBytes`, which doesn't, fails on Windows meanwhile.
+- **`{file}.pending` is written only when the object creates its file,** and when `ReplaceIfUnreadable` replaces a file in a format this version can't read.
+- **Requires exact versions of the Compze packages whose internals it uses:** Compze.Threading 0.20.0-alpha (was 0.19.0-alpha). Upgrading to this version upgrades each package listed here to exactly that version, so their changelogs apply to this upgrade as well.
+
 ## 0.19.0-alpha
 
 - **Released from its own repository now, [mlidbom/Compze.Utilities](https://github.com/mlidbom/Compze.Utilities),** where it moved from Compze's with its history, with Compze.Threading, Compze.Threading.Interprocess and Compze.Threading.Testing: the release family Compze.Threading, which releases together at one version.
