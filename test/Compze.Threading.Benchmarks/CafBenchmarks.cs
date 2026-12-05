@@ -3,7 +3,7 @@ using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Configs;
 using Compze.Threading.Tasks;
 
-namespace Compze.Tests.Benchmarks.Threading;
+namespace Compze.Threading.Benchmarks;
 
 ///<summary>What an await through <see cref="ConfigureAwaitCE"/>'s caf costs, compared with the BCL's <c>ConfigureAwait(false)</c>,<br/>
 /// called directly or through an extension method, as caf was until 2026-11-28. In four situations: a task already completed;<br/>

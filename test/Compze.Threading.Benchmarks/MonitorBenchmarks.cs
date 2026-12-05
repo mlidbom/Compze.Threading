@@ -1,7 +1,6 @@
 using BenchmarkDotNet.Attributes;
-using Compze.Threading;
 
-namespace Compze.Tests.Benchmarks.Threading;
+namespace Compze.Threading.Benchmarks;
 
 ///<summary>What an <see cref="IAwaitableMonitor"/> costs: taking and releasing its locks, and creating one.</summary>
 ///<remarks>Taking and releasing a lock is on the hot path of nearly everything in Compze that is shared between threads,<br/>

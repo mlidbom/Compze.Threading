@@ -1,7 +1,6 @@
 using BenchmarkDotNet.Attributes;
-using Compze.Threading;
 
-namespace Compze.Tests.Benchmarks.Threading;
+namespace Compze.Threading.Benchmarks;
 
 ///<summary>What a <see cref="LazyCE{TValue}"/> costs: creating one and reading its value for the first time, and reading a value already created.</summary>
 ///<remarks>Code may create a <see cref="LazyCE{TValue}"/> for each of millions of objects, such as JAStudio's parser for each candidate word,<br/>
