@@ -9,20 +9,10 @@
     <InternalsVisibleTo Include="Compze.Threading.InternalSpecifications" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Compze.Contracts" Version="$(CompzeContractsVersion)" />
+    <ProjectReference Include="..\Compze.Contracts\Compze.Contracts.csproj" />
   </ItemGroup>
-  <!-- Compze.Internals.SystemCE — flex reference -->
-  <ItemGroup Condition="'$(UsePackageReference_Compze_Internals_SystemCE)' == 'true'">
-    <PackageReference Include="Compze.Internals.SystemCE" Version="*-*" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(UsePackageReference_Compze_Internals_SystemCE)' != 'true'">
-    <ProjectReference Include="..\Compze.Internals.SystemCE\Compze.Internals.SystemCE.csproj" />
-  </ItemGroup>
-  <!-- Compze.Threading — flex reference -->
-  <ItemGroup Condition="'$(UsePackageReference_Compze_Threading)' == 'true'">
-    <PackageReference Include="Compze.Threading" Version="*-*" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(UsePackageReference_Compze_Threading)' != 'true'">
+  <ItemGroup>
+    <PackageReference Include="Compze.Internals.SystemCE" Version="0.19.0-internal" />
     <ProjectReference Include="..\Compze.Threading\Compze.Threading.csproj" />
   </ItemGroup>
 </Project>

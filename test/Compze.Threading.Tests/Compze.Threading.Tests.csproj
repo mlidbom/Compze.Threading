@@ -14,38 +14,16 @@
     <PackageReference Include="xunit.v3.mtp-off" Version="4.0.3" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Compze.Contracts" Version="$(CompzeContractsVersion)" />
-    <PackageReference Include="Compze.xUnitBDD" Version="$(CompzeXUnitVersion)" />
+    <ProjectReference Include="..\..\src\Compze.Contracts\Compze.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\Compze.xUnitBDD\Compze.xUnitBDD.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Compze.Must" Version="$(CompzeMustVersion)" />
+    <ProjectReference Include="..\..\src\Compze.Must\Compze.Must.csproj" />
   </ItemGroup>
-  <!-- Compze.Internals.SystemCE — flex reference -->
-  <ItemGroup Condition="'$(UsePackageReference_Compze_Internals_SystemCE)' == 'true'">
-    <PackageReference Include="Compze.Internals.SystemCE" Version="*-*" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(UsePackageReference_Compze_Internals_SystemCE)' != 'true'">
-    <ProjectReference Include="..\..\src\Compze.Internals.SystemCE\Compze.Internals.SystemCE.csproj" />
-  </ItemGroup>
-  <!-- Compze.Tests.Infrastructure — flex reference -->
-  <ItemGroup Condition="'$(UsePackageReference_Compze_Tests_Infrastructure)' == 'true'">
-    <PackageReference Include="Compze.Tests.Infrastructure" Version="*-*" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(UsePackageReference_Compze_Tests_Infrastructure)' != 'true'">
-    <ProjectReference Include="..\Compze.Tests.Infrastructure\Compze.Tests.Infrastructure.csproj" />
-  </ItemGroup>
-  <!-- Compze.Threading — flex reference -->
-  <ItemGroup Condition="'$(UsePackageReference_Compze_Threading)' == 'true'">
-    <PackageReference Include="Compze.Threading" Version="*-*" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(UsePackageReference_Compze_Threading)' != 'true'">
-    <ProjectReference Include="..\..\src\Compze.Threading\Compze.Threading.csproj" />
-  </ItemGroup>
-  <!-- Compze.Threading.Testing — flex reference -->
-  <ItemGroup Condition="'$(UsePackageReference_Compze_Threading_Testing)' == 'true'">
-    <PackageReference Include="Compze.Threading.Testing" Version="*-*" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(UsePackageReference_Compze_Threading_Testing)' != 'true'">
+  <ItemGroup>
+    <PackageReference Include="Compze.Internals.SystemCE" Version="0.19.0-internal" />
+    <PackageReference Include="Compze.Tests.Infrastructure" Version="0.0.0-not-published-to-nuget" />
     <ProjectReference Include="..\..\src\Compze.Threading.Testing\Compze.Threading.Testing.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Threading\Compze.Threading.csproj" />
   </ItemGroup>
 </Project>

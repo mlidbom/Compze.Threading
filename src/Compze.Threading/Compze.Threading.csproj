@@ -12,7 +12,7 @@
     <InternalsVisibleTo Include="Compze.Threading.Interprocess" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Compze.Contracts" Version="$(CompzeContractsVersion)" />
-    <PackageReference Include="Compze.Underscore" Version="$(CompzeUnderscoreVersion)" />
+    <ProjectReference Include="..\Compze.Contracts\Compze.Contracts.csproj" />
+    <ProjectReference Include="..\Compze.Underscore\Compze.Underscore.csproj" />
   </ItemGroup>
 </Project>
