@@ -1,6 +1,6 @@
 # Synchronous threading operations with every thread-pool worker held
 
-Each specification runs its synchronous operation through `EveryThreadPoolThreadHeld` in the nonparallel collection. When an operation needs another actor to make progress, that actor uses a dedicated thread. A condition wait observes a false predicate before the other actor makes it true or cancels it. In Compze, its code policy `EveryThreadPoolThreadHeldNamespacePolicy` checked the namespace and that each specification reaches the pool hold; this repository's code policies don't have it yet.
+Each specification runs its synchronous operation through `EveryThreadPoolThreadHeld` in the nonparallel collection. When an operation needs another actor to make progress, that actor uses a dedicated thread. A condition wait observes a false predicate before the other actor makes it true or cancels it. `EveryThreadPoolThreadHeldNamespacePolicy` checks the namespace and that each specification reaches the pool hold.
 
 Run this checklist with `dotnet test test/Compze.Threading.Specifications --filter 'FullyQualifiedName~Compze.Threading.Specifications.WithEveryThreadPoolThreadHeld.'`.
 
