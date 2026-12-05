@@ -4,6 +4,13 @@ All notable changes to Compze.Threading.Interprocess will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.19.0-alpha
+
+- **Released from its own repository now, [mlidbom/Compze.Utilities](https://github.com/mlidbom/Compze.Utilities),** where it moved from Compze's with its history, with Compze.Threading, Compze.Threading.Interprocess and Compze.Threading.Testing: the release family Compze.Threading, which releases together at one version.
+- **No longer depends on Compze.Internals.SystemCE:** it used nothing of it any more. Nothing else changes for you.
+- **Requires newer patch versions of other Compze packages:** Compze.Contracts 0.7.3 (was 0.7.2). Upgrading to this version upgrades each package listed here too, so their changelogs apply to this upgrade as well.
+- **Requires exact versions of the Compze packages whose internals it uses:** Compze.Threading 0.19.0-alpha (was 0.17.0-alpha). Upgrading to this version upgrades each package listed here to exactly that version, so their changelogs apply to this upgrade as well.
+
 ## 0.18.0-alpha
 
 - **`IInterprocessObject.FileFormatVersion` is the version of the format this version keeps an interprocess object's file in: 2.** Versions of different formats refuse each other's files, so an object shared with applications built against other versions gets a file named by it, such as `state_f{FileFormatVersion}.mmf`. It is read when the application runs, so it is the format of the version the application runs on, which may be newer than the one it was built against. It changes only when the format does.

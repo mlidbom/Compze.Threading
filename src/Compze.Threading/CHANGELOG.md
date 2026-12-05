@@ -4,6 +4,12 @@ All notable changes to Compze.Threading will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.19.0-alpha
+
+- **Released from its own repository now, [mlidbom/Compze.Utilities](https://github.com/mlidbom/Compze.Utilities),** where it moved from Compze's with its history, with Compze.Threading, Compze.Threading.Interprocess and Compze.Threading.Testing: the release family Compze.Threading, which releases together at one version.
+- **Its version jumps from 0.17.0-alpha to 0.19.0-alpha,** the family's version: Compze.Threading.Interprocess was released at 0.18.0-alpha. Nothing else changes for you.
+- **Requires newer patch versions of other Compze packages:** Compze.Contracts 0.7.3 (was 0.7.2), Compze.Underscore 0.6.1-beta (was 0.6.0-beta). Upgrading to this version upgrades each package listed here too, so their changelogs apply to this upgrade as well.
+
 ## 0.17.0-alpha
 
 - **`caf()` is public here, in the namespace `Compze.Threading.Tasks`,** moved from Compze.Internals.SystemCE: `task.caf()` in place of `task.ConfigureAwait(false)`, for a `Task`, a `Task<TResult>`, a `ValueTask`, a `ValueTask<TResult>` and, for `await using`, an `IAsyncDisposable`, and `caf(ConfigureAwaitOptions)` for a `Task`. The await doesn't capture the `SynchronizationContext`, and the code after it resumes on the thread pool, also when a thread outside the pool completes the task. `ConfigureAwaitCE`'s documentation says why, and what it costs an await. Code that took `caf()` from Compze.Internals.SystemCE needs `using Compze.Threading.Tasks;`.

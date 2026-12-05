@@ -4,6 +4,14 @@ All notable changes to Compze.Threading.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.19.0-alpha
+
+- **Released from its own repository now, [mlidbom/Compze.Utilities](https://github.com/mlidbom/Compze.Utilities),** where it moved from Compze's with its history, with Compze.Threading, Compze.Threading.Interprocess and Compze.Threading.Testing: the release family Compze.Threading, which releases together at one version.
+- **Breaking: `IThreadGate.FailTransactionOnPreparePostPassThrough` is gone.** To upgrade, write `gate.SetPostPassThroughAction(_ => <fail the ambient transaction on prepare>)`: enlist in `Transaction.Current`, with `EnlistVolatile`, a resource manager whose `Prepare` calls `ForceRollback(exception)` on the enlistment it is given.
+- **Its gates no longer log each call's entry and exit,** and it no longer depends on Compze.Internals.Logging or Compze.Internals.SystemCE.
+- **Requires newer minor versions of other Compze packages:** Compze.Threading 0.19.0-alpha (was 0.17.0-alpha). Upgrading to this version upgrades each package listed here too, so their changelogs apply to this upgrade as well.
+- **Requires newer patch versions of other Compze packages:** Compze.Contracts 0.7.3 (was 0.7.2), Compze.Underscore 0.6.1-beta (was 0.6.0-beta). Upgrading to this version upgrades each package listed here too, so their changelogs apply to this upgrade as well.
+
 ## 0.9.2-alpha
 
 - **Awaits through `caf()` from Compze.Threading,** where it moved from Compze.Internals.SystemCE. Code of yours that calls `caf()` needs `using Compze.Threading.Tasks;` once this upgrade brings the new Compze.Internals.SystemCE. Nothing else changed.
