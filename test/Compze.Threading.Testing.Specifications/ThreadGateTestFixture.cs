@@ -1,5 +1,5 @@
-using Compze.Internals.SystemCE.LinqCE;
-using Compze.Internals.SystemCE.ThreadingCE.TasksCE;
+using Compze.Utilities.Tests.Infrastructure.SystemCE.LinqCE;
+using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 
 namespace Compze.Threading.Testing.Specifications;
 

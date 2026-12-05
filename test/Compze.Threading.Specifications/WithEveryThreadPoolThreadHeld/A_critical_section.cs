@@ -1,7 +1,7 @@
 using Compze.Must;
-using Compze.Tests.Infrastructure.Threading;
+using Compze.Utilities.Tests.Infrastructure.Threading;
 using Compze.Threading.Specifications.TestInfrastructure;
-using Compze.Tests.Infrastructure;
+using Compze.Utilities.Tests.Infrastructure;
 using Compze.Threading.Specifications.ICriticalSection_.Infrastructure;
 using Xunit;
 

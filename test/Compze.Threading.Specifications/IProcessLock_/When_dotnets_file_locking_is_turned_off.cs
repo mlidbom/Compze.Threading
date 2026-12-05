@@ -1,5 +1,5 @@
 using Compze.Must;
-using Compze.Tests.Infrastructure.XUnit;
+using Compze.Utilities.Tests.Infrastructure.XUnit;
 using Compze.Threading.Specifications.IProcessLock_.Infrastructure;
 using Compze.xUnitBDD;
 

@@ -1,5 +1,5 @@
 using Compze.Must;
-using Compze.Tests.Infrastructure.Diagnostics;
+using Compze.Utilities.Tests.Infrastructure.Diagnostics;
 using Compze.xUnitBDD;
 
 namespace Compze.Threading.Specifications.IMonitor_;

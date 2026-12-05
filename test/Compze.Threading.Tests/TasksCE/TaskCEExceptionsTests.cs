@@ -1,5 +1,5 @@
-using Compze.Internals.SystemCE.ThreadingCE.TasksCE;
-using Compze.Tests.Infrastructure;
+using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
+using Compze.Utilities.Tests.Infrastructure;
 using Compze.Must;
 
 using Compze.xUnitBDD;

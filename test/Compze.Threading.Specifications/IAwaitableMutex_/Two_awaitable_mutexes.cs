@@ -1,11 +1,11 @@
 using Compze.Must;
-using Compze.Tests.Infrastructure;
+using Compze.Utilities.Tests.Infrastructure;
 using Compze.Threading.Exceptions;
 using Compze.Threading.Interprocess;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.xUnitBDD;
 using static Compze.Must.MustActions;
-using Compze.Tests.Infrastructure.FileSystem;
+using Compze.Utilities.Tests.Infrastructure.FileSystem;
 
 namespace Compze.Threading.Specifications.IAwaitableMutex_;
 

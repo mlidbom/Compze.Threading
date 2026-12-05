@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Transactions;
 using Compze.Must;
-using Compze.Tests.Infrastructure;
+using Compze.Utilities.Tests.Infrastructure;
 using Compze.xUnitBDD;
 using Xunit;
 using static Compze.Must.MustActions;

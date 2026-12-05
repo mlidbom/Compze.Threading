@@ -1,9 +1,9 @@
-using Compze.Internals.SystemCE.LinqCE;
+using Compze.Utilities.Tests.Infrastructure.SystemCE.LinqCE;
 using Compze.Threading.Interprocess.ResourceAccess;
 using Compze.Threading.ResourceAccess;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.xUnitMatrix;
-using Compze.Tests.Infrastructure.FileSystem;
+using Compze.Utilities.Tests.Infrastructure.FileSystem;
 using Compze.Underscore;
 
 namespace Compze.Threading.Specifications.IAwaitableShared_.Infrastructure;

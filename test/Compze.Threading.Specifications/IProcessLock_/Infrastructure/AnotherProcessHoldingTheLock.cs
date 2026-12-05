@@ -1,5 +1,5 @@
 using System.IO.Pipes;
-using Compze.Tests.Infrastructure.XUnit;
+using Compze.Utilities.Tests.Infrastructure.XUnit;
 using Compze.Threading.Interprocess;
 
 namespace Compze.Threading.Specifications.IProcessLock_.Infrastructure;

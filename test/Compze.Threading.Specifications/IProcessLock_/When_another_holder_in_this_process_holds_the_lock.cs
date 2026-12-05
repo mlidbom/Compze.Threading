@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using Compze.Must;
-using Compze.Tests.Infrastructure;
+using Compze.Utilities.Tests.Infrastructure;
 using Compze.Threading.Interprocess;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.xUnitBDD;

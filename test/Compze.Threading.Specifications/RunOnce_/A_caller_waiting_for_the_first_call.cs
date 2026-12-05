@@ -1,4 +1,4 @@
-using Compze.Internals.SystemCE.ThreadingCE.TasksCE;
+using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.Threading.Testing;
 using Compze.xUnitBDD;

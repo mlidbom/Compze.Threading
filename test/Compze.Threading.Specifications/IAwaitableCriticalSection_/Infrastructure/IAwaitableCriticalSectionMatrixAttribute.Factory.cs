@@ -1,6 +1,6 @@
 using Compze.Threading.Interprocess;
 using Compze.xUnitMatrix;
-using Compze.Tests.Infrastructure.FileSystem;
+using Compze.Utilities.Tests.Infrastructure.FileSystem;
 using Compze.Underscore;
 
 namespace Compze.Threading.Specifications.IAwaitableCriticalSection_.Infrastructure;

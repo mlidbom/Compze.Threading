@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using System.Transactions;
-using Compze.Internals.SystemCE.ThreadingCE.TasksCE;
+using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 using Compze.Must;
-using Compze.Tests.Infrastructure;
+using Compze.Utilities.Tests.Infrastructure;
 using Compze.xUnitBDD;
 using Xunit;
 using static Compze.Must.MustActions;

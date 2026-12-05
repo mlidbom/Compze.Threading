@@ -1,4 +1,4 @@
-using Compze.Internals.SystemCE.ThreadingCE.TasksCE;
+using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 
 namespace Compze.Threading.Specifications.TestInfrastructure;
 

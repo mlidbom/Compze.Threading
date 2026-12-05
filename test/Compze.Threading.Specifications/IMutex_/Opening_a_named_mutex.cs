@@ -1,14 +1,14 @@
-using Compze.Internals.SystemCE;
-using Compze.Internals.SystemCE.ThreadingCE.TasksCE;
+using Compze.Utilities.Tests.Infrastructure.SystemCE;
+using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 using Compze.Must;
-using Compze.Tests.Infrastructure;
+using Compze.Utilities.Tests.Infrastructure;
 using Compze.Threading.Specifications.IMutex_.Infrastructure;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.Threading.Testing;
 using Compze.xUnitMatrix;
 using Xunit;
 using static Compze.Must.MustActions;
-using Compze.Tests.Infrastructure.FileSystem;
+using Compze.Utilities.Tests.Infrastructure.FileSystem;
 
 namespace Compze.Threading.Specifications.IMutex_;
 

@@ -1,8 +1,8 @@
-using Compze.Internals.SystemCE;
-using Compze.Internals.SystemCE.ThreadingCE.TasksCE;
+using Compze.Utilities.Tests.Infrastructure.SystemCE;
+using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 using Compze.Must;
 
-using Compze.Tests.Infrastructure;
+using Compze.Utilities.Tests.Infrastructure;
 using Compze.Threading.Exceptions;
 using Compze.Threading.Specifications.ICriticalSection_.Infrastructure;
 using Compze.Threading.Specifications.TestInfrastructure;

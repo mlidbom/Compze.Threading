@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using Compze.Must;
-using Compze.Tests.Infrastructure;
+using Compze.Utilities.Tests.Infrastructure;
 using Compze.Threading.Interprocess.ResourceAccess;
 using Compze.Threading.Specifications.IInterprocessObject_.TestInfrastructure;
 using Compze.xUnitBDD;

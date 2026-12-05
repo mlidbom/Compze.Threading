@@ -1,7 +1,7 @@
 using Compze.Contracts;
 using System.Runtime.CompilerServices;
 using Compze.Must;
-using Compze.Tests.Infrastructure.Diagnostics;
+using Compze.Utilities.Tests.Infrastructure.Diagnostics;
 using Compze.Threading.Testing;
 using Compze.xUnitBDD;
 using static Compze.Must.MustActions;

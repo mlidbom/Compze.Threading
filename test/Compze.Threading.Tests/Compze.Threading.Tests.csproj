@@ -21,8 +21,7 @@
     <ProjectReference Include="..\..\src\Compze.Must\Compze.Must.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Compze.Internals.SystemCE" Version="0.19.0-internal" />
-    <PackageReference Include="Compze.Tests.Infrastructure" Version="0.0.0-not-published-to-nuget" />
+    <ProjectReference Include="..\Compze.Utilities.Tests.Infrastructure\Compze.Utilities.Tests.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Compze.Threading.Testing\Compze.Threading.Testing.csproj" />
     <ProjectReference Include="..\..\src\Compze.Threading\Compze.Threading.csproj" />
   </ItemGroup>

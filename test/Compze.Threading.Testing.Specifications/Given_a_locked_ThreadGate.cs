@@ -1,6 +1,6 @@
-using Compze.Tests.Infrastructure;
-using Compze.Internals.SystemCE;
-using Compze.Internals.SystemCE.LinqCE;
+using Compze.Utilities.Tests.Infrastructure;
+using Compze.Utilities.Tests.Infrastructure.SystemCE;
+using Compze.Utilities.Tests.Infrastructure.SystemCE.LinqCE;
 using Compze.Must;
 
 using Compze.Threading.Exceptions;

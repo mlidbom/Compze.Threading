@@ -1,6 +1,6 @@
-using Compze.Internals.SystemCE.ThreadingCE.TasksCE;
+using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 using Compze.Must;
-using Compze.Tests.Infrastructure.Diagnostics;
+using Compze.Utilities.Tests.Infrastructure.Diagnostics;
 using Compze.xUnitBDD;
 using Xunit;
 using static Compze.Must.MustActions;

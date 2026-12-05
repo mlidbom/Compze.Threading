@@ -1,8 +1,8 @@
 # Synchronous threading operations with every thread-pool worker held
 
-Each specification runs its synchronous operation through `EveryThreadPoolThreadHeld` in the nonparallel collection. When an operation needs another actor to make progress, that actor uses a dedicated thread. A condition wait observes a false predicate before the other actor makes it true or cancels it. `EveryThreadPoolThreadHeldNamespacePolicy` checks the namespace and that each specification reaches the pool hold.
+Each specification runs its synchronous operation through `EveryThreadPoolThreadHeld` in the nonparallel collection. When an operation needs another actor to make progress, that actor uses a dedicated thread. A condition wait observes a false predicate before the other actor makes it true or cancels it. In Compze, its code policy `EveryThreadPoolThreadHeldNamespacePolicy` checked the namespace and that each specification reaches the pool hold; this repository's code policies don't have it yet.
 
-Run this checklist with `C-Test -Filter 'FullyQualifiedName~Compze.Threading.Specifications.WithEveryThreadPoolThreadHeld.'`.
+Run this checklist with `dotnet test test/Compze.Threading.Specifications --filter 'FullyQualifiedName~Compze.Threading.Specifications.WithEveryThreadPoolThreadHeld.'`.
 
 | Surface | Synchronous operations | Implementations exercised |
 |---|---|---|
@@ -19,7 +19,6 @@ Run this checklist with `C-Test -Filter 'FullyQualifiedName~Compze.Threading.Spe
 | `IGatedCodeSection` | Open, execute, execute with exclusive access, let a caller reach the exit or pass through both gates | Gated code section |
 | `TaskCE.RunOnDedicatedThreadAsync` | Run an action and obtain a function’s result while pool workers are held | Dedicated thread |
 | `TestingTaskRunner` | Start a synchronous actor, dispose while an actor finishes, report failure or cancellation, enforce the runner’s timeout | Dedicated actors, including a failure that occurs after disposal begins |
-| `IAsyncLockCE` and `IThrowOnReentrancyAsyncLock` | `Locked` waits for an independent flow to release its hold | Each public interface’s own implementation |
 | `LazyCE<T>` and `RunOnce` | Read while another thread creates the value, identify the first call, wait while another thread runs the action | Each concrete type |
 
 The runner’s 50 ms disposal timeout originally stalled for the entire 10-second pool hold. It returned immediately when workers were released. Synchronous disposal now waits for the individual actor tasks against one timeout budget. An async actor whose own work requires a worker can still need that worker to finish. The synchronous disposal timeout can expire independently.

@@ -1,10 +1,10 @@
 using Compze.Must;
-using Compze.Tests.Infrastructure.Threading;
+using Compze.Utilities.Tests.Infrastructure.Threading;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.Threading.Specifications.IMutex_.Infrastructure;
-using Compze.Tests.Infrastructure;
+using Compze.Utilities.Tests.Infrastructure;
 using Xunit;
-using Compze.Tests.Infrastructure.FileSystem;
+using Compze.Utilities.Tests.Infrastructure.FileSystem;
 
 namespace Compze.Threading.Specifications.WithEveryThreadPoolThreadHeld;
 

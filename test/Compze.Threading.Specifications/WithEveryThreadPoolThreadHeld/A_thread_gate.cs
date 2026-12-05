@@ -1,10 +1,13 @@
 using System.Transactions;
+using Compze.Contracts;
 using Compze.Must;
-using Compze.Tests.Infrastructure.Threading;
+using Compze.Utilities.Tests.Infrastructure.Threading;
 using Compze.Threading.Specifications.TestInfrastructure;
-using Compze.Internals.SystemCE.ThreadingCE.TasksCE;
+using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
+using Compze.Utilities.Tests.Infrastructure.SystemCE.TransactionsCE;
 using Compze.Threading.Testing;
 using Compze.xUnitBDD;
+using static Compze.Contracts.Contract;
 using static Compze.Must.MustActions;
 using Xunit;
 
@@ -73,9 +76,13 @@ public class A_thread_gate
       Invoking(() => _gate.AwaitPassThrough()).Must().Throw<InvalidOperationException>().Which.Message.Must().Be("visitor");
    });
 
-   [XF] public void FailTransactionOnPreparePostPassThrough_aborts_the_visitors_transaction() => EveryThreadPoolThreadHeld.Run(() =>
+   [XF] public void A_post_pass_through_action_can_fail_the_visitors_transaction_on_prepare() => EveryThreadPoolThreadHeld.Run(() =>
    {
-      _gate.FailTransactionOnPreparePostPassThrough(new InvalidOperationException("prepare")).Open();
+      _gate.SetPostPassThroughAction(_ =>
+      {
+         State.NotNull(Transaction.Current);
+         Transaction.Current.FailOnPrepare(new InvalidOperationException("prepare"));
+      }).Open();
       Invoking(() =>
       {
          using var transaction = new TransactionScope();

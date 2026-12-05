@@ -1,10 +1,10 @@
 using Compze.Threading.Specifications.IInterprocessObject_.TestInfrastructure;
 using System.IO.Pipes;
 using Compze.Must;
-using Compze.Tests.Infrastructure.XUnit;
+using Compze.Utilities.Tests.Infrastructure.XUnit;
 using Compze.Threading.Interprocess.ResourceAccess;
 using Compze.xUnitBDD;
-using Compze.Tests.Infrastructure.FileSystem;
+using Compze.Utilities.Tests.Infrastructure.FileSystem;
 
 namespace Compze.Threading.Specifications.IInterprocessObject_;
 

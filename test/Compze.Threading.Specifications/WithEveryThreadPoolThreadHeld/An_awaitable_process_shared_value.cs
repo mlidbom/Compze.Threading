@@ -1,5 +1,5 @@
 using Compze.Must;
-using Compze.Tests.Infrastructure.Threading;
+using Compze.Utilities.Tests.Infrastructure.Threading;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.Threading.Specifications.IAwaitableShared_.IAwaitableProcessShared_.Infrastructure;
 using Xunit;

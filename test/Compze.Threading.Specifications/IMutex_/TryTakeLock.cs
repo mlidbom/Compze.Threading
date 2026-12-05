@@ -1,4 +1,4 @@
-using Compze.Internals.SystemCE;
+using Compze.Utilities.Tests.Infrastructure.SystemCE;
 using Compze.Must;
 using Compze.Threading.Specifications.IMutex_.Infrastructure;
 using Compze.Threading.Specifications.TestInfrastructure;
