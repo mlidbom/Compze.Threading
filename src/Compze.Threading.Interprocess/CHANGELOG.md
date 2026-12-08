@@ -4,6 +4,11 @@ All notable changes to Compze.Threading.Interprocess will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.21.0-alpha
+
+- **Released with Compze.Threading.Testing's change, at the family's one version:** nothing changed in Compze.Threading.Interprocess.
+- **Requires exact versions of the Compze packages whose internals it uses:** Compze.Threading 0.21.0-alpha (was 0.20.1-alpha). Upgrading to this version upgrades each package listed here to exactly that version, so their changelogs apply to this upgrade as well.
+
 ## 0.20.1-alpha
 
 - **A disposed `IAwaitableMutex` leaves no `FileStream` to .NET's finalizer.** The counter of its signal gave a `FileStream` to `MemoryMappedFile`, which disposes only the stream's handle, never the stream: so every awaitable mutex, and every interprocess object, which has one, left a `FileStream` for the finalizer thread to clean up, however carefully it was disposed. Nothing else changes for you.

@@ -4,6 +4,10 @@ All notable changes to Compze.Threading will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.21.0-alpha
+
+- **Released with Compze.Threading.Testing's change, at the family's one version:** nothing changed in Compze.Threading.
+
 ## 0.20.1-alpha
 
 - **Released with Compze.Threading.Interprocess's fix, at the family's one version:** nothing changed in Compze.Threading.
