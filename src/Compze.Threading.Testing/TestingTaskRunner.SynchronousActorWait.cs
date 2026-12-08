@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using Compze.Threading.Tasks;
 
 namespace Compze.Threading.Testing;
 
@@ -30,9 +29,5 @@ public sealed partial class TestingTaskRunner
             }
          }
       }
-
-      ///<summary>Disposal has already timed out. Observe the actors’ eventual exceptions even when the caller never disposes again.</summary>
-      static async Task ObserveActorsAfterTimeoutAsync(Actor[] actors) =>
-         await Task.WhenAll(actors.Select(it => it.Task)).caf(ConfigureAwaitOptions.SuppressThrowing);
    }
 }

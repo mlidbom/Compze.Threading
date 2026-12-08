@@ -60,9 +60,10 @@ public class A_testing_task_runner
       });
    }
 
-   [XF] public void Dispose_propagates_the_first_failure_during_its_wait_even_when_the_actor_was_registered_last()
+   [XF] public void Dispose_throws_both_failures_in_the_order_they_failed_during_its_wait_even_when_the_first_to_fail_was_registered_last()
    {
       var firstFailure = new InvalidOperationException("first failure");
+      var laterFailure = new FormatException("later failure");
       var thrown = EveryThreadPoolThreadHeld.Run(() =>
       {
          var runner = TestingTaskRunner.WithTimeout(TimeSpan.FromSeconds(15));
@@ -84,7 +85,7 @@ public class A_testing_task_runner
          void FailAfterRelease()
          {
             releaseFirstRegistered.AwaitPassThrough();
-            throw new FormatException("later failure");
+            throw laterFailure;
          }
 
          void FailOnceDisposeWaits()
@@ -95,7 +96,7 @@ public class A_testing_task_runner
          }
       });
 
-      Assert.Same(firstFailure, thrown);
+      Assert.IsType<AggregateException>(thrown).InnerExceptions.Must().Satisfy(it => it.SequenceEqual(new Exception[] { firstFailure, laterFailure }));
    }
 
    [XF] public async Task Dispose_propagates_an_actors_original_cancellation()

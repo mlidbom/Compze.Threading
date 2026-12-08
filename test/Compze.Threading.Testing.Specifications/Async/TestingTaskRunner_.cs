@@ -56,4 +56,28 @@ public class TestingTaskRunner_ : UniversalTestBase
       [XF] public async Task disposal_fails_with_the_exception_it_threw() =>
          await InvokingAsync(async () => await _runner.DisposeAsync()).Must().ThrowAsync<IntentionalSpecificationException>();
    }
+
+   public class running_two_actors_that_both_throw_the_second_once_the_first_has_thrown : TestingTaskRunner_
+   {
+      const string TheFirstActorsMessage = "Thrown on purpose by the first actor";
+      const string TheSecondActorsMessage = "Thrown on purpose by the second actor";
+
+      public running_two_actors_that_both_throw_the_second_once_the_first_has_thrown()
+      {
+         var first = _runner.RunAsync(() => throw new InvalidOperationException(TheFirstActorsMessage));
+         _runner.Start(async () =>
+         {
+            await Task.WhenAny(first);
+            throw new InvalidOperationException(TheSecondActorsMessage);
+         });
+      }
+
+      [XF] public void disposal_fails_with_an_AggregateException_of_both_exceptions_in_the_order_they_were_thrown() =>
+         Invoking(() => _runner.Dispose()).Must().Throw<AggregateException>()
+                                          .Which.InnerExceptions.Select(it => it.Message).Must().SequenceEqual([TheFirstActorsMessage, TheSecondActorsMessage]);
+
+      [XF] public async Task asynchronous_disposal_fails_with_an_AggregateException_of_both_exceptions_in_the_order_they_were_thrown() =>
+         (await InvokingAsync(async () => await _runner.DisposeAsync()).Must().ThrowAsync<AggregateException>())
+        .Which.InnerExceptions.Select(it => it.Message).Must().SequenceEqual([TheFirstActorsMessage, TheSecondActorsMessage]);
+   }
 }

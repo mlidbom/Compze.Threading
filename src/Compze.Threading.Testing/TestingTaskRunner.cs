@@ -6,7 +6,8 @@ namespace Compze.Threading.Testing;
 
 ///<summary>
 /// Runs and monitors the actors of a test: synchronous actions on dedicated threads, async functions on the thread pool.<br/>
-/// On dispose, rethrows the exception of the first actor that failed, or throws a <see cref="TimeoutException"/> if they don't all complete within the timeout.</summary>
+/// On dispose, rethrows the exception of the actor that failed, or throws an <see cref="AggregateException"/> of every failed actor's<br/>
+/// exception when several failed, or a <see cref="TimeoutException"/> if they don't all complete within the timeout.</summary>
 ///<remarks>A test's actors typically block, at a gate or in the code under test. A synchronous action that blocks on a thread-pool thread parks a thread<br/>
 /// the code under test may need to run on, so it gets a dedicated thread instead. An async function holds no thread while it awaits, so it runs on the thread pool.</remarks>
 ///<remarks>The runner observes each actor's task, so <see cref="Start(Action)"/> returns none. A test that awaits one actor itself, such as with a timeout of<br/>
@@ -31,7 +32,7 @@ public sealed partial class TestingTaskRunner(TimeSpan timeout) : IDisposable, I
       return actor.Task;
    }
 
-   ///<summary>Starts each of the supplied actions on a dedicated thread, outside the thread pool. Throws the exception of the first that fails on <see cref="Dispose"/>.</summary>
+   ///<summary>Starts each of the supplied actions on a dedicated thread, outside the thread pool. Throws the exceptions of those that fail on <see cref="Dispose"/>.</summary>
    public void Start(params Action[] actions)
    {
       foreach(var action in actions) Start(action);
@@ -48,42 +49,58 @@ public sealed partial class TestingTaskRunner(TimeSpan timeout) : IDisposable, I
       return actor.Task;
    }
 
-   ///<summary>Starts each of the supplied async functions on the thread pool. Throws the exception of the first that fails on <see cref="Dispose"/>.</summary>
+   ///<summary>Starts each of the supplied async functions on the thread pool. Throws the exceptions of those that fail on <see cref="Dispose"/>.</summary>
    public void Start(params Func<Task>[] asyncFunctions)
    {
       foreach(var asyncFunction in asyncFunctions) Start(asyncFunction);
    }
 
-   ///<summary>Waits for all the registered tasks to complete and throws an exception if any are failed or the timeout expires.</summary>
+   ///<summary>Waits for all the registered tasks to complete and throws if any failed or the timeout expires: the failed actor's<br/>
+   /// exception, or, when several failed, an <see cref="AggregateException"/> of all their exceptions, in the order they failed.</summary>
    public void Dispose()
    {
       var actors = _actors.Locked(it => it.ToArray());
       var failuresOnEntry = Interlocked.Read(ref _failureCount);
       SynchronousActorWait.WaitForAll(actors, _timeout);
-
-      if(actors.Any(it => !it.Task.IsCompletedSuccessfully))
-         ThrowActorFailure(actors, failuresOnEntry);
+      ThrowTheFailuresOf(actors, failuresOnEntry);
    }
+
+   ///<summary>Awaits all the registered tasks, holding no thread, and throws as <see cref="Dispose"/> does.</summary>
+   public async ValueTask DisposeAsync()
+   {
+      var actors = _actors.Locked(it => it.ToArray());
+      var failuresOnEntry = Interlocked.Read(ref _failureCount);
+      await Task.WhenAll(actors.Select(it => it.Task)).WaitAsync(_timeout).caf(ConfigureAwaitOptions.SuppressThrowing);
+      if(actors.Any(it => !it.Task.IsCompleted))
+      {
+         _ = ObserveActorsAfterTimeoutAsync(actors);
+         throw new TimeoutException($"The actors of the {nameof(TestingTaskRunner)} did not all complete within {_timeout}.");
+      }
+      ThrowTheFailuresOf(actors, failuresOnEntry);
+   }
+
+   ///<summary>Disposal has already timed out. Observe the actors’ eventual exceptions even when the caller never disposes again.</summary>
+   static async Task ObserveActorsAfterTimeoutAsync(Actor[] actors) =>
+      await Task.WhenAll(actors.Select(it => it.Task)).caf(ConfigureAwaitOptions.SuppressThrowing);
 
    long NextFailureOrder() => Interlocked.Increment(ref _failureCount);
 
-   ///<summary>Like <see cref="Task.WhenAll(Task[])"/>, observe actors already failed on entry in registration order, then failures
-   /// during the wait in the order they occurred. All tasks are terminal, so observing the outcome runs synchronously.</summary>
-   static void ThrowActorFailure(Actor[] actors, long failuresOnEntry)
+   ///<summary>Throws for every actor that didn't run to its end: those already failed when disposal began in the order they were<br/>
+   /// registered, then those that failed while it waited in the order they failed. One alone is rethrown as it was thrown; several<br/>
+   /// are thrown together, as an <see cref="AggregateException"/>. An actor that was cancelled counts as a <see cref="TaskCanceledException"/>.</summary>
+   static void ThrowTheFailuresOf(Actor[] actors, long failuresOnEntry)
    {
-      var inFailureOrder = actors.OrderBy(it => it.FailureOrder <= failuresOnEntry ? 0 : it.FailureOrder);
-      var outcome = Task.WhenAll(inFailureOrder.Select(it => it.Task));
-      if(outcome.Exception is {} failures) ExceptionDispatchInfo.Throw(failures.InnerExceptions[0]);
-      throw new TaskCanceledException(outcome);
-   }
+      Exception[] failures = [..actors.Where(it => !it.Task.IsCompletedSuccessfully)
+                                      .OrderBy(it => it.FailureOrder <= failuresOnEntry ? 0 : it.FailureOrder)
+                                      .SelectMany(TheFailuresOf)];
+      switch(failures)
+      {
+         case []: return;
+         case [var theOnlyFailure]: ExceptionDispatchInfo.Throw(theOnlyFailure); break;
+         default: throw new AggregateException($"{failures.Length} actors of the {nameof(TestingTaskRunner)} failed.", failures);
+      }
 
-   ///<summary>Waits for all the registered tasks to complete and throws an exception if any are failed or the timeout expires.</summary>
-   public async ValueTask DisposeAsync() => await WaitForTasksToCompleteAsync().caf();
-
-   async Task WaitForTasksToCompleteAsync()
-   {
-      //refactor: only the first failed actor's exception surfaces, and the other actors' failures are lost. Throwing them all, as an
-      //   AggregateException when more than one failed, would show every failure of a run.
-      await Task.WhenAll(_actors.Locked(actors => actors.Select(it => it.Task).ToArray())).WaitAsync(_timeout).caf();
+      static IEnumerable<Exception> TheFailuresOf(Actor actor) =>
+         actor.Task.Exception is {} failed ? failed.InnerExceptions : [new TaskCanceledException(actor.Task)];
    }
 }
