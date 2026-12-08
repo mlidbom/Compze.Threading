@@ -4,6 +4,11 @@ All notable changes to Compze.Threading.Interprocess will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.20.1-alpha
+
+- **A disposed `IAwaitableMutex` leaves no `FileStream` to .NET's finalizer.** The counter of its signal gave a `FileStream` to `MemoryMappedFile`, which disposes only the stream's handle, never the stream: so every awaitable mutex, and every interprocess object, which has one, left a `FileStream` for the finalizer thread to clean up, however carefully it was disposed. Nothing else changes for you.
+- **Requires exact versions of the Compze packages whose internals it uses:** Compze.Threading 0.20.1-alpha (was 0.20.0-alpha). Upgrading to this version upgrades each package listed here to exactly that version, so their changelogs apply to this upgrade as well.
+
 ## 0.20.0-alpha
 
 - **An interprocess object keeps its file mapped into memory for as long as an instance lives, so its reads and updates open no file.** Each read opened the file, and each update wrote a new file and renamed it over the old one. Where Windows Defender scans the folder, as it scans `%LOCALAPPDATA%`, each update and the read after it waited for a scan: 6 to 8 ms on a quiet machine, seconds under load. An update now writes the new value into the second of two slots in the file, then commits it in one 8-byte store, so a writer killed while writing still leaves the committed value.
