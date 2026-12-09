@@ -7,12 +7,21 @@ sealed class WindowsProcessLockHolderDescriptionFile(string path)
 {
    readonly string _path = path;
 
+   ///<summary>Where a holder writes its description whole before moving it into place, at <c>{file}.holder.pending</c>.</summary>
+   string PendingPath => _path + ".pending";
+
    internal void Write(FileStream lockFile, string holderDescription)
    {
       //The OS lock serializes writers. Readers can finish with the previous description while this one replaces it whole.
-      var pending = _path + ".pending";
-      File.WriteAllText(pending, HeaderFor(lockFile, ReadEarlierVersionsDescription(lockFile)) + holderDescription);
-      File.Move(pending, _path, overwrite: true);
+      File.WriteAllText(PendingPath, HeaderFor(lockFile, ReadEarlierVersionsDescription(lockFile)) + holderDescription);
+      File.Move(PendingPath, _path, overwrite: true);
+   }
+
+   ///<summary>Deletes the description, and one a holder that died while writing it left pending.</summary>
+   internal void Delete()
+   {
+      File.Delete(PendingPath);
+      File.Delete(_path);
    }
 
    internal string? LastDescription(FileStream lockFile)
