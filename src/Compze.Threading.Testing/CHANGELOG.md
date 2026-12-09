@@ -4,6 +4,11 @@ All notable changes to Compze.Threading.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.22.0-alpha
+
+- **Released with Compze.Threading's change, at the family's one version:** nothing changed in Compze.Threading.Testing.
+- **Requires newer minor versions of other Compze packages:** Compze.Threading 0.22.0-alpha (was 0.21.0-alpha). Upgrading to this version upgrades each package listed here too, so their changelogs apply to this upgrade as well.
+
 ## 0.21.0-alpha
 
 - **Breaking: when several actors fail, `TestingTaskRunner.Dispose` and `DisposeAsync` throw an `AggregateException` of every failed actor's exception, in the order the actors failed.** Before, they threw the first failure alone, and the other actors' failures were lost. One failed actor's exception is still rethrown as it was thrown. `DisposeAsync` now orders the failures as `Dispose` does, and when its timeout runs out it throws a `TimeoutException` saying how long it waited.
