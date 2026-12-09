@@ -62,6 +62,33 @@ byte-range lock. Read `LastHoldersDescription()` for diagnostics. It reads `{fil
 description an earlier Windows version wrote in the lock file. Both versions exclude each other. An earlier
 version can report an outdated or missing description for a current holder.
 
+### `IProcessLockFamily` — process locks named within a folder, whose files go once they are released
+
+An `IProcessLock` is its file, kept for good, so locks named after what comes and goes, such as a lock per job, would
+leave a file each for good. An `IProcessLockFamily` names its locks within one folder, by any string, and deletes a
+lock's files once it is released:
+
+```csharp
+var jobLocks = IProcessLockFamily.New(new DirectoryInfo(Path.Combine(directory.FullName, "job-locks")));
+using(await jobLocks.LockNamed($"job {jobId}").TakeAsync("running the job", WaitTimeout.Infinite, cancellationToken))
+{
+    // Every other process taking the lock of this name, of a family over the same folder, waits until the hold is disposed.
+}
+```
+
+`LockNamed` returns an ordinary `IProcessLock`, taken, released and described as any other. A lock name is any string
+that isn't blank, compared ordinally, so "A" and "a" are two locks on every operating system: the lock's file is named
+after a hash of the name. Different names never wait for each other, so `TryTake(purpose, WaitTimeout.Zero)` of a free
+name always holds it.
+
+The folder must exist, and is the family's alone: nothing else may create, delete or open files in it. A release
+deletes the lock's files, unless another lock of the family is being taken at that instant, and each process's first
+take in the folder deletes those of every free lock, which such releases and holders that died left. So once every
+lock is released, the folder soon keeps only the family's guard, `family.guard`. Whatever opens a lock's files holds the
+guard shared, and a deletion holds it exclusively, as the holder of that lock: so no one has a lock's file open while it
+is deleted, which on Unix would let a second holder in. A deletion holds the guard for a fraction of a millisecond, and
+never waits for it.
+
 ### `IProcessShared<T>` / `IAwaitableProcessShared<T>`
 
 Pair a shared object with a cross-process mutex to coordinate access to an external resource — a file, a port,
@@ -120,6 +147,11 @@ name, is another mutex. A process lock is the file itself, so any path to it is 
 There are no variants scoped to a login session: whoever can reach the file shares it, so its lock must reach them
 all. Who can share a primitive is who can open its file, but any process on the machine can take the system mutex of
 an awaitable mutex, and so stall those who share it.
+
+Each of them keeps its files for good: an awaitable mutex its signal, an interprocess object its signal, which `Delete`
+leaves, and a process lock its file. So the files a program opens them over must be a fixed set, never named after what
+comes and goes, such as the ids of jobs, or they pile up. Locks so named belong in an `IProcessLockFamily`, whose folder
+is the identity of the family, and a lock name the identity of a lock within it.
 
 Only `IMutex` and `IProcessShared<T>`, which keep no files, are identified by a name, `Global` or `Local`.
 

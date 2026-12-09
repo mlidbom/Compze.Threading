@@ -23,6 +23,8 @@ public partial interface IAwaitableMutex : IAwaitableCriticalSection, IDisposabl
    ///<remarks>There is no variant scoped to a login session: every process that can reach the file shares it, so its lock must reach them all.<br/>
    /// Who can share the mutex is who can open its file. Any process on the machine can take the system mutex that is its lock, though, and so<br/>
    /// stall those who share it.</remarks>
+   ///<remarks>The signal's file is kept for good: nothing deletes it. So the files a program makes its mutexes over must be a fixed set, never named<br/>
+   /// after what comes and goes, such as the ids of jobs, or they pile up. For locks so named there is <see cref="IProcessLockFamily"/>.</remarks>
    public static IAwaitableMutex Global(FileInfo file, LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null, Action? onAbandonedMutex = null) =>
       new AwaitableMutex(file, lockTimeout, waitTimeout, onAbandonedMutex);
 }
