@@ -210,7 +210,8 @@ Per exactly-once endpoint start, on Windows:
   `IProcessLock` does today.
 - **`InterprocessObjectFile.CreateIfMissing`'s 22 s:** the family doesn't touch it. That is `IInterprocessObject`
   creating its file, staged and moved, for each new object, such as each new `InterprocessEndpointRegistry` of the
-  specifications. It's a fix of its own, on topic `f8e0ce66b99c43be9983068698b6e186`.
+  specifications. It's a fix of its own, from topic `f8e0ce66b99c43be9983068698b6e186`, which rides with increment 1:
+  section 8a.
 
 ## 8. The documentation that changes
 
@@ -220,6 +221,42 @@ Per exactly-once endpoint start, on Windows:
   but not the signal, and files must never be named after ids that come and go.
 - **`IAwaitableMutex.Global` and `IAwaitableProcessShared.Global`:** the same of their signal files, as the same trap.
 - **The README:** a section for the family, and "The file is the identity" saying which files are kept for good.
+
+## 8a. `IInterprocessObject` creates its file in place
+
+From topic `f8e0ce66b99c43be9983068698b6e186`, which `compze-owner-rep` put into increment 1 as a commit of its own, to
+be built only if it holds up, and only cheaply: it's about 1.2% of the hub's specifications.
+
+**Today:** under the object's mutex, a new instance that finds no file writes `{file}.pending` whole, header and default
+value, then moves it into place. A process killed meanwhile leaves no file at the path.
+
+**In place:** under the mutex, the instance writes the file at its path, with the header's format word 0, then the slot
+capacity, the commit word, the default value and the file's full length, and writes the format word last.
+
+**The guarantee: a process killed at any point while creating the file leaves a file that reads as missing, never as
+broken.** A kill leaves no file, an empty file, one shorter than its header, or one whose format word is 0, which this
+version already writes into a deleted file to mean "gone, map the object's file again". So *complete* comes to mean: at
+least a header long, and a format word other than 0. Every place that meets the file follows that, all under the
+object's mutex, which a killed creator abandons and the next taker gets:
+
+| Who meets the file | Today, given an incomplete file | In place |
+|---|---|---|
+| A new instance (`CreateIfMissing`) | not missing, so it creates nothing, and reads fail | creates the file anew, in place |
+| A read or update of an open instance (`Mapping.Of`) | `InterprocessObjectDeserializationException` | `FileNotFoundException`, as for a deleted object, until a new instance creates it |
+| `ReplaceIfUnreadable` | replaces it, keeping a copy | writes nothing and returns null, as for a deleted object |
+| `Delete` | deletes it | deletes it |
+
+- **No instance can have an incomplete file mapped:** `Mapping.Of` refuses one, and only the creator writes it, under
+  the mutex.
+- **What it gives up:** a file a pre-format version wrote, whose first four bytes, its content's length, are 0, would read
+  as missing rather than as an earlier version's file. Such versions refuse this version's files anyway, and no
+  serializer here writes an empty value.
+- **Specified:** a child process killed while it creates an object with a large `maxBytes`, once its file appears, after
+  which a new instance reads the default and an open one finds no file; and files made by hand, empty, shorter than a
+  header, and with format word 0, as the specifications of other format versions already make them.
+- **Measured:** `CreateIfMissing` before and after, in a folder Defender scans.
+- **If it doesn't hold up when built, or grows past a small change:** left out, with why on
+  `f8e0ce66b99c43be9983068698b6e186`.
 
 ## 9. Tessaging moves onto the family
 
@@ -304,7 +341,8 @@ as `IProcessLock_` has, run on Windows and on Linux in CI:
 ## 11. Increments
 
 1. **Compze.Utilities, Compze.Threading 0.22.0-alpha:** `IProcessLockFamily`, the take loop shared with `IProcessLock`,
-   the documentation of section 8, the README, the changelogs and the specifications. Verified with
+   the documentation of section 8, the README, the changelogs and the specifications; and, as a commit of its own,
+   `IInterprocessObject` creating its file in place (section 8a), if it holds up. Verified with
    `C-Verify-ReleaseCommit` and a CI run, released by tag on `compze-owner-rep`'s go.
 2. **Compze:** Tessaging takes Compze.Threading 0.22.0-alpha and moves onto the family, as in section 9, with
    `ExactlyOnceEndpointBuilder.KeepTheTommandRunnerLocksIn` and its changelog's upgrade note. Prepared after asking
