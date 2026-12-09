@@ -309,12 +309,13 @@ and proves a crashed holder dead.
    id: the row then keeps them apart. While an earlier version's generation is open, the new version refuses to start
    the endpoint, with the message the row already gives for another lock domain. After a clean stop the generation is
    closed and the new version opens its own; an earlier version starting after that refuses in turn.
-   - **The cost:** after an earlier version's crash, the new version refuses until that generation is closed: start the
-     earlier version once and stop it cleanly, or recover administratively. The changelog says so, and the message gets
-     a line for it.
-   - **Not recommended:** a shim in the new version that closes an earlier version's generation once it has proved it
-     dead, by taking the earlier version's runner lock under its domain lock. It works, and would be deleted a release
-     later.
+   - **After an earlier version's crash, the migration shim:** the new version, finding an open generation of the
+     earlier version's lock domain on this machine, takes the earlier version's runner lock itself, under that
+     version's domain lock, without waiting. If it gets it, the earlier process is dead: it closes that generation in
+     the row and starts. If not, an earlier process runs the endpoint, and it refuses as above. Starting the earlier
+     version again may not be feasible, so no manual step is left (Magnus, 2026-12-09, on topic
+     `0bc908de8f97441fb8dc6e5dcde48732`). It's temporary: deleted in a later release, once no deployment runs an
+     earlier version, and the changelog then says to upgrade through the release that has it.
 9. **The earlier versions' files in the folder:** left alone; the changelog says they can be deleted once no earlier
    version runs on the machine.
 
@@ -345,23 +346,23 @@ as `IProcessLock_` has, run on Windows and on Linux in CI:
    `IInterprocessObject` creating its file in place (section 8a), if it holds up. Verified with
    `C-Verify-ReleaseCommit` and a CI run, released by tag on `compze-owner-rep`'s go.
 2. **Compze:** Tessaging takes Compze.Threading 0.22.0-alpha and moves onto the family, as in section 9, with
-   `ExactlyOnceEndpointBuilder.KeepTheTommandRunnerLocksIn` and its changelog's upgrade note. Prepared after asking
+   `ExactlyOnceEndpointBuilder.KeepTheTommandRunnerLocksIn`, the migration shim and its changelog's upgrade note. Prepared after asking
    `compze-owner-rep`, released through its freeze. At its release, tell `tests-move-to-in-memory-doubles`
    (`aigent:dd38e434d807476e94ba8882b938d67d`), which then has the tooling's specifications hand their hub processes the
    test folder.
 3. **Not planned:** waking on release, "later if ever" (section 6).
 
-## 12. What Magnus decides
+## 12. What Magnus decided
 
-1. **The design as a whole:** go on increments 1 and 2?
-2. **Lock names hashed into file names,** any string, the same on every system; or readable names, restricted to what
-   is safe in a file name on every system, lowercase only. I recommend hashed.
-3. **Deletion on release and at first use,** or one of them. I recommend both.
-4. **Waking on release:** decided, "later if ever" (section 6).
-5. **Tessaging's upgrade:** a new lock domain with a changelog note, or the shim too. I recommend without the shim.
-6. **The snames,** marked `review-naming:`: `IProcessLockFamily` (or `IProcessLocks.InFolder`, mirroring
-   `IDatabaseProcessLocks`), `New`, `LockNamed` and `lockName`. The topics called a lock name a "key": the design
-   follows `IDatabaseProcessLocks`' "lock name" instead.
+Magnus's go, 2026-12-09, on topic `0bc908de8f97441fb8dc6e5dcde48732`, on increments 1 and 2, as recommended:
+
+1. **Lock names hashed into file names,** any string, the same on every system.
+2. **Deletion on release and at first use.**
+3. **Waking on release:** "later if ever" (section 6).
+4. **Tessaging's upgrade:** a new lock domain, with the temporary migration shim of section 9.
+5. **The snames,** marked `review-naming:` for his later pass: `IProcessLockFamily` (or `IProcessLocks.InFolder`,
+   mirroring `IDatabaseProcessLocks`), `New`, `LockNamed` and `lockName`. The topics called a lock name a "key": the
+   design follows `IDatabaseProcessLocks`' "lock name" instead.
 
 ## Considered and not chosen
 
