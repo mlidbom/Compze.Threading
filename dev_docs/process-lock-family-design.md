@@ -228,8 +228,23 @@ Per exactly-once endpoint start, on Windows:
 its folder, its id, and the machine's id. That is about 30 lines; whether it keeps the sname
 `TommandRunnerLockDomain` or folds into `TommandRunnerOwnership` is a call for when it's built.
 
-- **Its folder:** `%LOCALAPPDATA%\Compze\TommandRunnerLockDomain`, holding its id in `domain.id` and the family's folder
-  `locks`; in a testing host, the same two in the test-data directory.
+- **Its folder, which an endpoint can now be told:** by default `%LOCALAPPDATA%\Compze\TommandRunners`, as today. In
+  it, this version keeps its id in `domain.id` and the family's folder in `locks`, beside the files earlier versions
+  keep there (`lock-domain.id`, `lock-domain.lock` and their runner locks), which they alone touch: their sweep reads
+  only the folder's own files, not `locks`.
+- **The public way to name the folder** (Magnus's yes on topic `8c79ced0b998437584ea4df09efddb63`):
+  `ExactlyOnceEndpointBuilder.KeepTheTommandRunnerLocksIn(DirectoryInfo folder)`, marked `review-naming:`, declared at
+  most once, as `RetryPolicy` is. It replaces the internal `UseTestDirectoryForTommandRunnerLocks`, and Compze's testing
+  host calls it instead. Its doc says:
+  - **What the folder is:** where the endpoint's tommand runner lock domain is kept, its locks and its id. Every process
+    that may run the same endpoint against the same store on the machine must name the same folder, or none: a process
+    naming another is another lock domain, which the runner row refuses while the first one's generation is open.
+  - **What it must be:** a folder that persists across restarts, since losing it loses the domain's id, and an open
+    generation can then only be taken over by administrative recovery; and one nothing cleans of files in use, as the
+    family requires.
+  - **Who needs it:** a deployment whose local application data isn't on a persistent volume, and a program that hands
+    Compze its user's folders rather than have it read `LOCALAPPDATA`, such as the tooling's specifications, whose hub
+    processes now take their runner locks in Magnus's folder.
 - **Its id, created once without a domain lock:** under the family's lock named `lock domain id`, read the file, or
   write it, as a temporary file moved into place.
 - **The runner lock:** `LockNamed($"{endpointId}-{storeId:N}")`, taken with `WaitTimeout.Infinite`, and its
@@ -263,8 +278,8 @@ and proves a crashed holder dead.
    - **Not recommended:** a shim in the new version that closes an earlier version's generation once it has proved it
      dead, by taking the earlier version's runner lock under its domain lock. It works, and would be deleted a release
      later.
-9. **The earlier folder, `%LOCALAPPDATA%\Compze\TommandRunners`:** left alone; the changelog says it can be deleted once
-   no earlier version runs on the machine.
+9. **The earlier versions' files in the folder:** left alone; the changelog says they can be deleted once no earlier
+   version runs on the machine.
 
 **How this fits topic `8dfbee239d574bcb96f595e8840bfcbe`:** the family changes only how the machine's layer keeps its
 files. The two layers stay as they are. Automatic failover to another machine, if wanted, would be a change to the
@@ -291,8 +306,11 @@ as `IProcessLock_` has, run on Windows and on Linux in CI:
 1. **Compze.Utilities, Compze.Threading 0.22.0-alpha:** `IProcessLockFamily`, the take loop shared with `IProcessLock`,
    the documentation of section 8, the README, the changelogs and the specifications. Verified with
    `C-Verify-ReleaseCommit` and a CI run, released by tag on `compze-owner-rep`'s go.
-2. **Compze:** Tessaging takes Compze.Threading 0.22.0-alpha and moves onto the family, as in section 9, with its
-   changelog's upgrade note. Prepared after asking `compze-owner-rep`, released through its freeze.
+2. **Compze:** Tessaging takes Compze.Threading 0.22.0-alpha and moves onto the family, as in section 9, with
+   `ExactlyOnceEndpointBuilder.KeepTheTommandRunnerLocksIn` and its changelog's upgrade note. Prepared after asking
+   `compze-owner-rep`, released through its freeze. At its release, tell `tests-move-to-in-memory-doubles`
+   (`aigent:dd38e434d807476e94ba8882b938d67d`), which then has the tooling's specifications hand their hub processes the
+   test folder.
 3. **Later, on its own decision:** waiting in turn, and waking on release, for `IProcessLock` and families (section 6).
 
 ## 12. What Magnus decides
