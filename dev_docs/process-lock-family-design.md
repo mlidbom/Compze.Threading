@@ -190,8 +190,8 @@ noticing the release 50 ms late costs nothing worth the machinery. Fairness is t
   waiters poll, as `IAwaitableMutex` does. It makes a waiting try free and early waits quicker, but still polls, and a
   holder's death raises nothing, so it needs a slow fallback.
 
-**Recommendation:** an increment of its own after the family, for `IProcessLock` and families together: the kernel
-wait on Windows, tickets on Unix.
+**Decided:** Magnus, 2026-12-09, on topic `0bc908de8f97441fb8dc6e5dcde48732`: waking on release "later if ever".
+Serving waiters in order stays on `3d9caae0fbdb42e79dc373c4de07d1aa`.
 
 ## 7. File writes per take: what the design removes
 
@@ -349,7 +349,7 @@ as `IProcessLock_` has, run on Windows and on Linux in CI:
    `compze-owner-rep`, released through its freeze. At its release, tell `tests-move-to-in-memory-doubles`
    (`aigent:dd38e434d807476e94ba8882b938d67d`), which then has the tooling's specifications hand their hub processes the
    test folder.
-3. **Later, on its own decision:** waiting in turn, and waking on release, for `IProcessLock` and families (section 6).
+3. **Not planned:** waking on release, "later if ever" (section 6).
 
 ## 12. What Magnus decides
 
@@ -357,7 +357,7 @@ as `IProcessLock_` has, run on Windows and on Linux in CI:
 2. **Lock names hashed into file names,** any string, the same on every system; or readable names, restricted to what
    is safe in a file name on every system, lowercase only. I recommend hashed.
 3. **Deletion on release and at first use,** or one of them. I recommend both.
-4. **Waking on release and first-come-first-served later,** as their own increment, or now. I recommend later.
+4. **Waking on release:** decided, "later if ever" (section 6).
 5. **Tessaging's upgrade:** a new lock domain with a changelog note, or the shim too. I recommend without the shim.
 6. **The snames,** marked `review-naming:`: `IProcessLockFamily` (or `IProcessLocks.InFolder`, mirroring
    `IDatabaseProcessLocks`), `New`, `LockNamed` and `lockName`. The topics called a lock name a "key": the design
