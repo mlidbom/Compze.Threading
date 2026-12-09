@@ -4,6 +4,10 @@ All notable changes to Compze.Threading will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.23.1-alpha
+
+- **The package's suppressor of the undisposed-object warning, CA2000, also suppresses it for an object awaited through `caf()` that a `using` disposes,** as `using var pipe = await OpenedAsync().caf();`, a `using` statement that declares it or takes it as its resource, and the `await using` form of each. CA2000 gave that warning through `caf()`, and not through the BCL's `ConfigureAwait(false)`. The `#pragma warning disable CA2000` you wrote for it can go.
+
 ## 0.23.0-alpha
 
 - **Released with Compze.Threading.Interprocess's change, at the family's one version:** nothing changed in Compze.Threading.
