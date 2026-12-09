@@ -267,3 +267,18 @@ The package gives your compiler a suppressor of the .NET SDK's undisposed-object
 - **an object awaited through `caf()` that a `using` disposes,** as `using var pipe = await OpenedAsync().caf();`.
 
 Every other CA2000 warning stands.
+
+## Waiting at most so long for a task — `TryWaitAsync`
+
+`await task.TryWaitAsync(waitTimeout)` waits, holding no thread, until the task finishes or the `WaitTimeout` expires, and returns whether the task finished. A timeout is an outcome, not a failure: nothing is thrown for it, and nothing is left running once it returns.
+
+```csharp
+var exited = process.WaitForExitAsync();
+if(!await exited.TryWaitAsync(WaitTimeout.Seconds(2))) Abort();
+```
+
+- **A task that failed or was canceled has finished too:** it returns true, and throws neither. Await the task to see how it finished.
+- **A `Task<TResult>` too:** once it returns true, `await task` gives the result at once.
+- **A cancellation token ends the wait with an `OperationCanceledException`,** as it ends the condition waits', unless the task has finished by then.
+
+It replaces the BCL's two ways: `task.WaitAsync(timeout)`, which throws a `TimeoutException` where a timeout is expected, and racing the task against a delay, `await Task.WhenAny(task, Task.Delay(timeout))`, which leaves the delay's timer running once the task has won, as the .NET SDK's warning CA2027 points out.
