@@ -1,3 +1,4 @@
+using Compze.Threading.Tasks;
 using Compze.Utilities.Tests.Infrastructure;
 using Compze.Contracts.Exceptions;
 using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
@@ -42,7 +43,7 @@ public class TryUpdateWhenAsync : AsyncConditionWaitSpecification
          await base.DisposeAsyncInternal();
       }
 
-      [IAwaitableCriticalSectionMatrix] public async Task the_wait_does_not_complete() => (await _wait.CompletesWithinAsync(TimeAWokenWaitWouldHaveCompletedIn)).Must().BeFalse();
+      [IAwaitableCriticalSectionMatrix] public async Task the_wait_does_not_complete() => (await _wait.TryWaitAsync(TimeAWokenWaitWouldHaveCompletedIn)).Must().BeFalse();
       [IAwaitableCriticalSectionMatrix] public void the_action_has_not_run() => CriticalSection.Read(() => _actionRuns).Must().Be(0);
 
       public class and_an_update_makes_it_true : when_the_condition_does_not_hold

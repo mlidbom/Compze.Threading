@@ -13,10 +13,10 @@ namespace Compze.Threading.Specifications.IAwaitableCriticalSection_.Async_condi
 public abstract class AsyncConditionWaitSpecification : UniversalTestBase
 {
    ///<summary>How long a specification waits for something that should happen: only a broken implementation takes this long.</summary>
-   protected static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
+   protected static readonly WaitTimeout Patience = WaitTimeout.Seconds(10);
 
    ///<summary>How long a specification gives a wait to complete before concluding that nothing woke it: a woken wait completes in far less.</summary>
-   protected static readonly TimeSpan TimeAWokenWaitWouldHaveCompletedIn = TimeSpan.FromMilliseconds(100);
+   protected static readonly WaitTimeout TimeAWokenWaitWouldHaveCompletedIn = WaitTimeout.Milliseconds(100);
 
    private protected IAwaitableCriticalSectionMatrixAttribute.Factory Factory { get; } = new();
 

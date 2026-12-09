@@ -1,5 +1,4 @@
-using System.Diagnostics;
-using System.Transactions;
+using Compze.Threading.Tasks;
 using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 using Compze.Must;
 using Compze.Utilities.Tests.Infrastructure;
@@ -12,8 +11,8 @@ namespace Compze.Threading.Testing.Specifications.Async;
 [Collection(nameof(NonParallelCollection))]
 public class An_async_pass_through_a_closed_ThreadGate : UniversalTestBase
 {
-   static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
-   static readonly TimeSpan TimeAWokenPassWouldHaveCompletedIn = TimeSpan.FromMilliseconds(100);
+   static readonly WaitTimeout Patience = WaitTimeout.Seconds(10);
+   static readonly WaitTimeout TimeAWokenPassWouldHaveCompletedIn = WaitTimeout.Milliseconds(100);
 
    readonly IThreadGate _gate = IThreadGate.NewClosed(WaitTimeout.Seconds(30), "gate");
    readonly Task _pass;
@@ -27,7 +26,7 @@ public class An_async_pass_through_a_closed_ThreadGate : UniversalTestBase
       await base.DisposeAsyncInternal();
    }
 
-   [XF] public async Task does_not_complete() => (await _pass.CompletesWithinAsync(TimeAWokenPassWouldHaveCompletedIn)).Must().BeFalse();
+   [XF] public async Task does_not_complete() => (await _pass.TryWaitAsync(TimeAWokenPassWouldHaveCompletedIn)).Must().BeFalse();
    [XF] public void is_queued_at_the_gate() => _gate.Queued.Must().Be(1);
    [XF] public void is_counted_as_requested() => _gate.Requested.Must().Be(1);
 

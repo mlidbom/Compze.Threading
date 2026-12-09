@@ -27,7 +27,7 @@ public class A_thousand_async_passes_through_a_closed_ThreadGate : UniversalTest
    protected override async Task DisposeAsyncInternal()
    {
       _gate.Open();
-      await Task.WhenAll(_passes).AwaitCompletionWithinAsync(TimeSpan.FromSeconds(10));
+      await Task.WhenAll(_passes).AwaitCompletionWithinAsync(WaitTimeout.Seconds(10));
       await base.DisposeAsyncInternal();
    }
 

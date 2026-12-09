@@ -1,4 +1,4 @@
-using Compze.Utilities.Tests.Infrastructure;
+using Compze.Threading.Tasks;
 using Compze.Must;
 using Compze.Threading.Exceptions;
 using Compze.Threading.Specifications.IAwaitableShared_.Infrastructure;
@@ -21,7 +21,7 @@ public class AwaitAsync : AsyncSharedWaitSpecification
          Shared.Update(it => it.Items.Add(1));
       }
 
-      [IAwaitableSharedMatrix] public async Task the_wait_completes() => (await _wait.CompletesWithinAsync(Patience)).Must().BeTrue();
+      [IAwaitableSharedMatrix] public async Task the_wait_completes() => (await _wait.TryWaitAsync(Patience)).Must().BeTrue();
    }
 
    public class when_the_condition_does_not_hold_before_the_wait_timeout_expires : AwaitAsync

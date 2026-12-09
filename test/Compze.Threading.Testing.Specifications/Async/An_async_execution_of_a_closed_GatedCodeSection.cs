@@ -8,7 +8,7 @@ namespace Compze.Threading.Testing.Specifications.Async;
 [Collection(nameof(NonParallelCollection))]
 public class An_async_execution_of_a_closed_GatedCodeSection : UniversalTestBase
 {
-   static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
+   static readonly WaitTimeout Patience = WaitTimeout.Seconds(10);
 
    readonly IGatedCodeSection _section = IGatedCodeSection.NewClosed(WaitTimeout.Seconds(30), "section");
    bool _theCodeRan;

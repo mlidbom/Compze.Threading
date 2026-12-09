@@ -1,3 +1,4 @@
+using Compze.Threading.Tasks;
 using Compze.Must;
 using Compze.Utilities.Tests.Infrastructure;
 using Compze.Threading.Exceptions;
@@ -10,7 +11,7 @@ namespace Compze.Threading.Testing.Specifications.Async;
 [Collection(nameof(NonParallelCollection))]
 public class Async_waits_on_a_ThreadGate : UniversalTestBase
 {
-   static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
+   static readonly WaitTimeout Patience = WaitTimeout.Seconds(10);
    static readonly WaitTimeout AShortWaitTimeout = WaitTimeout.Milliseconds(100);
 
    readonly IThreadGate _gate = IThreadGate.NewOpen(WaitTimeout.Seconds(30), "gate");
@@ -27,7 +28,7 @@ public class Async_waits_on_a_ThreadGate : UniversalTestBase
             _gate.AwaitPassThrough();
          }
 
-         [XF] public async Task the_wait_completes() => (await _wait.CompletesWithinAsync(Patience)).Must().BeTrue();
+         [XF] public async Task the_wait_completes() => (await _wait.TryWaitAsync(Patience)).Must().BeTrue();
       }
 
       public class when_the_count_is_not_reached_before_the_timeout_expires : AwaitPassedThroughCountEqualToAsync
@@ -97,7 +98,7 @@ public class Async_waits_on_a_ThreadGate : UniversalTestBase
             _gate.Close();
          }
 
-         [XF] public async Task the_wait_completes() => (await _wait.CompletesWithinAsync(Patience)).Must().BeTrue();
+         [XF] public async Task the_wait_completes() => (await _wait.TryWaitAsync(Patience)).Must().BeTrue();
       }
    }
 }

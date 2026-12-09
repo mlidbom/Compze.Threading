@@ -11,7 +11,7 @@ public abstract class ProcessLockSpecification : UniversalTestBase
    public static bool OnWindows => OperatingSystem.IsWindows();
 
    ///<summary>How long a specification waits for something that should happen: only a broken implementation takes this long.</summary>
-   protected static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
+   protected static readonly WaitTimeout Patience = WaitTimeout.Seconds(30);
 
    ///<summary>What the specifications take the lock for, which those who wait for it are told.</summary>
    protected const string Purpose = "specifying IProcessLock";

@@ -1,3 +1,4 @@
+using Compze.Threading.Tasks;
 using Compze.Utilities.Tests.Infrastructure;
 using System.Diagnostics;
 using Compze.Contracts.Exceptions;
@@ -41,7 +42,7 @@ public class TryAwaitAsync : AsyncConditionWaitSpecification
          await base.DisposeAsyncInternal();
       }
 
-      [IAwaitableCriticalSectionMatrix] public async Task the_wait_does_not_complete() => (await _wait.CompletesWithinAsync(TimeAWokenWaitWouldHaveCompletedIn)).Must().BeFalse();
+      [IAwaitableCriticalSectionMatrix] public async Task the_wait_does_not_complete() => (await _wait.TryWaitAsync(TimeAWokenWaitWouldHaveCompletedIn)).Must().BeFalse();
 
       public class and_an_update_makes_it_true : when_the_condition_does_not_hold
       {
@@ -54,7 +55,7 @@ public class TryAwaitAsync : AsyncConditionWaitSpecification
       {
          public and_an_update_leaves_it_false() => CriticalSection.Update(() => {});
 
-         [IAwaitableCriticalSectionMatrix] public async Task the_wait_still_does_not_complete() => (await _wait.CompletesWithinAsync(TimeAWokenWaitWouldHaveCompletedIn)).Must().BeFalse();
+         [IAwaitableCriticalSectionMatrix] public async Task the_wait_still_does_not_complete() => (await _wait.TryWaitAsync(TimeAWokenWaitWouldHaveCompletedIn)).Must().BeFalse();
       }
 
       public class and_a_read_lock_is_released : when_the_condition_does_not_hold
@@ -111,7 +112,7 @@ public class TryAwaitAsync : AsyncConditionWaitSpecification
          public and_the_update_they_wait_for_is_queued_on_the_thread_pool_behind_them() => _update = OnANewThread(() => Task.Run(() => CriticalSection.Update(() => _released = true)));
 
          [IAwaitableCriticalSectionMatrix] public async Task the_update_and_every_wait_complete() =>
-            (await Task.WhenAll([.._waits, _update]).CompletesWithinAsync(Patience)).Must().BeTrue();
+            (await Task.WhenAll([.._waits, _update]).TryWaitAsync(Patience)).Must().BeTrue();
       }
 
       static int ProcessThreadCount()

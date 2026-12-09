@@ -12,7 +12,7 @@ namespace Compze.Threading.Specifications.IAwaitableShared_.Async_condition_wait
 public abstract class AsyncSharedWaitSpecification : UniversalTestBase
 {
    ///<summary>How long a specification waits for something that should happen: only a broken implementation takes this long.</summary>
-   protected static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
+   protected static readonly WaitTimeout Patience = WaitTimeout.Seconds(10);
 
    ///<summary>A wait timeout short enough that a specification of what happens when it expires doesn't wait long.</summary>
    protected static readonly WaitTimeout AShortWaitTimeout = WaitTimeout.Milliseconds(100);
