@@ -10,7 +10,8 @@ namespace Compze.Threading.Analyzers;
 /// object goes through Compze.Threading's <c>caf()</c>, which CA2000 doesn't follow as it follows the BCL's <c>ConfigureAwait(false)</c>:<br/>
 /// - an object that the next statement disposes by <c>await using</c> through <c>caf()</c>: <c>await using var _ = it.caf();</c>;<br/>
 /// - an object awaited through <c>caf()</c> that its method returns, which hands it to the caller;<br/>
-/// - an object awaited through <c>caf()</c> that its method stores in a field or property, which keeps it beyond the method.<br/>
+/// - an object awaited through <c>caf()</c> that its method stores in a field or property, which keeps it beyond the method;<br/>
+/// - an object awaited through <c>caf()</c> that a <c>using</c> disposes: <c>using var it = await OpenedAsync().caf();</c>.<br/>
 /// Every other CA2000 warning stands.
 /// </summary>
 /// <remarks>
@@ -24,7 +25,7 @@ public sealed class UndisposedObjectWarningSuppressorForCaf : DiagnosticSuppress
 {
    const string UndisposedObjectWarning = "CA2000";
 
-   //review-naming: CompzeThreading1001 and CompzeThreading1002, the ids of the suppressions, which a consumer sees beside each warning
+   //review-naming: CompzeThreading1001 to CompzeThreading1004, the ids of the suppressions, which a consumer sees beside each warning
    //   they suppress, in the build's log and in the IDE. Chosen without asking.
    static readonly SuppressionDescriptor DisposedThroughCafByTheNextStatement = new(
       "CompzeThreading1001",
@@ -41,9 +42,14 @@ public sealed class UndisposedObjectWarningSuppressorForCaf : DiagnosticSuppress
       UndisposedObjectWarning,
       "The method stores the object, which it awaited through Compze.Threading's caf(), in a field or property: CA2000 doesn't follow an object through caf().");
 
+   static readonly SuppressionDescriptor DisposedByAUsingFromAnAwaitThroughCaf = new(
+      "CompzeThreading1004",
+      UndisposedObjectWarning,
+      "A using disposes the object, which the method awaited through Compze.Threading's caf(): CA2000 doesn't follow an object through caf().");
+
    /// <inheritdoc/>
    public override ImmutableArray<SuppressionDescriptor> SupportedSuppressions { get; } =
-      [DisposedThroughCafByTheNextStatement, ReturnedFromAnAwaitThroughCaf, StoredInAFieldOrPropertyFromAnAwaitThroughCaf];
+      [DisposedThroughCafByTheNextStatement, ReturnedFromAnAwaitThroughCaf, StoredInAFieldOrPropertyFromAnAwaitThroughCaf, DisposedByAUsingFromAnAwaitThroughCaf];
 
    /// <inheritdoc/>
    public override void ReportSuppressions(SuppressionAnalysisContext context)
@@ -54,6 +60,7 @@ public sealed class UndisposedObjectWarningSuppressorForCaf : DiagnosticSuppress
          if(undisposed.IsDisposedThroughCafByTheNextStatement) context.ReportSuppression(Suppression.Create(DisposedThroughCafByTheNextStatement, warning));
          else if(undisposed.IsReturnedFromAnAwaitThroughCaf) context.ReportSuppression(Suppression.Create(ReturnedFromAnAwaitThroughCaf, warning));
          else if(undisposed.IsStoredInAFieldOrPropertyFromAnAwaitThroughCaf) context.ReportSuppression(Suppression.Create(StoredInAFieldOrPropertyFromAnAwaitThroughCaf, warning));
+         else if(undisposed.IsDisposedByAUsingFromAnAwaitThroughCaf) context.ReportSuppression(Suppression.Create(DisposedByAUsingFromAnAwaitThroughCaf, warning));
       }
    }
 }

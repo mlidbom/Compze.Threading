@@ -43,6 +43,15 @@ sealed class UndisposedObject
       && DisposesThroughCaf(next, local);
 
    /// <summary>
+   /// Whether it is awaited through <c>caf()</c> and a <c>using</c> disposes what the await gives: a using declaration, as<br/>
+   /// <c>using var it = await OpenedAsync().caf();</c>, a using statement that declares it or takes it as its resource, or the<br/>
+   /// <c>await using</c> form of either.
+   /// </summary>
+   internal bool IsDisposedByAUsingFromAnAwaitThroughCaf =>
+      TheAwaitThroughCaf is {} awaitThroughCaf
+      && (IsTheResourceOfAUsingStatement(awaitThroughCaf) || IsDeclaredByAUsing(TheDeclaratorOfTheLocalItInitializes));
+
+   /// <summary>
    /// Whether it is awaited through <c>caf()</c>, as in <c>await CreatedAsync().caf()</c>, and its method returns what the await gives:<br/>
    /// by a return statement or an expression body, directly, or as a branch of a conditional or an arm of a switch expression.
    /// </summary>
@@ -106,6 +115,16 @@ sealed class UndisposedObject
       IConditionalOperation conditional => conditional.WhenTrue == value || conditional.WhenFalse == value,
       ISwitchExpressionArmOperation arm => arm.Value == value,
       ISwitchExpressionOperation switchExpression => switchExpression.Arms.Contains(value),
+      _ => false
+   };
+
+   static bool IsTheResourceOfAUsingStatement(ExpressionSyntax value) =>
+      OutermostParenthesesAround(value) is { Parent: UsingStatementSyntax usingStatement } resource && usingStatement.Expression == resource;
+
+   static bool IsDeclaredByAUsing(VariableDeclaratorSyntax? declarator) => declarator?.Parent?.Parent switch
+   {
+      UsingStatementSyntax => true,
+      LocalDeclarationStatementSyntax declaration => IsPresent(declaration.UsingKeyword),
       _ => false
    };
 

@@ -41,6 +41,46 @@ public class The_undisposed_object_warning_CA2000_is_suppressed_for
                                                }
                                                """)).Must().SequenceEqual(["""CreatedAsync("it") is suppressed"""]);
 
+   [XF] public async Task an_object_awaited_through_caf_that_a_using_declaration_disposes() =>
+      (await UndisposedObjectWarningsCompiling("""
+                                               static async Task UseAsync()
+                                               {
+                                                  using var it = await CreatedAsync("it").caf();
+                                                  await Task.Yield();
+                                               }
+                                               """)).Must().SequenceEqual(["""CreatedAsync("it") is suppressed"""]);
+
+   [XF] public async Task an_object_awaited_through_caf_that_an_await_using_declaration_disposes() =>
+      (await UndisposedObjectWarningsCompiling("""
+                                               static async Task UseAsync()
+                                               {
+                                                  await using var it = await CreatedAsync("it").caf();
+                                                  await Task.Yield();
+                                               }
+                                               """)).Must().SequenceEqual(["""CreatedAsync("it") is suppressed"""]);
+
+   [XF] public async Task an_object_awaited_through_caf_that_a_using_statement_declares_and_disposes() =>
+      (await UndisposedObjectWarningsCompiling("""
+                                               static async Task UseAsync()
+                                               {
+                                                  using(var it = await CreatedAsync("it").caf())
+                                                  {
+                                                     await Task.Yield();
+                                                  }
+                                               }
+                                               """)).Must().SequenceEqual(["""CreatedAsync("it") is suppressed"""]);
+
+   [XF] public async Task an_object_awaited_through_caf_that_a_using_statement_disposes() =>
+      (await UndisposedObjectWarningsCompiling("""
+                                               static async Task UseAsync()
+                                               {
+                                                  using(await CreatedAsync("it").caf())
+                                                  {
+                                                     await Task.Yield();
+                                                  }
+                                               }
+                                               """)).Must().SequenceEqual(["""CreatedAsync("it") is suppressed"""]);
+
    [XF] public async Task an_object_awaited_through_caf_that_a_return_statement_returns() =>
       (await UndisposedObjectWarningsCompiling("""
                                                static async Task<Owned> HandedToTheCallerAsync()
