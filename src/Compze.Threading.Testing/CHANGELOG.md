@@ -4,9 +4,14 @@ All notable changes to Compze.Threading.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## 0.22.0-alpha
+## 0.23.0-alpha
 
 - **Released with Compze.Threading.Interprocess's change, at the family's one version:** nothing changed in Compze.Threading.Testing.
+- **Requires newer minor versions of other Compze packages:** Compze.Threading 0.23.0-alpha (was 0.22.0-alpha). Upgrading to this version upgrades each package listed here too, so their changelogs apply to this upgrade as well.
+
+## 0.22.0-alpha
+
+- **Released with Compze.Threading's change, at the family's one version:** nothing changed in Compze.Threading.Testing.
 - **Requires newer minor versions of other Compze packages:** Compze.Threading 0.22.0-alpha (was 0.21.0-alpha). Upgrading to this version upgrades each package listed here too, so their changelogs apply to this upgrade as well.
 
 ## 0.21.0-alpha

@@ -14,4 +14,21 @@
     <ProjectReference Include="..\Compze.Contracts\Compze.Contracts.csproj" />
     <ProjectReference Include="..\Compze.Underscore\Compze.Underscore.csproj" />
   </ItemGroup>
+  <!-- What the package gives its consumers' compilers, such as the suppressor of CA2000's warnings where caf() passes an object on:
+       Compze.Threading.Analyzers' assembly, in the package's analyzers/dotnet/cs. Built before this project; neither referenced by its
+       code, nor a dependency of its package. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Compze.Threading.Analyzers\Compze.Threading.Analyzers.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+  <PropertyGroup>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);CompzePackTheAnalyzers</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+  <Target Name="CompzePackTheAnalyzers">
+    <MSBuild Projects="..\Compze.Threading.Analyzers\Compze.Threading.Analyzers.csproj" Targets="GetTargetPath">
+      <Output TaskParameter="TargetOutputs" ItemName="_CompzeTheAnalyzersAssembly" />
+    </MSBuild>
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="@(_CompzeTheAnalyzersAssembly)" PackagePath="analyzers/dotnet/cs" />
+    </ItemGroup>
+  </Target>
 </Project>

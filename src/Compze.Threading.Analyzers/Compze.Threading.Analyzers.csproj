@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What Compze.Threading's package gives its consumers' compilers: Compze.Threading.csproj packs this assembly into the package's
+       analyzers/dotnet/cs. Not a package of its own.
+       netstandard2.0, as every compiler host loads, and Microsoft.CodeAnalysis 4.14, the version the .NET SDK's code-quality
+       analyzers are built against: CA2000, whose warnings this suppresses, is one of them, so this loads wherever CA2000 runs. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+  </ItemGroup>
+</Project>
