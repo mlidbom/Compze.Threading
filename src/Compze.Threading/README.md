@@ -258,6 +258,7 @@ The package gives your compiler a suppressor of the .NET SDK's undisposed-object
 
 - **an object that the next statement disposes** by `await using` through `caf()`, as `connection` above;
 - **an object awaited through `caf()` that its method returns** to its caller;
-- **an object awaited through `caf()` that its method stores in a field or property,** as `_connection = await OpenedAsync().caf();`.
+- **an object awaited through `caf()` that its method stores in a field or property,** as `_connection = await OpenedAsync().caf();`;
+- **an object awaited through `caf()` that a `using` disposes,** as `using var pipe = await OpenedAsync().caf();`.
 
 Every other CA2000 warning stands.
