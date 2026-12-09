@@ -1,0 +1,120 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Operations;
+
+namespace Compze.Threading.Analyzers._private;
+
+/// <summary>
+/// The object a CA2000 warning says isn't disposed, as the code that creates it, where CA2000 reports the warning: <c>new X()</c>, or a<br/>
+/// call that returns it, such as <c>CreatedAsync()</c> in <c>await CreatedAsync().caf()</c>.
+/// </summary>
+sealed class UndisposedObject
+{
+   readonly SyntaxNode _creation;
+   readonly SemanticModel _model;
+   readonly CafOfCompzeThreading _caf;
+
+   UndisposedObject(SyntaxNode creation, SemanticModel model)
+   {
+      _creation = creation;
+      _model = model;
+      _caf = new CafOfCompzeThreading(model);
+   }
+
+   internal static UndisposedObject TheWarningIsAbout(Diagnostic warning, SuppressionAnalysisContext context)
+   {
+      var tree = warning.Location.SourceTree ?? throw new InvalidOperationException($"CA2000 reported a warning outside the source code: {warning}");
+      var creation = tree.GetRoot(context.CancellationToken).FindNode(warning.Location.SourceSpan, getInnermostNodeForTie: true);
+      return new UndisposedObject(creation, context.GetSemanticModel(tree));
+   }
+
+   /// <summary>
+   /// Whether a local declaration assigns it to a local, and the next statement disposes the local by <c>await using</c> through<br/>
+   /// <c>caf()</c>: <c>await using var _ = it.caf();</c> or <c>await using(it.caf())</c>. A statement between the two could leave<br/>
+   /// the method without disposing it, so then it isn't.
+   /// </summary>
+   internal bool IsDisposedThroughCafByTheNextStatement =>
+      OutermostParenthesesAround(TheAwaitThroughCaf ?? _creation).Parent is EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax declarator }
+      && declarator.Parent?.Parent is LocalDeclarationStatementSyntax declaration
+      && !IsPresent(declaration.UsingKeyword)
+      && _model.GetDeclaredSymbol(declarator) is ILocalSymbol local
+      && StatementAfter(declaration) is {} next
+      && DisposesThroughCaf(next, local);
+
+   /// <summary>
+   /// Whether it is awaited through <c>caf()</c>, as in <c>await CreatedAsync().caf()</c>, and its method returns what the await gives:<br/>
+   /// by a return statement or an expression body, directly, or as a branch of a conditional or an arm of a switch expression.
+   /// </summary>
+   internal bool IsReturnedFromAnAwaitThroughCaf => TheAwaitThroughCaf is {} awaitThroughCaf && IsReturned(awaitThroughCaf);
+
+   /// <summary>The await of the <c>caf()</c> of it, when it is a task, as <c>CreatedAsync()</c> is in <c>await CreatedAsync().caf()</c>.</summary>
+   AwaitExpressionSyntax? TheAwaitThroughCaf =>
+      OutermostParenthesesAround(_creation) is var receiver
+      && receiver.Parent is MemberAccessExpressionSyntax { Parent: InvocationExpressionSyntax invocation } memberAccess
+      && memberAccess.Expression == receiver
+      && _caf.IsCalledBy(invocation)
+      && OutermostParenthesesAround(invocation).Parent is AwaitExpressionSyntax awaitThroughCaf
+         ? awaitThroughCaf
+         : null;
+
+   bool DisposesThroughCaf(StatementSyntax statement, ILocalSymbol local) => statement switch
+   {
+      LocalDeclarationStatementSyntax { Declaration.Variables: { Count: 1 } variables } declaration
+         when IsPresent(declaration.AwaitKeyword) && IsPresent(declaration.UsingKeyword) && variables[0].Initializer is {} disposed => IsCafOf(disposed.Value, local),
+      UsingStatementSyntax { Expression: {} disposed } usingStatement when IsPresent(usingStatement.AwaitKeyword) => IsCafOf(disposed, local),
+      _ => false
+   };
+
+   bool IsCafOf(ExpressionSyntax expression, ILocalSymbol local) =>
+      WithoutParentheses(expression) is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Expression: var receiver } } invocation
+      && _caf.IsCalledBy(invocation)
+      && SymbolEqualityComparer.Default.Equals(_model.GetSymbolInfo(receiver).Symbol, local);
+
+   bool IsReturned(AwaitExpressionSyntax awaitThroughCaf)
+   {
+      var value = _model.GetOperation(awaitThroughCaf);
+      while(value is not null)
+      {
+         switch(value.Parent)
+         {
+            case IReturnOperation { Kind: OperationKind.Return }:
+               return true;
+            case IConversionOperation { OperatorMethod: null } conversion:
+               value = conversion;
+               break;
+            case IConditionalOperation conditional when conditional.WhenTrue == value || conditional.WhenFalse == value:
+               value = conditional;
+               break;
+            case ISwitchExpressionArmOperation arm when arm.Value == value:
+               value = arm.Parent;
+               break;
+            default:
+               return false;
+         }
+      }
+      return false;
+   }
+
+   static StatementSyntax? StatementAfter(StatementSyntax statement) => statement.Parent switch
+   {
+      BlockSyntax block => StatementAfter(statement, block.Statements),
+      SwitchSectionSyntax section => StatementAfter(statement, section.Statements),
+      _ => null
+   };
+
+   static StatementSyntax? StatementAfter(StatementSyntax statement, SyntaxList<StatementSyntax> statements)
+   {
+      var next = statements.IndexOf(statement) + 1;
+      return next < statements.Count ? statements[next] : null;
+   }
+
+   static SyntaxNode OutermostParenthesesAround(SyntaxNode node) =>
+      node.Parent is ParenthesizedExpressionSyntax parentheses ? OutermostParenthesesAround(parentheses) : node;
+
+   static ExpressionSyntax WithoutParentheses(ExpressionSyntax expression) =>
+      expression is ParenthesizedExpressionSyntax parentheses ? WithoutParentheses(parentheses.Expression) : expression;
+
+   static bool IsPresent(SyntaxToken keyword) => !keyword.IsKind(SyntaxKind.None);
+}
