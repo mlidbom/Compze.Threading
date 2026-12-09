@@ -1,6 +1,7 @@
 using Compze.Threading.Interprocess;
 using Compze.Underscore;
 using Compze.xUnitMatrix;
+using System.Diagnostics;
 
 namespace Compze.Threading.Specifications.ICriticalSection_.Infrastructure;
 
@@ -22,7 +23,7 @@ partial class ICriticalSectionMatrixAttribute
             Implementation.Monitor     => IMonitor.New(timeout),
             Implementation.GlobalMutex => UniqueName()._(it => IMutex.Global(it, timeout))._tap(_disposables.Add),
             Implementation.LocalMutex  => UniqueName()._(it => IMutex.Local(it, timeout))._tap(_disposables.Add),
-            _                          => throw new ArgumentOutOfRangeException()
+            _                          => throw new UnreachableException($"{CurrentImplementation} is not an {nameof(Implementation)}.")
          };
       }
 

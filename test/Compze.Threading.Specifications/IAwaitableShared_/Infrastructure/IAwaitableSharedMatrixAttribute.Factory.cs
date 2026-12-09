@@ -5,6 +5,7 @@ using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.xUnitMatrix;
 using Compze.Utilities.Tests.Infrastructure.FileSystem;
 using Compze.Underscore;
+using System.Diagnostics;
 
 namespace Compze.Threading.Specifications.IAwaitableShared_.Infrastructure;
 
@@ -43,7 +44,7 @@ partial class IAwaitableSharedMatrixAttribute
                                                                     ._tap(_disposables.Add),
             Implementation.InterprocessObject => IInterprocessObject.NewGlobal(file, IInterprocessObjectSerializer.Json<SharedTestValue>(), () => shared, maxBytes: 4 * 1024, lockTimeout: lockTimeout, waitTimeout: waitTimeout)
                                                                          ._tap(_interprocessObjects.Add),
-            _ => throw new ArgumentOutOfRangeException()
+            _ => throw new UnreachableException($"{CurrentImplementation} is not an {nameof(Implementation)}.")
          };
       }
 

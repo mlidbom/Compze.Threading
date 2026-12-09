@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using Compze.Threading.Interprocess;
 using Compze.xUnitMatrix;
+using System.Diagnostics;
 
 namespace Compze.Threading.Specifications.IMutex_.Infrastructure;
 
@@ -19,6 +20,6 @@ sealed class NamedMutexMatrixAttribute([CallerFilePath] string? sourceFilePath =
          NamedMutexKind.LocalIMutex => new NamedMutex(IMutex.Local(name, onAbandonedMutex: onAbandonedMutex)),
          NamedMutexKind.GlobalIMutex => new NamedMutex(IMutex.Global(name, onAbandonedMutex: onAbandonedMutex)),
          NamedMutexKind.IAwaitableMutex => new NamedMutex(IAwaitableMutex.Global(new FileInfo(Path.Combine(directory.FullName, name)), onAbandonedMutex: onAbandonedMutex)),
-         _ => throw new ArgumentOutOfRangeException()
+         _ => throw new UnreachableException($"{CurrentDimensionValue1} is not a {nameof(NamedMutexKind)}.")
       };
 }

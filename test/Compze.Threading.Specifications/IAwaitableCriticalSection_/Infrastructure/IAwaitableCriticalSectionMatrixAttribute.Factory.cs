@@ -2,6 +2,7 @@ using Compze.Threading.Interprocess;
 using Compze.xUnitMatrix;
 using Compze.Utilities.Tests.Infrastructure.FileSystem;
 using Compze.Underscore;
+using System.Diagnostics;
 
 namespace Compze.Threading.Specifications.IAwaitableCriticalSection_.Infrastructure;
 
@@ -26,7 +27,7 @@ partial class IAwaitableCriticalSectionMatrixAttribute
          {
             Implementation.Monitor    => IAwaitableMonitor.New(lockTimeout, waitTimeout),
             Implementation.AwaitableMutex => OpenAwaitableMutex(UniqueFile(), lockTimeout, waitTimeout),
-            _ => throw new ArgumentOutOfRangeException()
+            _ => throw new UnreachableException($"{CurrentImplementation} is not an {nameof(Implementation)}.")
          };
       }
 

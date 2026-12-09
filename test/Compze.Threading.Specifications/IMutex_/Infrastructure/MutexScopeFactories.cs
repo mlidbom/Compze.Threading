@@ -1,5 +1,6 @@
 using Compze.Threading.Interprocess;
 using Compze.Threading.Specifications.TestInfrastructure;
+using System.Diagnostics;
 
 namespace Compze.Threading.Specifications.IMutex_.Infrastructure;
 
@@ -11,7 +12,7 @@ static class MutexScopeFactories
       {
          MutexScope.Local  => IMutex.Local(name, onAbandonedMutex: onAbandonedMutex),
          MutexScope.Global => IMutex.Global(name, onAbandonedMutex: onAbandonedMutex),
-         _                 => throw new ArgumentOutOfRangeException(nameof(scope))
+         _                 => throw new UnreachableException($"{scope} is not a {nameof(MutexScope)}.")
       };
    }
 }

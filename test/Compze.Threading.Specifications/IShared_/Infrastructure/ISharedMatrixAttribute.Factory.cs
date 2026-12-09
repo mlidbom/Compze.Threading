@@ -2,6 +2,7 @@ using Compze.Threading.Interprocess.ResourceAccess;
 using Compze.Threading.ResourceAccess;
 using Compze.Underscore;
 using Compze.xUnitMatrix;
+using System.Diagnostics;
 
 namespace Compze.Threading.Specifications.IShared_.Infrastructure;
 
@@ -23,7 +24,7 @@ partial class ISharedMatrixAttribute
             Implementation.Monitor     => IThreadShared.New(shared, timeout),
             Implementation.GlobalMutex => IProcessShared.Global(UniqueName(), shared, timeout)._tap(_disposables.Add),
             Implementation.LocalMutex  => IProcessShared.Local(UniqueName(), shared, timeout)._tap(_disposables.Add),
-            _                          => throw new ArgumentOutOfRangeException()
+            _                          => throw new UnreachableException($"{CurrentImplementation} is not an {nameof(Implementation)}.")
          };
       }
 
