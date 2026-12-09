@@ -4,6 +4,10 @@ All notable changes to Compze.Threading will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.24.0-alpha
+
+- **`caf()` for `await foreach`:** `await foreach(var item in source.caf())` for an `IAsyncEnumerable<T>`, and `source.WithCancellation(token).caf()` with a cancellation token, in place of the BCL's `ConfigureAwait(false)`. Each step of the loop, and the code after it, which awaits the disposal of its enumerator, resumes on the thread pool without capturing the `SynchronizationContext`, also when a thread outside the pool completes the step: what `caf()` already does for every other await. Structs, which the compiler finds by their members, so a step costs what `caf()` costs an await of a `ValueTask<bool>`, and nothing more. The types: `AsyncEnumerableResumingOnTheThreadPool<T>` and its enumerator, `AsyncEnumeratorResumingOnTheThreadPool<T>`, in `Compze.Threading.Tasks`.
+
 ## 0.23.0-alpha
 
 - **Released with Compze.Threading.Interprocess's change, at the family's one version:** nothing changed in Compze.Threading.

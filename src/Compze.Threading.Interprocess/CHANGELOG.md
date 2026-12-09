@@ -4,6 +4,11 @@ All notable changes to Compze.Threading.Interprocess will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.24.0-alpha
+
+- **Released with Compze.Threading's change, at the family's one version:** nothing changed in Compze.Threading.Interprocess.
+- **Requires exact versions of the Compze packages whose internals it uses:** Compze.Threading 0.24.0-alpha (was 0.23.0-alpha). Upgrading to this version upgrades each package listed here to exactly that version, so their changelogs apply to this upgrade as well.
+
 ## 0.23.0-alpha
 
 - **New: `IProcessLockFamily`, the process locks named within a folder, whose files go once they are released.** `IProcessLockFamily.New(folder).LockNamed(lockName)` returns an `IProcessLock`, taken and released as any other: for locks named after what comes and goes, such as a lock per job, which as `IProcessLock.New` locks left a file each for good. A lock name is any string that isn't blank, compared ordinally, and different names never wait for each other. A release deletes the lock's files, unless another lock of the family is being taken at that instant, and each process's first take in the folder deletes those of every free lock, so the folder soon keeps only the family's guard, `family.guard`. The folder must be the family's alone.
