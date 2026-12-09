@@ -156,7 +156,7 @@ public partial interface IInterprocessObject
 
       bool HoldsBytesThatCannotBeRead()
       {
-         if(!_file.Exists) return false;
+         if(!_file.IsComplete) return false;
          try
          {
             Load();

@@ -20,6 +20,7 @@ sealed partial class InterprocessObjectFile
 
       ///<summary>Opens the object's file and maps it, after growing its slots to hold the instance's maxBytes, if they hold less.</summary>
       ///<exception cref="InterprocessObjectDeserializationException">The file isn't in this version's format.</exception>
+      ///<exception cref="FileNotFoundException">The file is missing, or incomplete, as one a process killed while creating it leaves.</exception>
       internal static Mapping Of(InterprocessObjectFile objectFile)
       {
          var file = new FileStream(objectFile.FilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete, bufferSize: 1);
@@ -92,6 +93,7 @@ sealed partial class InterprocessObjectFile
 
       static int SlotCapacityOf(FileStream file, InterprocessObjectFile objectFile)
       {
+         if(IsIncomplete(file)) throw objectFile.IncompleteFile();
          if(file.Length < HeaderSize) throw objectFile.InvalidContent("The header is incomplete.");
          Span<byte> header = stackalloc byte[HeaderSize];
          file.ReadExactly(header);
