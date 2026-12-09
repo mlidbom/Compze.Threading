@@ -243,3 +243,20 @@ public class Settings
     public IConfigurationSection Section => _section.Value;
 }
 ```
+
+## Awaiting without capturing the context — `caf()`
+
+`task.caf()` in place of `task.ConfigureAwait(false)`, for a `Task`, a `ValueTask`, their generic forms and, for `await using`, an `IAsyncDisposable`. The await doesn't capture the `SynchronizationContext`, and the code after it resumes on the thread pool, also when a thread outside the pool completes the task. `ConfigureAwaitCE`'s documentation says why, and what it costs an await.
+
+```csharp
+var connection = OpenConnection();
+await using var _ = connection.caf();
+return await connection.QueryAsync(query).caf();
+```
+
+The package gives your compiler a suppressor of the .NET SDK's undisposed-object warning, CA2000, which follows an object through `ConfigureAwait(false)` and not through `caf()`. It suppresses that warning where `caf()` passes the object on, as the BCL's form would have it:
+
+- **an object that the next statement disposes** by `await using` through `caf()`, as `connection` above;
+- **an object awaited through `caf()` that its method returns** to its caller.
+
+Every other CA2000 warning stands.
