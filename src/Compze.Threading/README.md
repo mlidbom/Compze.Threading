@@ -257,6 +257,7 @@ return await connection.QueryAsync(query).caf();
 The package gives your compiler a suppressor of the .NET SDK's undisposed-object warning, CA2000, which follows an object through `ConfigureAwait(false)` and not through `caf()`. It suppresses that warning where `caf()` passes the object on, as the BCL's form would have it:
 
 - **an object that the next statement disposes** by `await using` through `caf()`, as `connection` above;
-- **an object awaited through `caf()` that its method returns** to its caller.
+- **an object awaited through `caf()` that its method returns** to its caller;
+- **an object awaited through `caf()` that its method stores in a field or property,** as `_connection = await OpenedAsync().caf();`.
 
 Every other CA2000 warning stands.

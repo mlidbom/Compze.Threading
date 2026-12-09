@@ -9,7 +9,8 @@ namespace Compze.Threading.Analyzers;
 /// Suppresses CA2000, the .NET SDK's warning that an object isn't disposed before all references to it are out of scope, where the<br/>
 /// object goes through Compze.Threading's <c>caf()</c>, which CA2000 doesn't follow as it follows the BCL's <c>ConfigureAwait(false)</c>:<br/>
 /// - an object that the next statement disposes by <c>await using</c> through <c>caf()</c>: <c>await using var _ = it.caf();</c>;<br/>
-/// - an object awaited through <c>caf()</c> that its method returns, which hands it to the caller.<br/>
+/// - an object awaited through <c>caf()</c> that its method returns, which hands it to the caller;<br/>
+/// - an object awaited through <c>caf()</c> that its method stores in a field or property, which keeps it beyond the method.<br/>
 /// Every other CA2000 warning stands.
 /// </summary>
 /// <remarks>
@@ -35,8 +36,14 @@ public sealed class UndisposedObjectWarningSuppressorForCaf : DiagnosticSuppress
       UndisposedObjectWarning,
       "The method returns the object, which it awaited through Compze.Threading's caf(), to its caller: CA2000 doesn't follow an object through caf().");
 
+   static readonly SuppressionDescriptor StoredInAFieldOrPropertyFromAnAwaitThroughCaf = new(
+      "CompzeThreading1003",
+      UndisposedObjectWarning,
+      "The method stores the object, which it awaited through Compze.Threading's caf(), in a field or property: CA2000 doesn't follow an object through caf().");
+
    /// <inheritdoc/>
-   public override ImmutableArray<SuppressionDescriptor> SupportedSuppressions { get; } = [DisposedThroughCafByTheNextStatement, ReturnedFromAnAwaitThroughCaf];
+   public override ImmutableArray<SuppressionDescriptor> SupportedSuppressions { get; } =
+      [DisposedThroughCafByTheNextStatement, ReturnedFromAnAwaitThroughCaf, StoredInAFieldOrPropertyFromAnAwaitThroughCaf];
 
    /// <inheritdoc/>
    public override void ReportSuppressions(SuppressionAnalysisContext context)
@@ -46,6 +53,7 @@ public sealed class UndisposedObjectWarningSuppressorForCaf : DiagnosticSuppress
          var undisposed = UndisposedObject.TheWarningIsAbout(warning, context);
          if(undisposed.IsDisposedThroughCafByTheNextStatement) context.ReportSuppression(Suppression.Create(DisposedThroughCafByTheNextStatement, warning));
          else if(undisposed.IsReturnedFromAnAwaitThroughCaf) context.ReportSuppression(Suppression.Create(ReturnedFromAnAwaitThroughCaf, warning));
+         else if(undisposed.IsStoredInAFieldOrPropertyFromAnAwaitThroughCaf) context.ReportSuppression(Suppression.Create(StoredInAFieldOrPropertyFromAnAwaitThroughCaf, warning));
       }
    }
 }

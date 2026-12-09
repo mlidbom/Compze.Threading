@@ -60,6 +60,23 @@ public class The_undisposed_object_warning_CA2000_is_suppressed_for
                                                static async Task<Owned?> HandedToTheCallerAsync(bool wanted) => wanted ? await CreatedAsync("it").caf() : null;
                                                """)).Must().SequenceEqual(["""CreatedAsync("it") is suppressed"""]);
 
+   [XF] public async Task an_object_awaited_through_caf_that_its_method_stores_in_a_field() =>
+      (await UndisposedObjectWarningsCompiling("""
+                                               static Owned? _current;
+
+                                               static async Task KeepAsync() => _current = await CreatedAsync("it").caf();
+                                               """)).Must().SequenceEqual(["""CreatedAsync("it") is suppressed"""]);
+
+   [XF] public async Task an_object_awaited_through_caf_that_its_method_stores_in_a_property() =>
+      (await UndisposedObjectWarningsCompiling("""
+                                               static Owned? Current { get; set; }
+
+                                               static async Task KeepAsync()
+                                               {
+                                                  Current = await CreatedAsync("it").caf();
+                                               }
+                                               """)).Must().SequenceEqual(["""CreatedAsync("it") is suppressed"""]);
+
    [XF] public async Task an_object_awaited_through_caf_in_an_arm_of_a_returned_switch_expression() =>
       (await UndisposedObjectWarningsCompiling("""
                                                static async Task<Owned?> HandedToTheCallerAsync(int which) => which switch

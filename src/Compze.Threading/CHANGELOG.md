@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## 0.22.0-alpha
 
-- **The package suppresses the .NET SDK's undisposed-object warning, CA2000, where `caf()` passes the object on,** as CA2000 doesn't warn for the BCL's `ConfigureAwait(false)`: for an object that the next statement disposes by `await using` through `caf()`, as `var it = new X();` followed by `await using var _ = it.caf();`, and for an object awaited through `caf()` that its method returns. Every other CA2000 warning stands. The `#pragma warning disable CA2000` you wrote for those can go. A suppressor in the package's `analyzers/dotnet/cs`, which your compiler loads with the package: nothing to install.
+- **The package suppresses the .NET SDK's undisposed-object warning, CA2000, where `caf()` passes the object on,** as CA2000 doesn't warn for the BCL's `ConfigureAwait(false)`: for an object that the next statement disposes by `await using` through `caf()`, as `var it = new X();` followed by `await using var _ = it.caf();`, for an object awaited through `caf()` that its method returns, and for one awaited through `caf()` that its method stores in a field or property. Every other CA2000 warning stands. The `#pragma warning disable CA2000` you wrote for those can go. A suppressor in the package's `analyzers/dotnet/cs`, which your compiler loads with the package: nothing to install.
 
 ## 0.21.0-alpha
 

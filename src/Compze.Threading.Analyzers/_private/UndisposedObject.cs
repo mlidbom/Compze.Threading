@@ -46,7 +46,29 @@ sealed class UndisposedObject
    /// Whether it is awaited through <c>caf()</c>, as in <c>await CreatedAsync().caf()</c>, and its method returns what the await gives:<br/>
    /// by a return statement or an expression body, directly, or as a branch of a conditional or an arm of a switch expression.
    /// </summary>
-   internal bool IsReturnedFromAnAwaitThroughCaf => TheAwaitThroughCaf is {} awaitThroughCaf && IsReturned(awaitThroughCaf);
+   internal bool IsReturnedFromAnAwaitThroughCaf => TheValueOfTheAwaitThroughCafAsAWhole?.Parent is IReturnOperation { Kind: OperationKind.Return };
+
+   /// <summary>
+   /// Whether it is awaited through <c>caf()</c> and assigned to a field or a property, which keeps it beyond the method:<br/>
+   /// <c>_connection = await OpenedAsync().caf();</c>.
+   /// </summary>
+   internal bool IsStoredInAFieldOrPropertyFromAnAwaitThroughCaf =>
+      TheValueOfTheAwaitThroughCafAsAWhole is { Parent: ISimpleAssignmentOperation { Target: IFieldReferenceOperation or IPropertyReferenceOperation } assignment } value
+      && assignment.Value == value;
+
+   /// <summary>
+   /// What the await through <c>caf()</c> of it gives, as the expression it is part of passes it on: through conversions, as a branch of<br/>
+   /// a conditional, or as an arm of a switch expression. Null when it isn't awaited through <c>caf()</c>.
+   /// </summary>
+   IOperation? TheValueOfTheAwaitThroughCafAsAWhole
+   {
+      get
+      {
+         var value = TheAwaitThroughCaf is {} awaitThroughCaf ? _model.GetOperation(awaitThroughCaf) : null;
+         while(value?.Parent is {} parent && PassesOn(parent, value)) value = parent;
+         return value;
+      }
+   }
 
    /// <summary>The declarator of the local that a declaration initializes with it: <c>it = new X()</c> in <c>var it = new X();</c>.</summary>
    VariableDeclaratorSyntax? TheDeclaratorOfTheLocalItInitializes =>
@@ -76,30 +98,16 @@ sealed class UndisposedObject
       && _caf.IsCalledBy(invocation)
       && SymbolEqualityComparer.Default.Equals(_model.GetSymbolInfo(receiver).Symbol, local);
 
-   bool IsReturned(AwaitExpressionSyntax awaitThroughCaf)
+   /// <summary>Whether <paramref name="operation"/> gives <paramref name="value"/> on as its own value, as a conversion does what it<br/>
+   /// converts, unless an operator of the code's own converts it into something else.</summary>
+   static bool PassesOn(IOperation operation, IOperation value) => operation switch
    {
-      var value = _model.GetOperation(awaitThroughCaf);
-      while(value is not null)
-      {
-         switch(value.Parent)
-         {
-            case IReturnOperation { Kind: OperationKind.Return }:
-               return true;
-            case IConversionOperation { OperatorMethod: null } conversion:
-               value = conversion;
-               break;
-            case IConditionalOperation conditional when conditional.WhenTrue == value || conditional.WhenFalse == value:
-               value = conditional;
-               break;
-            case ISwitchExpressionArmOperation arm when arm.Value == value:
-               value = arm.Parent;
-               break;
-            default:
-               return false;
-         }
-      }
-      return false;
-   }
+      IConversionOperation { OperatorMethod: null } => true,
+      IConditionalOperation conditional => conditional.WhenTrue == value || conditional.WhenFalse == value,
+      ISwitchExpressionArmOperation arm => arm.Value == value,
+      ISwitchExpressionOperation switchExpression => switchExpression.Arms.Contains(value),
+      _ => false
+   };
 
    static StatementSyntax? StatementAfter(StatementSyntax statement) => statement.Parent switch
    {
