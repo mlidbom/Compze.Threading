@@ -246,12 +246,17 @@ public class Settings
 
 ## Awaiting without capturing the context — `caf()`
 
-`task.caf()` in place of `task.ConfigureAwait(false)`, for a `Task`, a `ValueTask`, their generic forms and, for `await using`, an `IAsyncDisposable`. The await doesn't capture the `SynchronizationContext`, and the code after it resumes on the thread pool, also when a thread outside the pool completes the task. `ConfigureAwaitCE`'s documentation says why, and what it costs an await.
+`task.caf()` in place of `task.ConfigureAwait(false)`, for a `Task`, a `ValueTask`, their generic forms, for `await using` an `IAsyncDisposable`, and for `await foreach` an `IAsyncEnumerable<T>`, with a cancellation token as `source.WithCancellation(token).caf()`. The await doesn't capture the `SynchronizationContext`, and the code after it resumes on the thread pool, also when a thread outside the pool completes the task: in an `await foreach`, each step of the loop, and the code after the loop, which awaits the disposal of its enumerator. `ConfigureAwaitCE`'s documentation says why, and what it costs an await.
 
 ```csharp
 var connection = OpenConnection();
 await using var _ = connection.caf();
 return await connection.QueryAsync(query).caf();
+```
+
+```csharp
+await foreach(var row in connection.StreamAsync(query).WithCancellation(cancellation).caf())
+   Handle(row);
 ```
 
 The package gives your compiler a suppressor of the .NET SDK's undisposed-object warning, CA2000, which follows an object through `ConfigureAwait(false)` and not through `caf()`. It suppresses that warning where `caf()` passes the object on, as the BCL's form would have it:
