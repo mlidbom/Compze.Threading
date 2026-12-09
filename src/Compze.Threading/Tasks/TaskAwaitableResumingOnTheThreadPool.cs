@@ -20,9 +20,9 @@ namespace Compze.Threading.Tasks;
 /// </para>
 /// <para>
 /// <see cref="TaskAwaitableResumingOnTheThreadPool{TResult}"/>, <see cref="ValueTaskAwaitableResumingOnTheThreadPool"/>,<br/>
-/// <see cref="ValueTaskAwaitableResumingOnTheThreadPool{TResult}"/> and <see cref="AsyncDisposableResumingOnTheThreadPool"/> do the same<br/>
-/// for the other kinds of task, and for <c>await using</c>. <see cref="ConfigureAwaitCE"/>'s <c>caf()</c> returns them, and its<br/>
-/// documentation says what they cost an await.
+/// <see cref="ValueTaskAwaitableResumingOnTheThreadPool{TResult}"/>, <see cref="AsyncDisposableResumingOnTheThreadPool"/> and<br/>
+/// <see cref="AsyncEnumerableResumingOnTheThreadPool{T}"/> do the same for the other kinds of task, for <c>await using</c> and for<br/>
+/// <c>await foreach</c>. <see cref="ConfigureAwaitCE"/>'s <c>caf()</c> returns them, and its documentation says what they cost an await.
 /// </para>
 ///</remarks>
 #pragma warning disable CA1815 // An awaitable, used only by the code the compiler generates for an await, is never compared: the BCL's configured awaitables have no equality either.

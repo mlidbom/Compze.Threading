@@ -15,6 +15,10 @@ public readonly struct ValueTaskAwaitableResumingOnTheThreadPool : ICriticalNoti
 
    internal ValueTaskAwaitableResumingOnTheThreadPool(ValueTask valueTask) => _awaiter = valueTask.ConfigureAwait(continueOnCapturedContext: false).GetAwaiter();
 
+   ///<summary>Of a value task that the BCL configured by <c>ConfigureAwait(false)</c> and exposes only so: the disposal of an<br/>
+   /// <see cref="AsyncEnumeratorResumingOnTheThreadPool{T}"/>, whose <see cref="ConfiguredCancelableAsyncEnumerable{T}"/> is configured so.</summary>
+   internal ValueTaskAwaitableResumingOnTheThreadPool(ConfiguredValueTaskAwaitable notContinuingOnTheCapturedContext) => _awaiter = notContinuingOnTheCapturedContext.GetAwaiter();
+
    ///<summary>This awaitable, which is its own awaiter.</summary>
    public ValueTaskAwaitableResumingOnTheThreadPool GetAwaiter() => this;
 
@@ -47,6 +51,10 @@ public readonly struct ValueTaskAwaitableResumingOnTheThreadPool<TResult> : ICri
    readonly ConfiguredValueTaskAwaitable<TResult>.ConfiguredValueTaskAwaiter _awaiter;
 
    internal ValueTaskAwaitableResumingOnTheThreadPool(ValueTask<TResult> valueTask) => _awaiter = valueTask.ConfigureAwait(continueOnCapturedContext: false).GetAwaiter();
+
+   ///<summary>Of a value task that the BCL configured by <c>ConfigureAwait(false)</c> and exposes only so: a step of an<br/>
+   /// <see cref="AsyncEnumeratorResumingOnTheThreadPool{T}"/>, whose <see cref="ConfiguredCancelableAsyncEnumerable{T}"/> is configured so.</summary>
+   internal ValueTaskAwaitableResumingOnTheThreadPool(ConfiguredValueTaskAwaitable<TResult> notContinuingOnTheCapturedContext) => _awaiter = notContinuingOnTheCapturedContext.GetAwaiter();
 
    ///<summary>This awaitable, which is its own awaiter.</summary>
    public ValueTaskAwaitableResumingOnTheThreadPool<TResult> GetAwaiter() => this;

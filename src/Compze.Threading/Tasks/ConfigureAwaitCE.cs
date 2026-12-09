@@ -1,9 +1,12 @@
+using System.Runtime.CompilerServices;
+
 namespace Compze.Threading.Tasks;
 
 ///<summary>
 /// <c>caf()</c>, to apply to every await in library code in place of <c>ConfigureAwait(false)</c>: the await doesn't capture the<br/>
 /// <see cref="SynchronizationContext"/>, as with <c>ConfigureAwait(false)</c>, and the code after it resumes on the thread pool, unless<br/>
-/// the awaited task was completed on a thread-pool thread, where it goes on as with <c>ConfigureAwait(false)</c>.
+/// the awaited task was completed on a thread-pool thread, where it goes on as with <c>ConfigureAwait(false)</c>. For <c>await using</c><br/>
+/// and <c>await foreach</c> too: <c>await using(disposable.caf())</c> and <c>await foreach(var item in source.caf())</c>.
 ///</summary>
 ///<remarks>
 /// <para>
@@ -87,5 +90,21 @@ public static class ConfigureAwaitCE
       ///<summary>For <c>await using</c>: the await of the disposal resumes on the thread pool without capturing the<br/>
       /// <see cref="SynchronizationContext"/>: see <see cref="ConfigureAwaitCE"/>.</summary>
       public AsyncDisposableResumingOnTheThreadPool caf() => new(@this);
+   }
+
+   extension<T>(IAsyncEnumerable<T> @this)
+   {
+      ///<summary>For <c>await foreach</c>: each step of the loop, and the disposal of its enumerator at the end, resumes on the thread<br/>
+      /// pool without capturing the <see cref="SynchronizationContext"/>: see <see cref="ConfigureAwaitCE"/>. With a cancellation token,<br/>
+      /// <c>source.WithCancellation(token).caf()</c>.</summary>
+      public AsyncEnumerableResumingOnTheThreadPool<T> caf() => new(@this);
+   }
+
+   extension<T>(ConfiguredCancelableAsyncEnumerable<T> @this)
+   {
+      ///<summary>For <c>await foreach</c> with a cancellation token, as <c>source.WithCancellation(token).caf()</c>: each step of the loop,<br/>
+      /// and the disposal of its enumerator at the end, resumes on the thread pool without capturing the<br/>
+      /// <see cref="SynchronizationContext"/>, whatever <c>ConfigureAwait</c> configured: see <see cref="ConfigureAwaitCE"/>.</summary>
+      public AsyncEnumerableResumingOnTheThreadPool<T> caf() => new(@this);
    }
 }
