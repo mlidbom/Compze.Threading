@@ -1,6 +1,7 @@
 # Design: a family of process locks named within a folder
 
-A design for Magnus's approval, written 2026-12-09 on topic `0bc908de8f97441fb8dc6e5dcde48732`. Nothing is built yet.
+A design written 2026-12-09 on topic `0bc908de8f97441fb8dc6e5dcde48732`, approved by Magnus the same day. Increment 1 is built, for
+Compze.Threading 0.23.0-alpha: 0.22.0-alpha went out first, with the `caf()` CA2000 suppressor.
 
 ## The headline
 
@@ -234,9 +235,11 @@ value, then moves it into place. A process killed meanwhile leaves no file at th
 capacity, the commit word, the default value and the file's full length, and writes the format word last.
 
 **The guarantee: a process killed at any point while creating the file leaves a file that reads as missing, never as
-broken.** A kill leaves no file, an empty file, one shorter than its header, or one whose format word is 0, which this
-version already writes into a deleted file to mean "gone, map the object's file again". So *complete* comes to mean: at
-least a header long, and a format word other than 0. Every place that meets the file follows that, all under the
+broken.** A kill leaves no file, an empty file, or one at least a header long whose format word is 0, which this version
+already writes into a deleted file to mean "gone, map the object's file again". The creator writes the whole header in one
+write, so a kill never leaves a file of 1 to 15 bytes. So *incomplete* means: empty, or at least a header long with a
+format word of 0. A file of 1 to 15 bytes stays what it is today, unreadable, as an earlier version's file with a short
+value is, and is never written over (as built: the design first counted any file shorter than a header as incomplete). Every place that meets the file follows that, all under the
 object's mutex, which a killed creator abandons and the next taker gets:
 
 | Who meets the file | Today, given an incomplete file | In place |
@@ -248,13 +251,14 @@ object's mutex, which a killed creator abandons and the next taker gets:
 
 - **No instance can have an incomplete file mapped:** `Mapping.Of` refuses one, and only the creator writes it, under
   the mutex.
-- **What it gives up:** a file a pre-format version wrote, whose first four bytes, its content's length, are 0, would read
-  as missing rather than as an earlier version's file. Such versions refuse this version's files anyway, and no
-  serializer here writes an empty value.
+- **What it gives up:** nothing that I can find. A pre-format version wrote its content's length, then its content, so its
+  file with format word 0 would be 4 bytes long, which stays unreadable.
 - **Specified:** a child process killed while it creates an object with a large `maxBytes`, once its file appears, after
   which a new instance reads the default and an open one finds no file; and files made by hand, empty, shorter than a
   header, and with format word 0, as the specifications of other format versions already make them.
-- **Measured:** `CreateIfMissing` before and after, in a folder Defender scans.
+- **Measured:** creating an object whose file doesn't exist, in `%LOCALAPPDATA%`, which Defender scans, with
+  `InterprocessObjectCreationBenchmarks` on Magnus's machine while it was quiet, once each: 840 µs (±52) staged and moved,
+  579 µs (±12) in place, and half the allocation.
 - **If it doesn't hold up when built, or grows past a small change:** left out, with why on
   `f8e0ce66b99c43be9983068698b6e186`.
 
@@ -341,11 +345,11 @@ as `IProcessLock_` has, run on Windows and on Linux in CI:
 
 ## 11. Increments
 
-1. **Compze.Utilities, Compze.Threading 0.22.0-alpha:** `IProcessLockFamily`, the take loop shared with `IProcessLock`,
+1. **Compze.Utilities, Compze.Threading 0.23.0-alpha:** `IProcessLockFamily`, the take loop shared with `IProcessLock`,
    the documentation of section 8, the README, the changelogs and the specifications; and, as a commit of its own,
    `IInterprocessObject` creating its file in place (section 8a), if it holds up. Verified with
    `C-Verify-ReleaseCommit` and a CI run, released by tag on `compze-owner-rep`'s go.
-2. **Compze:** Tessaging takes Compze.Threading 0.22.0-alpha and moves onto the family, as in section 9, with
+2. **Compze:** Tessaging takes Compze.Threading 0.23.0-alpha and moves onto the family, as in section 9, with
    `ExactlyOnceEndpointBuilder.KeepTheTommandRunnerLocksIn`, the migration shim and its changelog's upgrade note. Prepared after asking
    `compze-owner-rep`, released through its freeze. At its release, tell `tests-move-to-in-memory-doubles`
    (`aigent:dd38e434d807476e94ba8882b938d67d`), which then has the tooling's specifications hand their hub processes the
