@@ -36,8 +36,7 @@ public sealed class UndisposedObjectWarningSuppressorForCaf : DiagnosticSuppress
       "The method returns the object, which it awaited through Compze.Threading's caf(), to its caller: CA2000 doesn't follow an object through caf().");
 
    /// <inheritdoc/>
-   public override ImmutableArray<SuppressionDescriptor> SupportedSuppressions { get; } =
-      ImmutableArray.Create(DisposedThroughCafByTheNextStatement, ReturnedFromAnAwaitThroughCaf);
+   public override ImmutableArray<SuppressionDescriptor> SupportedSuppressions { get; } = [DisposedThroughCafByTheNextStatement, ReturnedFromAnAwaitThroughCaf];
 
    /// <inheritdoc/>
    public override void ReportSuppressions(SuppressionAnalysisContext context)

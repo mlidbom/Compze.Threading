@@ -36,8 +36,7 @@ sealed class UndisposedObject
    /// the method without disposing it, so then it isn't.
    /// </summary>
    internal bool IsDisposedThroughCafByTheNextStatement =>
-      OutermostParenthesesAround(TheAwaitThroughCaf ?? _creation).Parent is EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax declarator }
-      && declarator.Parent?.Parent is LocalDeclarationStatementSyntax declaration
+      TheDeclaratorOfTheLocalItInitializes is { Parent.Parent: LocalDeclarationStatementSyntax declaration } declarator
       && !IsPresent(declaration.UsingKeyword)
       && _model.GetDeclaredSymbol(declarator) is ILocalSymbol local
       && StatementAfter(declaration) is {} next
@@ -49,10 +48,15 @@ sealed class UndisposedObject
    /// </summary>
    internal bool IsReturnedFromAnAwaitThroughCaf => TheAwaitThroughCaf is {} awaitThroughCaf && IsReturned(awaitThroughCaf);
 
+   /// <summary>The declarator of the local that a declaration initializes with it: <c>it = new X()</c> in <c>var it = new X();</c>.</summary>
+   VariableDeclaratorSyntax? TheDeclaratorOfTheLocalItInitializes =>
+      OutermostParenthesesAround(TheAwaitThroughCaf ?? _creation).Parent is EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax declarator }
+         ? declarator
+         : null;
+
    /// <summary>The await of the <c>caf()</c> of it, when it is a task, as <c>CreatedAsync()</c> is in <c>await CreatedAsync().caf()</c>.</summary>
    AwaitExpressionSyntax? TheAwaitThroughCaf =>
-      OutermostParenthesesAround(_creation) is var receiver
-      && receiver.Parent is MemberAccessExpressionSyntax { Parent: InvocationExpressionSyntax invocation } memberAccess
+      OutermostParenthesesAround(_creation) is { Parent: MemberAccessExpressionSyntax { Parent: InvocationExpressionSyntax invocation } memberAccess } receiver
       && memberAccess.Expression == receiver
       && _caf.IsCalledBy(invocation)
       && OutermostParenthesesAround(invocation).Parent is AwaitExpressionSyntax awaitThroughCaf
@@ -110,11 +114,17 @@ sealed class UndisposedObject
       return next < statements.Count ? statements[next] : null;
    }
 
-   static SyntaxNode OutermostParenthesesAround(SyntaxNode node) =>
-      node.Parent is ParenthesizedExpressionSyntax parentheses ? OutermostParenthesesAround(parentheses) : node;
+   static SyntaxNode OutermostParenthesesAround(SyntaxNode node)
+   {
+      while(node.Parent is ParenthesizedExpressionSyntax parentheses) node = parentheses;
+      return node;
+   }
 
-   static ExpressionSyntax WithoutParentheses(ExpressionSyntax expression) =>
-      expression is ParenthesizedExpressionSyntax parentheses ? WithoutParentheses(parentheses.Expression) : expression;
+   static ExpressionSyntax WithoutParentheses(ExpressionSyntax expression)
+   {
+      while(expression is ParenthesizedExpressionSyntax parentheses) expression = parentheses.Expression;
+      return expression;
+   }
 
    static bool IsPresent(SyntaxToken keyword) => !keyword.IsKind(SyntaxKind.None);
 }
