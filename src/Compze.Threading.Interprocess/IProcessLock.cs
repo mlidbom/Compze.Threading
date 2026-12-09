@@ -1,7 +1,9 @@
 namespace Compze.Threading.Interprocess;
 
 ///<summary>A lock that one holder at a time can take, whichever process on the machine it is in: every <see cref="IProcessLock"/> made over<br/>
-/// the same file is the same lock, and different files are different locks. Taking it returns an <see cref="IProcessLockHold"/>, and disposing the hold releases it.</summary>
+/// the same file is the same lock, and different files are different locks. Taking it returns an <see cref="IProcessLockHold"/>, and disposing the hold releases it.<br/>
+/// Each lock is its file, kept for good, so a program's lock files must be a fixed set, never named after what comes and goes, such as the ids of<br/>
+/// jobs: for such locks there is <see cref="IProcessLockFamily"/>, which deletes a lock's files once it is released.</summary>
 ///<remarks>A hold belongs to no thread, unlike a lock on an <see cref="IMutex"/>, which only the thread that took it can release. Any thread may<br/>
 /// dispose it, so async code can hold it across awaits, and an xUnit fixture can take it as it is created and release it as it is disposed.<br/>
 /// When the holder's process dies, the operating system releases the lock, so a process that crashed or was killed never leaves it held.<br/>
@@ -50,6 +52,7 @@ public partial interface IProcessLock
    /// words a <see cref="Take"/> that gives up says it in. Null if no holder has written it yet, as when one took the lock this instant.<br/>
    /// For whoever is refused the lock, to say who holds it in words of its own.</summary>
    ///<remarks>A holder's release leaves what it wrote, so beside a free lock this describes the holder that released it last: read it when<br/>
-   /// a take is refused, which means the lock is held.</remarks>
+   /// a take is refused, which means the lock is held. A lock of an <see cref="IProcessLockFamily"/> is the exception: its release deletes what<br/>
+   /// its holder wrote, so of a free lock this is usually null.</remarks>
    string? LastHoldersDescription();
 }

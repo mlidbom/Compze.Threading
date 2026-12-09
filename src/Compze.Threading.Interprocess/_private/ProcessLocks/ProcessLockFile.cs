@@ -18,14 +18,54 @@ abstract class ProcessLockFile
 
    ///<summary>Opens the file as its holder, and writes <paramref name="holderDescription"/> where those who wait read it: or returns null if another<br/>
    /// holder has it open.</summary>
-   internal IProcessLockHold? TryHold(string holderDescription)
+   internal IProcessLockHold? TryHold(string holderDescription) => TryHoldDescribingItsHolderBy(holderDescription);
+
+   ///<summary>As <see cref="TryHold"/>, but writes no description: for a holder that takes the lock only to delete its files, as an<br/>
+   /// <see cref="IProcessLockFamily"/>'s first-use-sweep does, and leaves no description behind.</summary>
+   internal IProcessLockHold? TryHoldWithoutADescription() => TryHoldDescribingItsHolderBy(null);
+
+   ///<summary>Deletes the holder's description, then releases <paramref name="hold"/>, which holds this file, then deletes the file: a held lock's<br/>
+   /// files deleted, the lock released either way. The description goes first, so a deletion cut short leaves a lock file, which is free once<br/>
+   /// released, never a description beside no lock file.</summary>
+   ///<remarks>Only for <see cref="IProcessLockFamily"/>, while its guard is held exclusively: no one else may open the file meanwhile, or, on Unix,<br/>
+   /// one who did would hold a lock on a deleted file while another creates the file anew.</remarks>
+   internal void DeleteReleasing(IProcessLockHold hold)
+   {
+      try
+      {
+         DeleteTheHoldersDescription();
+      }
+      finally
+      {
+         hold.Dispose();
+      }
+      File.Delete(LockFilePath);
+   }
+
+   ///<summary>What the last holder wrote of what it holds the lock for: null if no holder has written it yet.</summary>
+   internal abstract string? LastHoldersDescription();
+
+   ///<summary>Opens the file in the way that keeps every other holder out: or returns null if another holder has it open so.</summary>
+   protected abstract FileStream? TryOpenAsItsHolder();
+
+   ///<summary>Asserts, once this holder has opened the file, that the opening keeps every other holder out, where an operating system may not.</summary>
+   protected virtual void AssertThatTheFileKeepsASecondHolderOut() {}
+
+   ///<summary>Publishes the description after taking the lock, so waiters can read it independently of the holder.</summary>
+   protected abstract void WriteTheHolderDescription(FileStream lockFile, string holderDescription);
+
+   ///<summary>Deletes every file in which a holder describes itself, as the holder deleting the lock file.</summary>
+   protected abstract void DeleteTheHoldersDescription();
+
+   IProcessLockHold? TryHoldDescribingItsHolderBy(string? holderDescription)
    {
       var lockFile = TryOpenAsItsHolder();
       try
       {
          if(lockFile == null) return null;
 
-         WriteTheHolderDescription(lockFile, holderDescription);
+         AssertThatTheFileKeepsASecondHolderOut();
+         if(holderDescription != null) WriteTheHolderDescription(lockFile, holderDescription);
          var hold = new ProcessLockFileHold(lockFile);
          lockFile = null; //The hold has it now: what follows must not close it.
          return hold;
@@ -36,13 +76,4 @@ abstract class ProcessLockFile
          lockFile?.Dispose();
       }
    }
-
-   ///<summary>What the last holder wrote of what it holds the lock for: null if no holder has written it yet.</summary>
-   internal abstract string? LastHoldersDescription();
-
-   ///<summary>Opens the file in the way that keeps every other holder out: or returns null if another holder has it open so.</summary>
-   protected abstract FileStream? TryOpenAsItsHolder();
-
-   ///<summary>Publishes the description after taking the lock, so waiters can read it independently of the holder.</summary>
-   protected abstract void WriteTheHolderDescription(FileStream lockFile, string holderDescription);
 }

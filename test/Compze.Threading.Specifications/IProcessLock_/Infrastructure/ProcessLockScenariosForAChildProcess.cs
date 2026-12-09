@@ -1,4 +1,3 @@
-using System.IO.Pipes;
 using Compze.Contracts.Exceptions;
 using Compze.Must;
 using Compze.Utilities.Tests.Infrastructure.XUnit;
@@ -15,9 +14,6 @@ public class ProcessLockScenariosForAChildProcess
 {
    internal const string LockFileVariable = "COMPZE_PROCESS_LOCK_SPECIFICATIONS_LOCK_FILE";
 
-   ///<summary>The pipe that <see cref="take_the_lock_and_hold_it_until_killed"/> connects to once it holds the lock.</summary>
-   internal const string HoldingPipeVariable = "COMPZE_PROCESS_LOCK_SPECIFICATIONS_HOLDING_PIPE";
-
    ///<summary>What the child process holds the lock for, which those who wait for it are told.</summary>
    internal const string ChildProcessPurpose = "a specification that has another process hold it until it is killed";
 
@@ -25,8 +21,7 @@ public class ProcessLockScenariosForAChildProcess
    [XF(Explicit = true)] public async Task take_the_lock_and_hold_it_until_killed()
    {
       using var hold = await TheLock().TakeAsync(ChildProcessPurpose, WaitTimeout.Seconds(30), TestContext.Current.CancellationToken);
-      await using var holdingPipe = new NamedPipeClientStream(".", Variable(HoldingPipeVariable), PipeDirection.Out, PipeOptions.Asynchronous);
-      await holdingPipe.ConnectAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+      await AnotherProcessHoldingTheLock.SayItHoldsTheLockAsync(TestContext.Current.CancellationToken);
       await Task.Delay(TimeSpan.FromMinutes(5), TestContext.Current.CancellationToken);
    }
 

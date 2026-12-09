@@ -11,5 +11,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Compze.Threading\Compze.Threading.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Threading.Interprocess\Compze.Threading.Interprocess.csproj" />
   </ItemGroup>
 </Project>

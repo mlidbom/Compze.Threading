@@ -21,9 +21,10 @@ sealed partial class InterprocessObjectFile : IDisposable
    /// with anything else.</summary>
    const int Format = -FormatVersion;
 
-   ///<summary>What <see cref="Delete"/> writes over <see cref="Format"/> in the file it has just deleted, through a handle it opened before:<br/>
-   /// every instance that still has that file mapped then maps the object's file again at its next access.</summary>
-   const int FormatOfADeletedFile = 0;
+   ///<summary>The format word of a file that holds no object: one being created, whose creator writes <see cref="Format"/> over it last, and one<br/>
+   /// deleted, over whose <see cref="Format"/> <see cref="Delete"/> writes it through a handle it opened before deleting the file. Every instance that<br/>
+   /// still has a deleted file mapped then maps the object's file again at its next access.</summary>
+   const int FormatOfAFileHoldingNoObject = 0;
 
    const int SlotCapacityOffset = sizeof(int);
    const int CommitOffset = 2 * sizeof(int);
@@ -35,6 +36,18 @@ sealed partial class InterprocessObjectFile : IDisposable
    internal string FilePath { get; }
    internal bool Exists => File.Exists(FilePath);
 
+   ///<summary>True if the object's file exists and is complete: neither empty, nor with the format word of a file being created. A process killed<br/>
+   /// while it created the file leaves it incomplete, which reads as missing, so that the next new instance creates it again.</summary>
+   internal bool IsComplete
+   {
+      get
+      {
+         if(!Exists) return false;
+         using var file = new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, bufferSize: 1);
+         return !IsIncomplete(file);
+      }
+   }
+
    internal InterprocessObjectFile(FileInfo file, int maxBytes)
    {
       FilePath = file.FullName;
@@ -42,10 +55,10 @@ sealed partial class InterprocessObjectFile : IDisposable
       _maxBytes = maxBytes;
    }
 
-   ///<summary>Creates the file holding the default value, staged and renamed into place, so that a process killed while creating it leaves no file.</summary>
+   ///<summary>Creates the file holding the default value, unless a complete one is in place: see <see cref="CreateInPlace"/>.</summary>
    internal void CreateIfMissing(Func<byte[]> serializeDefault)
    {
-      if(!Exists) Publish(ContentThatFits(serializeDefault()), overwrite: false);
+      if(!IsComplete) CreateInPlace(ContentThatFits(serializeDefault()));
    }
 
    internal byte[] Read() => TheMappingOfTheObjectsFile().CommittedContent();
@@ -84,7 +97,7 @@ sealed partial class InterprocessObjectFile : IDisposable
       using var deleted = new FileStream(FilePath, FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete, bufferSize: 1);
       File.Delete(FilePath);
       Span<byte> format = stackalloc byte[sizeof(int)];
-      BinaryPrimitives.WriteInt32LittleEndian(format, FormatOfADeletedFile);
+      BinaryPrimitives.WriteInt32LittleEndian(format, FormatOfAFileHoldingNoObject);
       deleted.Write(format);
    }
 
@@ -111,10 +124,22 @@ sealed partial class InterprocessObjectFile : IDisposable
       return content;
    }
 
-   void Publish(byte[] content, bool overwrite)
+   ///<summary>Writes the object's file at its path, holding <paramref name="content"/> as its committed value, over an incomplete file if one is there:<br/>
+   /// the header with the format word of a file holding no object, the content and the file's full length, and the format word last. Each write<br/>
+   /// reaches the file before the next begins, so a process killed at any point leaves a file that is complete, or incomplete and read as missing.</summary>
+   void CreateInPlace(byte[] content)
    {
-      Stage(content);
-      File.Move(_stagingPath, FilePath, overwrite);
+      using var file = new FileStream(FilePath, FileMode.Create, FileAccess.Write, FileShare.Read | FileShare.Delete, bufferSize: 1);
+      Span<byte> header = stackalloc byte[HeaderSize];
+      BinaryPrimitives.WriteInt32LittleEndian(header, FormatOfAFileHoldingNoObject);
+      BinaryPrimitives.WriteInt32LittleEndian(header[SlotCapacityOffset..], _maxBytes);
+      BinaryPrimitives.WriteInt64LittleEndian(header[CommitOffset..], new Commit(slot: 0, content.Length).Word);
+      file.Write(header);
+      file.Write(content);
+      file.SetLength(SizeOfAFileWhoseSlotsHold(_maxBytes));
+      file.Position = 0;
+      BinaryPrimitives.WriteInt32LittleEndian(header, Format);
+      file.Write(header[..sizeof(int)]);
    }
 
    ///<summary>Writes a file in this version's format beside the object's file, holding <paramref name="content"/> as its committed value.</summary>
@@ -141,6 +166,21 @@ sealed partial class InterprocessObjectFile : IDisposable
    }
 
    static long SizeOfAFileWhoseSlotsHold(int slotCapacity) => HeaderSize + 2L * slotCapacity;
+
+   ///<summary>True if <paramref name="file"/> is a file a creator didn't finish: empty, or a header long or longer with the format word of a file<br/>
+   /// holding no object. A creator writes the whole header at once, so a file shorter than a header, but not empty, is no file of an unfinished<br/>
+   /// creation: it is unreadable, as a file an earlier version wrote, with content shorter than a header, is.</summary>
+   static bool IsIncomplete(FileStream file)
+   {
+      if(file.Length == 0) return true;
+      if(file.Length < HeaderSize) return false;
+      Span<byte> format = stackalloc byte[sizeof(int)];
+      RandomAccess.Read(file.SafeFileHandle, format, fileOffset: 0);
+      return BinaryPrimitives.ReadInt32LittleEndian(format) == FormatOfAFileHoldingNoObject;
+   }
+
+   FileNotFoundException IncompleteFile() =>
+      new($"The interprocess object's file {FilePath} is incomplete: a process was killed while it created it. The next new instance of the object creates it again.", FilePath);
 
    InterprocessObjectDeserializationException InvalidContent(string reason) => new(FilePath, new InvalidDataException(reason));
 

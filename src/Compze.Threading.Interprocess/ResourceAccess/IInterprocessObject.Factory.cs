@@ -23,8 +23,13 @@ public partial interface IInterprocessObject
    ///<remarks>Each instance keeps <paramref name="file"/> open and mapped into memory until it is disposed, so its reads and updates open no file. Another<br/>
    /// program that opens the file while an instance has it open must share it for reading and writing, with <see cref="FileShare.ReadWrite"/>.</remarks>
    ///<remarks>The object keeps more files beside <paramref name="file"/>, named after it: its signal, in <c>{file}.signal</c>, the file it stages<br/>
-   /// before creating <paramref name="file"/> or replacing content in a format it can't read, in <c>{file}.pending</c>, and any content<br/>
+   /// before replacing content in a format it can't read, in <c>{file}.pending</c>, and any content<br/>
    /// <see cref="IInterprocessObject{T}.ReplaceIfUnreadable"/> keeps. Whoever deletes the file's folder deletes them too.</remarks>
+   ///<remarks>A new instance that finds no file creates it in place, writing its format last: a process killed while creating it leaves a file<br/>
+   /// that reads as missing, never one partly written, and the next new instance creates it again.</remarks>
+   ///<remarks>An object's file and its signal are kept for good: <see cref="IInterprocessObject{T}.Delete"/> deletes the object's value, its file,<br/>
+   /// but not its signal. So the files a program gives its objects must be a fixed set, never named after what comes and goes, such as the ids of<br/>
+   /// jobs, or their signals pile up.</remarks>
    ///<remarks>Its <see cref="IAwaitableProcessShared{TShared}.Mutex"/> is the <see cref="IAwaitableMutex"/> whose identity is <c>{file}.signal</c>: see<br/>
    /// <see cref="IAwaitableMutex.Global"/> for what makes two spellings one file, and who can share it.</remarks>
    ///<remarks>An earlier version of Compze.Threading.Interprocess locks the file by another mutex, so the two versions refuse each other's files, with<br/>

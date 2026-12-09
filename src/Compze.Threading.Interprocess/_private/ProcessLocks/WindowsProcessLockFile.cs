@@ -8,8 +8,6 @@ namespace Compze.Threading.Interprocess._private.ProcessLocks;
 sealed class WindowsProcessLockFile : ProcessLockFile
 {
    const long OwnershipByte = long.MaxValue - 1;
-   const int LockViolation = unchecked((int)0x80070021);
-   const int SharingViolation = unchecked((int)0x80070020);
 
    readonly WindowsProcessLockHolderDescriptionFile _holderDescriptionFile;
 
@@ -27,7 +25,7 @@ sealed class WindowsProcessLockFile : ProcessLockFile
          file = null;
          return heldFile;
       }
-      catch(IOException exception) when(exception.HResult is LockViolation or SharingViolation)
+      catch(IOException exception) when(exception.HResult is FileOpeningRefusal.WindowsLockViolation or FileOpeningRefusal.WindowsSharingViolation)
       {
          return null;
       }
@@ -39,6 +37,8 @@ sealed class WindowsProcessLockFile : ProcessLockFile
 
    protected override void WriteTheHolderDescription(FileStream lockFile, string holderDescription) =>
       _holderDescriptionFile.Write(lockFile, holderDescription);
+
+   protected override void DeleteTheHoldersDescription() => _holderDescriptionFile.Delete();
 
    internal override string? LastHoldersDescription()
    {
@@ -57,7 +57,7 @@ sealed class WindowsProcessLockFile : ProcessLockFile
       {
          return File.Open(LockFilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
       }
-      catch(IOException exception) when(exception.HResult == SharingViolation)
+      catch(IOException exception) when(exception.HResult == FileOpeningRefusal.WindowsSharingViolation)
       {
          return null;
       }

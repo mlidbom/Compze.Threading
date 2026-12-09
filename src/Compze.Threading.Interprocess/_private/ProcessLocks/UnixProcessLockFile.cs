@@ -8,10 +8,6 @@ namespace Compze.Threading.Interprocess._private.ProcessLocks;
 /// beside it, <c>{file}.holder</c>.</summary>
 sealed class UnixProcessLockFile : ProcessLockFile
 {
-   ///<summary>The <see cref="Exception.HResult"/> of .NET's <see cref="IOException"/> for a file that another holder has locked: the errno<br/>
-   /// <c>EWOULDBLOCK</c>, which is 11 on Linux, and 35 on macOS and the BSDs.</summary>
-   static readonly int WouldBlock = OperatingSystem.IsLinux() ? 11 : 35;
-
    internal UnixProcessLockFile(FileInfo file) : base(file) {}
 
    protected override FileStream? TryOpenAsItsHolder()
@@ -20,18 +16,16 @@ sealed class UnixProcessLockFile : ProcessLockFile
       {
          return new FileStream(LockFilePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
       }
-      catch(IOException exception) when(exception.HResult == WouldBlock)
+      catch(IOException exception) when(exception.HResult == FileOpeningRefusal.UnixWouldBlock)
       {
          return null;
       }
    }
 
-   ///<remarks>Asserts first that the lock file keeps a second holder out: see <see cref="AssertThatTheFileKeepsASecondHolderOut"/>.</remarks>
-   protected override void WriteTheHolderDescription(FileStream lockFile, string holderDescription)
-   {
-      AssertThatTheFileKeepsASecondHolderOut();
+   protected override void WriteTheHolderDescription(FileStream lockFile, string holderDescription) =>
       File.WriteAllText(HolderDescriptionFilePath, holderDescription);
-   }
+
+   protected override void DeleteTheHoldersDescription() => File.Delete(HolderDescriptionFilePath);
 
    internal override string? LastHoldersDescription() =>
       File.Exists(HolderDescriptionFilePath) ? File.ReadAllText(HolderDescriptionFilePath) : null;
@@ -39,7 +33,7 @@ sealed class UnixProcessLockFile : ProcessLockFile
    ///<summary>Asserts that this holder, having opened the lock file, can't open it again. .NET locks nothing, and says nothing, when its file<br/>
    /// locking is turned off, by the <c>DOTNET_SYSTEM_IO_DISABLEFILELOCKING</c> environment variable or the <c>System.IO.DisableFileLocking</c><br/>
    /// switch, nor where the file system doesn't support <c>flock</c>: the lock file would then keep no other holder out.</summary>
-   void AssertThatTheFileKeepsASecondHolderOut()
+   protected override void AssertThatTheFileKeepsASecondHolderOut()
    {
       using var secondOpening = TryOpenAsItsHolder();
       State.Assert(secondOpening == null, () => $"The process lock file {LockFilePath} keeps no second holder out, so it can't be a lock: .NET's file locking is turned off, by the DOTNET_SYSTEM_IO_DISABLEFILELOCKING environment variable or the System.IO.DisableFileLocking switch, or the file system doesn't support flock, as some network file systems don't.");

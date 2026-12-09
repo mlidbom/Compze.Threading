@@ -4,6 +4,13 @@ All notable changes to Compze.Threading.Interprocess will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.23.0-alpha
+
+- **New: `IProcessLockFamily`, the process locks named within a folder, whose files go once they are released.** `IProcessLockFamily.New(folder).LockNamed(lockName)` returns an `IProcessLock`, taken and released as any other: for locks named after what comes and goes, such as a lock per job, which as `IProcessLock.New` locks left a file each for good. A lock name is any string that isn't blank, compared ordinally, and different names never wait for each other. A release deletes the lock's files, unless another lock of the family is being taken at that instant, and each process's first take in the folder deletes those of every free lock, so the folder soon keeps only the family's guard, `family.guard`. The folder must be the family's alone.
+- **A new interprocess object creates its file in place, writing its format last, rather than writing `{file}.pending` and moving it into place:** one file written for each new object, not two. Creating an object whose file doesn't exist took 579 µs, down from 840 µs, in a folder Windows Defender scans (measured once, on one machine, with the benchmark in Compze.Threading.Benchmarks). A process killed while creating the file leaves a file that reads as missing, never one partly written: the next new instance creates it again, and meanwhile a read of an instance that is open throws a `FileNotFoundException`, as for a deleted object. `{file}.pending` is now written only when `ReplaceIfUnreadable` replaces a file in a format this version can't read.
+- **The documentation of `IProcessLock`, `IAwaitableMutex.Global`, `IAwaitableProcessShared.Global` and `IInterprocessObject.NewGlobal` says which of their files are kept for good,** so that a program opens them over a fixed set of files, never over files named after ids that come and go. Nothing else changes for you.
+- **Requires exact versions of the Compze packages whose internals it uses:** Compze.Threading 0.23.0-alpha (was 0.22.0-alpha). Upgrading to this version upgrades each package listed here to exactly that version, so their changelogs apply to this upgrade as well.
+
 ## 0.22.0-alpha
 
 - **Released with Compze.Threading's change, at the family's one version:** nothing changed in Compze.Threading.Interprocess.
