@@ -4,6 +4,10 @@ All notable changes to Compze.Threading will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.25.0-alpha
+
+- **New: `task.TryWaitAsync(waitTimeout)`, a wait of at most a `WaitTimeout` that returns whether the task finished,** in `Compze.Threading.Tasks`: `if(!await exited.TryWaitAsync(WaitTimeout.Seconds(2))) Abort();`. It holds no thread while it waits, throws nothing for a timeout, and leaves nothing running once it returns, where the BCL's `task.WaitAsync(timeout)` throws a `TimeoutException`, and a race with a delay, `await Task.WhenAny(task, Task.Delay(timeout))`, leaves the delay's timer running, which the .NET SDK's warning CA2027 points out. A task that failed or was canceled has finished: it returns true, and you await the task to see how. Its `CancellationToken` ends the wait with an `OperationCanceledException`, as it ends the condition waits', unless the task has finished. For a `Task<TResult>` too.
+
 ## 0.24.1-alpha
 
 - **The package's suppressor of the undisposed-object warning, CA2000, also suppresses it for an object awaited through `caf()` that a `using` disposes,** as `using var pipe = await OpenedAsync().caf();`, a `using` statement that declares it or takes it as its resource, and the `await using` form of each. CA2000 gave that warning through `caf()`, and not through the BCL's `ConfigureAwait(false)`. The `#pragma warning disable CA2000` you wrote for it can go.
