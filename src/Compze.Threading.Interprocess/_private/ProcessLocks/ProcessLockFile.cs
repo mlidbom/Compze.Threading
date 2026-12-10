@@ -24,10 +24,10 @@ abstract class ProcessLockFile
    /// <see cref="IProcessLockFamily"/>'s first-use-sweep does, and leaves no description behind.</summary>
    internal IProcessLockHold? TryHoldWithoutADescription() => TryHoldDescribingItsHolderBy(null);
 
-   ///<summary>Deletes the holder's description, then releases <paramref name="hold"/>, which holds this file, then deletes the file: a held lock's<br/>
-   /// files deleted, the lock released either way. The description goes first, so a deletion cut short leaves a lock file, which is free once<br/>
-   /// released, never a description beside no lock file.</summary>
-   ///<remarks>Only for <see cref="IProcessLockFamily"/>, while its guard is held exclusively: no one else may open the file meanwhile, or, on Unix,<br/>
+   ///<summary>Deletes the holder's description, then releases <paramref name="hold"/>, which holds this file, then deletes the file, as<br/>
+   /// <see cref="DeleteTheFreeLockFile"/> can: a held lock's files deleted, the lock released either way. The description goes first, so a deletion<br/>
+   /// cut short leaves a lock file, which is free once released, never a description beside no lock file.</summary>
+   ///<remarks>Only for <see cref="IProcessLockFamily"/>, while its guard is held exclusively: no other holder may open the file meanwhile, or, on Unix,<br/>
    /// one who did would hold a lock on a deleted file while another creates the file anew.</remarks>
    internal void DeleteReleasing(IProcessLockHold hold)
    {
@@ -39,7 +39,7 @@ abstract class ProcessLockFile
       {
          hold.Dispose();
       }
-      File.Delete(LockFilePath);
+      DeleteTheFreeLockFile();
    }
 
    ///<summary>What the last holder wrote of what it holds the lock for: null if no holder has written it yet.</summary>
@@ -56,6 +56,11 @@ abstract class ProcessLockFile
 
    ///<summary>Deletes every file in which a holder describes itself, as the holder deleting the lock file.</summary>
    protected abstract void DeleteTheHoldersDescription();
+
+   ///<summary>Deletes the lock file, which no holder holds, as <see cref="DeleteReleasing"/> does once it has released the lock: or leaves it, free, if<br/>
+   /// the operating system refuses to delete it at that moment, for a later release of the lock, or an <see cref="IProcessLockFamily"/>'s<br/>
+   /// first-use-sweep, to delete.</summary>
+   protected abstract void DeleteTheFreeLockFile();
 
    IProcessLockHold? TryHoldDescribingItsHolderBy(string? holderDescription)
    {

@@ -40,6 +40,20 @@ sealed class WindowsProcessLockFile : ProcessLockFile
 
    protected override void DeleteTheHoldersDescription() => _holderDescriptionFile.Delete();
 
+   ///<summary>Deletes the lock file, unless someone has it open without sharing its deletion, as an ordinary reader may throughout a hand-over:<br/>
+   /// Windows deletes no file open so, and no one can delete it in a way such a reader can't block. The free lock file then stays.</summary>
+   protected override void DeleteTheFreeLockFile()
+   {
+      try
+      {
+         File.Delete(LockFilePath);
+      }
+      catch(IOException exception) when(exception.HResult == FileOpeningRefusal.WindowsSharingViolation)
+      {
+         //Left as it is: free, it keeps no one out, and a later release of the lock, or a first-use-sweep, deletes it.
+      }
+   }
+
    internal override string? LastHoldersDescription()
    {
       if(!File.Exists(LockFilePath)) return null;

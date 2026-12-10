@@ -9,8 +9,9 @@ namespace Compze.Threading.Interprocess;
 /// A family holds nothing open between takes, so it isn't disposable.</remarks>
 ///<remarks>The folder must exist, and is the family's alone: nothing else may create, delete or open files in it, and nothing may clean it of files in<br/>
 /// use. Who can take its locks is who can write files in it. Each lock name in use has a lock file there, named after a hash of the name, beside<br/>
-/// the files its holder describes itself in. A release deletes them, unless another lock of the family is being taken at that instant, and the<br/>
-/// first take of a lock of the folder in each process deletes those of every free lock: what such releases, and holders that died, left. So once<br/>
+/// the files its holder describes itself in. A release deletes them, unless another lock of the family is being taken at that instant, or, on<br/>
+/// Windows, something has the lock's file open, and the first take of a lock of the folder in each process deletes those of every free lock that<br/>
+/// it can: what such releases, and holders that died, left. So once<br/>
 /// every lock is released, the folder soon keeps only the family's guard, <c>family.guard</c>, which every take holds for an instant, and which the<br/>
 /// family never deletes. Processes built against different versions of Compze.Threading.Interprocess share these files, so they are a format kept<br/>
 /// across versions.</remarks>

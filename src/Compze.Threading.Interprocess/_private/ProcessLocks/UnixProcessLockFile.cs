@@ -27,6 +27,9 @@ sealed class UnixProcessLockFile : ProcessLockFile
 
    protected override void DeleteTheHoldersDescription() => File.Delete(HolderDescriptionFilePath);
 
+   ///<summary>Deletes the lock file: Unix deletes a file whoever has it open.</summary>
+   protected override void DeleteTheFreeLockFile() => File.Delete(LockFilePath);
+
    internal override string? LastHoldersDescription() =>
       File.Exists(HolderDescriptionFilePath) ? File.ReadAllText(HolderDescriptionFilePath) : null;
 

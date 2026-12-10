@@ -3,8 +3,8 @@ using Compze.Threading.Interprocess._private.ProcessLocks;
 namespace Compze.Threading.Interprocess._private.ProcessLockFamilies;
 
 ///<summary>A held lock of an <see cref="IProcessLockFamily"/>. Disposing it releases the lock, from whichever thread disposes it, and only the first<br/>
-/// time, and deletes the lock's files as it does, unless someone holds the family's guard at that instant, as a take of another lock does:<br/>
-/// release-deletion. What it leaves, a later release of the same lock name, or a first-use-sweep, deletes.</summary>
+/// time, and deletes the lock's files as it does, unless someone holds the family's guard at that instant, as a take of another lock does, or,<br/>
+/// on Windows, a reader has the lock's file open: release-deletion. What it leaves, a later release of the same lock name, or a first-use-sweep, deletes.</summary>
 sealed class ProcessLockOfAFamilyHold : IProcessLockHold
 {
    readonly ProcessLockFile _lockFile;
