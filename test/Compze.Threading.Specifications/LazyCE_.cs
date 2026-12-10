@@ -24,11 +24,11 @@ public class LazyCE_
 
       public Before_the_value_is_read() => _lazy = new LazyCE<object>(CreateAndCountTheRun);
 
-      [XF] public void ValueIfInitialized_returns_null() => _lazy.ValueIfInitialized().Must().BeNull();
+      [XF] public void ValueIfCreated_returns_null() => _lazy.ValueIfCreated().Must().BeNull();
 
       [XF] public void the_factory_has_not_run() => _factoryRuns.Must().Be(0);
 
-      [XF] public void IsInitialized_is_false() => _lazy.IsInitialized.Must().BeFalse();
+      [XF] public void IsValueCreated_is_false() => _lazy.IsValueCreated.Must().BeFalse();
    }
 
    public class Creating_an_instance : LazyCE_
@@ -55,9 +55,9 @@ public class LazyCE_
 
       [XF] public void the_factory_runs_once() => _factoryRuns.Must().Be(1);
 
-      [XF] public void ValueIfInitialized_returns_that_instance() => _lazy.ValueIfInitialized().Must().NotBeNull().ReferenceEqual(_firstRead);
+      [XF] public void ValueIfCreated_returns_that_instance() => _lazy.ValueIfCreated().Must().NotBeNull().ReferenceEqual(_firstRead);
 
-      [XF] public void IsInitialized_is_true() => _lazy.IsInitialized.Must().BeTrue();
+      [XF] public void IsValueCreated_is_true() => _lazy.IsValueCreated.Must().BeTrue();
    }
 
    public class When_the_factory_returns_null_and_the_value_is_read_twice : LazyCE_
@@ -81,7 +81,7 @@ public class LazyCE_
 
       [XF] public void the_factory_runs_once() => _factoryRuns.Must().Be(1);
 
-      [XF] public void IsInitialized_is_true() => _lazy.IsInitialized.Must().BeTrue();
+      [XF] public void IsValueCreated_is_true() => _lazy.IsValueCreated.Must().BeTrue();
    }
 
    public class Once_the_value_is_created : LazyCE_
@@ -128,9 +128,9 @@ public class LazyCE_
 
       [XF] public void the_read_throws_the_factorys_exception() => _exceptionFromTheFirstRead.Message.Must().Be("The first run fails.");
 
-      [XF] public void ValueIfInitialized_returns_null() => _lazy.ValueIfInitialized().Must().BeNull();
+      [XF] public void ValueIfCreated_returns_null() => _lazy.ValueIfCreated().Must().BeNull();
 
-      [XF] public void IsInitialized_is_false() => _lazy.IsInitialized.Must().BeFalse();
+      [XF] public void IsValueCreated_is_false() => _lazy.IsValueCreated.Must().BeFalse();
 
       public class and_the_value_is_read_again : When_the_factory_throws_on_the_first_read
       {
@@ -140,8 +140,8 @@ public class LazyCE_
 
          [XF] public void the_factory_runs_again() => _factoryRuns.Must().Be(2);
 
-         [XF] public void ValueIfInitialized_returns_the_value_the_second_run_created() =>
-            _lazy.ValueIfInitialized().Must().NotBeNull().ReferenceEqual(_valueFromTheSecondRead);
+         [XF] public void ValueIfCreated_returns_the_value_the_second_run_created() =>
+            _lazy.ValueIfCreated().Must().NotBeNull().ReferenceEqual(_valueFromTheSecondRead);
       }
    }
 
@@ -203,7 +203,7 @@ public class LazyCE_
 
       [XF] public void the_factory_runs_once() => _factoryRuns.Must().Be(1);
 
-      [XF] public void ValueIfInitialized_returns_null() => _lazy.ValueIfInitialized().Must().BeNull();
+      [XF] public void ValueIfCreated_returns_null() => _lazy.ValueIfCreated().Must().BeNull();
    }
 
    public class When_the_factories_of_two_instances_read_each_others_value : LazyCE_
@@ -221,9 +221,9 @@ public class LazyCE_
 
       [XF] public void the_read_throws_an_InvalidOperationException() => _exceptionFromTheRead.Must().BeAssignableTo<InvalidOperationException>();
 
-      [XF] public void the_first_instance_has_no_value() => _first.ValueIfInitialized().Must().BeNull();
+      [XF] public void the_first_instance_has_no_value() => _first.ValueIfCreated().Must().BeNull();
 
-      [XF] public void the_second_instance_has_no_value() => _second.ValueIfInitialized().Must().BeNull();
+      [XF] public void the_second_instance_has_no_value() => _second.ValueIfCreated().Must().BeNull();
    }
 
    public class When_code_that_locked_on_the_instance_from_outside_reads_the_value_for_the_first_time : LazyCE_

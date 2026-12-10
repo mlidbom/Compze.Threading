@@ -41,16 +41,16 @@ public sealed class LazyCE<TValue>
    }
 
    ///<summary>The value: created by the factory on the first read, and the same on every later read.</summary>
-   public TValue Value => IsInitialized ? _value! : CreateUnlessAnotherThreadAlreadyHas();
+   public TValue Value => IsValueCreated ? _value! : CreateUnlessAnotherThreadAlreadyHas();
 
    ///<summary>Whether a read has created the value. Never runs the factory.</summary>
    ///<remarks>Read with acquire semantics (<see cref="Volatile"/>), paired with the release in <see cref="Create"/>: a thread that sees it true<br/>
    /// also sees the value, and everything the factory wrote before returning it.</remarks>
-   public bool IsInitialized => Volatile.Read(ref _factoryUntilTheValueIsCreated) is null;
+   public bool IsValueCreated => Volatile.Read(ref _factoryUntilTheValueIsCreated) is null;
 
    ///<summary>The value if a read has already created it, otherwise null. Never runs the factory.<br/>
-   /// When the factory may create null, <see cref="IsInitialized"/> tells a value created null from one not yet created.</summary>
-   public TValue? ValueIfInitialized() => IsInitialized ? _value : null;
+   /// When the factory may create null, <see cref="IsValueCreated"/> tells a value created null from one not yet created.</summary>
+   public TValue? ValueIfCreated() => IsValueCreated ? _value : null;
 
    ///<summary>Locks this instance and, unless another thread created the value while this one waited for the lock, creates it.</summary>
    ///<remarks>
@@ -77,7 +77,7 @@ public sealed class LazyCE<TValue>
 
       try
       {
-         return IsInitialized ? _value! : Create();
+         return IsValueCreated ? _value! : Create();
       }
       finally
       {
@@ -88,7 +88,7 @@ public sealed class LazyCE<TValue>
    ///<summary>Runs the factory, under the lock, and publishes the value it creates. If the factory throws, nothing changes,<br/>
    /// and the next read runs it again.</summary>
    ///<remarks>The value is written before the factory is let go of, and that with release semantics (<see cref="Volatile"/>),<br/>
-   /// so a thread that sees <see cref="IsInitialized"/> true without taking the lock also sees the value.</remarks>
+   /// so a thread that sees <see cref="IsValueCreated"/> true without taking the lock also sees the value.</remarks>
    TValue Create()
    {
       var created = _factoryUntilTheValueIsCreated!();
