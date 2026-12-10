@@ -282,3 +282,19 @@ if(!await exited.TryWaitAsync(WaitTimeout.Seconds(2))) Abort();
 - **A cancellation token ends the wait with an `OperationCanceledException`,** as it ends the condition waits', unless the task has finished by then.
 
 It replaces the BCL's two ways: `task.WaitAsync(timeout)`, which throws a `TimeoutException` where a timeout is expected, and racing the task against a delay, `await Task.WhenAny(task, Task.Delay(timeout))`, which leaves the delay's timer running once the task has won, as the .NET SDK's warning CA2027 points out.
+
+## Running work on another thread — `Task.RunOnThreadPoolAsync` and `Task.RunOnDedicatedThreadAsync`
+
+Two static members of `Task`, written as `Task.Run` is, in `Compze.Threading.Tasks`:
+
+```csharp
+var found = await Task.RunOnThreadPoolAsync(() => NotesFoundBy(search));
+var acquired = await Task.RunOnDedicatedThreadAsync(() => mutex.WaitOne(timeout));
+```
+
+- **`Task.RunOnThreadPoolAsync` runs work on a thread-pool thread, never on the caller's thread.** `Task.Run` runs it on the caller's thread when a thread-pool thread starts it and at once waits for it synchronously, with `Wait()`, `Result`, `GetAwaiter().GetResult()` or `Task.WaitAll`, with no timeout and no cancellation token: the wait runs the work itself, inline, about 4 times in 5. Code that takes a lock on another thread, to show that the caller's lock keeps it out, then takes it on the caller's own thread, where the lock lets it in. For async work, the task completes as the whole async work does.
+- **`Task.RunOnDedicatedThreadAsync` runs blocking work on a thread of its own,** so that it holds no thread-pool thread while it blocks: the pool adds threads slowly, and every pool thread parked in a blocking wait leaves one fewer for every async continuation in the process. The code after an await of its task runs on the thread pool, never on that thread, which ends once its work is done. Async work is refused at compile time: only its part before the first await would run on that thread.
+
+## The thread pool's state in one line — `ThreadPool.DescribeState()`
+
+`ThreadPool.DescribeState()`, in `Compze.Threading`, gives the pool's threads, its pending and completed work items, its worker and IO thread limits and how many are free, and the processor count, in one line for the message of a wait that timed out: no free workers with work pending says the work waited for couldn't get a thread to run on.
