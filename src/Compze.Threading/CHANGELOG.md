@@ -4,6 +4,10 @@ All notable changes to Compze.Threading will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.26.1-alpha
+
+- **Released with Compze.Threading.Interprocess's fix, at the family's one version:** nothing changed in Compze.Threading.
+
 ## 0.26.0-alpha
 
 - **New: `Task.RunOnThreadPoolAsync(work)`, which runs work on a thread-pool thread, never on the caller's thread,** in `Compze.Threading.Tasks`: a static member of `Task`, written as `Task.Run` is. `Task.Run` runs the work on the caller's thread when a thread-pool thread starts it and at once waits for it synchronously, by `Wait()`, `Result`, `GetAwaiter().GetResult()` or `Task.WaitAll`: task inlining. For work, work with a result, async work and async work with a result; the task of async work completes as the whole async work does, with every exception, or canceled. It was `TaskCE.RunAsync` in Compze.Internals.SystemCE, which no longer has it: replace `TaskCE.RunAsync(` with `Task.RunOnThreadPoolAsync(`. Its task no longer runs its continuations asynchronously: the code after an await of it may run on the thread-pool thread that ran the work.
