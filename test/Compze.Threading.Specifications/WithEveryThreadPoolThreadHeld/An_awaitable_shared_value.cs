@@ -1,3 +1,4 @@
+using Compze.Threading.Tasks;
 using Compze.Must;
 using Compze.Utilities.Tests.Infrastructure.Threading;
 using Compze.Threading.Specifications.TestInfrastructure;
@@ -63,7 +64,7 @@ public class An_awaitable_shared_value : UniversalTestBase
       var failure = EveryThreadPoolThreadHeld.Run(() =>
       {
          var evaluated = IThreadGate.NewOpen(WaitTimeout.Seconds(15));
-         var canceller = TaskCE.RunOnDedicatedThreadAsync(() =>
+         var canceller = Task.RunOnDedicatedThreadAsync(() =>
          {
             evaluated.Await(it => it.Passed > 0);
             using(_shared.CriticalSection.TakeReadLock()) {}
@@ -86,7 +87,7 @@ public class An_awaitable_shared_value : UniversalTestBase
    void AfterAnUpdate(Action<Func<SharedTestValue, bool>> wait) => EveryThreadPoolThreadHeld.Run(() =>
    {
       var evaluated = IThreadGate.NewOpen(WaitTimeout.Seconds(15));
-      var updater = TaskCE.RunOnDedicatedThreadAsync(() =>
+      var updater = Task.RunOnDedicatedThreadAsync(() =>
       {
          evaluated.Await(it => it.Passed > 0);
          _shared.Update(it => it.Value = 42);

@@ -1,5 +1,5 @@
+using Compze.Threading.Tasks;
 using System.Collections.Concurrent;
-using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 using Compze.Must;
 using Compze.Utilities.Tests.Infrastructure;
 using Compze.Threading.Specifications.IAwaitableCriticalSection_.Infrastructure;
@@ -26,7 +26,7 @@ public class When_a_thread_outside_the_thread_pool_cancels_a_wait : AsyncConditi
    protected override async Task InitializeAsyncInternal()
    {
       await base.InitializeAsyncInternal();
-      await TaskCE.RunOnDedicatedThreadAsync(CancelTheWait);
+      await Task.RunOnDedicatedThreadAsync(CancelTheWait);
       await _awaitingTheWait.AwaitCompletionWithinAsync(Patience);
    }
 

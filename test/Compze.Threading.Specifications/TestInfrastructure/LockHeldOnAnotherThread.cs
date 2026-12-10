@@ -1,4 +1,4 @@
-using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
+using Compze.Threading.Tasks;
 
 namespace Compze.Threading.Specifications.TestInfrastructure;
 
@@ -14,7 +14,7 @@ sealed class LockHeldOnAnotherThread : IDisposable
    internal LockHeldOnAnotherThread(Func<IDisposable> takeLock)
    {
       using var held = new ManualResetEventSlim();
-      _holder = TaskCE.RunOnDedicatedThreadAsync(() =>
+      _holder = Task.RunOnDedicatedThreadAsync(() =>
       {
          using(takeLock())
          {

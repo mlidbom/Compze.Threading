@@ -1,5 +1,5 @@
+using Compze.Threading.Tasks;
 using Compze.Utilities.Tests.Infrastructure.SystemCE.LinqCE;
-using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 
 namespace Compze.Threading.Testing.Specifications;
 
@@ -39,7 +39,7 @@ class ThreadGateTestFixture : IDisposable
                        .ToList();
 
       _tasksPassingGate = _entrantTevents.Select(
-                                           entrantTevent => TaskCE.RunOnDedicatedThreadAsync(
+                                           entrantTevent => Task.RunOnDedicatedThreadAsync(
                                               () =>
                                               {
                                                  entrantTevent.HasStarted.Set();

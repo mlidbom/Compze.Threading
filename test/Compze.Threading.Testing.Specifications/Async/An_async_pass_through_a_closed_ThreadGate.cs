@@ -1,5 +1,4 @@
 using Compze.Threading.Tasks;
-using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 using Compze.Must;
 using Compze.Utilities.Tests.Infrastructure;
 using Compze.xUnitBDD;
@@ -74,7 +73,7 @@ public class An_async_pass_through_a_closed_ThreadGate : UniversalTestBase
    {
       readonly Task _synchronousPass;
 
-      public and_a_synchronous_pass_on_another_thread() => _synchronousPass = TaskCE.RunOnDedicatedThreadAsync(() => _gate.AwaitPassThrough());
+      public and_a_synchronous_pass_on_another_thread() => _synchronousPass = Task.RunOnDedicatedThreadAsync(() => _gate.AwaitPassThrough());
 
       protected override async Task InitializeAsyncInternal()
       {

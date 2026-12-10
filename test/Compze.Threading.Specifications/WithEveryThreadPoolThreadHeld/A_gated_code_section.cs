@@ -1,3 +1,4 @@
+using Compze.Threading.Tasks;
 using Compze.Must;
 using Compze.Utilities.Tests.Infrastructure.Threading;
 using Compze.Threading.Specifications.TestInfrastructure;
@@ -29,7 +30,7 @@ public class A_gated_code_section
 
    void WithACallerAtTheEntrance(Action operation) => EveryThreadPoolThreadHeld.Run(() =>
    {
-      var caller = TaskCE.RunOnDedicatedThreadAsync(() => _section.Execute(() => 42));
+      var caller = Task.RunOnDedicatedThreadAsync(() => _section.Execute(() => 42));
       try
       {
          _section.EntranceGate.AwaitQueueLengthEqualTo(1);

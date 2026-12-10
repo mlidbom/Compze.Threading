@@ -1,3 +1,4 @@
+using Compze.Threading.Tasks;
 using Compze.Must;
 using Compze.Utilities.Tests.Infrastructure.Threading;
 using Compze.Threading.Specifications.TestInfrastructure;
@@ -22,7 +23,7 @@ public class Cancelling_a_synchronous_condition_wait
       {
          var waitingThread = Thread.CurrentThread;
          var evaluated = IThreadGate.NewOpen(WaitTimeout.Seconds(15));
-         var canceller = TaskCE.RunOnDedicatedThreadAsync(() =>
+         var canceller = Task.RunOnDedicatedThreadAsync(() =>
          {
             evaluated.Await(it => it.Passed > 0);
             using(section.TakeReadLock()) {}

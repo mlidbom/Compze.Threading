@@ -1,4 +1,4 @@
-using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
+using Compze.Threading.Tasks;
 using Compze.Must;
 using Compze.Utilities.Tests.Infrastructure.Diagnostics;
 using Compze.xUnitBDD;
@@ -19,7 +19,7 @@ public class When_a_gate_wait_is_cancelled(ITestOutputHelper output)
       int actionsRun = 0;
       var visitor = visitAsynchronously
                        ? _section.ExecuteAsync(() => Task.FromResult(++actionsRun), cancellation.Token)
-                       : TaskCE.RunOnDedicatedThreadAsync(() => _section.Execute(() => ++actionsRun, cancellation.Token));
+                       : Task.RunOnDedicatedThreadAsync(() => _section.Execute(() => ++actionsRun, cancellation.Token));
       if(cancelAtExit) await _section.LetOneThreadEnterAndReachExitAsync(TestContext.Current.CancellationToken);
       var gate = cancelAtExit ? _section.ExitGate : _section.EntranceGate;
       await gate.AwaitQueueLengthEqualToAsync(1, TestContext.Current.CancellationToken);
@@ -43,11 +43,11 @@ public class When_a_gate_wait_is_cancelled(ITestOutputHelper output)
       var release = IThreadGate.NewClosed(WaitTimeout.Infinite, "release the section's exclusive lock");
       Thread? waiterThread = null;
       var cancellationCallbacks = Task.CompletedTask;
-      var holder = TaskCE.RunOnDedicatedThreadAsync(() => _section.ExecuteWithExclusiveLock(_ => release.AwaitPassThrough()));
+      var holder = Task.RunOnDedicatedThreadAsync(() => _section.ExecuteWithExclusiveLock(_ => release.AwaitPassThrough()));
       try
       {
          await release.AwaitQueueLengthEqualToAsync(1, TestContext.Current.CancellationToken, WaitTimeout.Seconds(10));
-         var waiter = TaskCE.RunOnDedicatedThreadAsync(() =>
+         var waiter = Task.RunOnDedicatedThreadAsync(() =>
          {
             var cancelled = Invoking(WaitForTheExclusiveLock).Must().Throw<OperationCanceledException>();
             _output.WriteLine($"{DateTime.UtcNow:O} The waiter observed cancellation while acquiring the exclusive lock.");

@@ -1,4 +1,3 @@
-using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 using Compze.Must;
 using Compze.Threading.Tasks;
 using Compze.xUnitBDD;
@@ -10,7 +9,7 @@ namespace Compze.Threading.Specifications.ConfigureAwaitCE_;
 /// completing thread, which may end, and Windows cancels the I/O a thread began when it ends.</summary>
 ///<remarks>Each specification calls an async method that awaits a task not yet completed, so that the method has suspended, and<br/>
 /// registered its continuation, when the call returns. Only then does a thread of its own, from<br/>
-/// <see cref="TaskCE.RunOnDedicatedThreadAsync(Action)"/>, complete the task. The task's <see cref="TaskCompletionSource{TResult}"/> runs<br/>
+/// <see cref="Task.RunOnDedicatedThreadAsync(Action)"/>, complete the task. The task's <see cref="TaskCompletionSource{TResult}"/> runs<br/>
 /// continuations synchronously, as it does by default, so that without caf the code after the await would run on that thread.</remarks>
 public class When_caf_awaits_a_task_that_a_thread_outside_the_thread_pool_completes
 {
@@ -38,7 +37,7 @@ public class When_caf_awaits_a_task_that_a_thread_outside_the_thread_pool_comple
 
    async Task<bool> OnceAThreadOutsideThePoolHasCompletedTheTask(Task<bool> awaitingTheTask)
    {
-      await TaskCE.RunOnDedicatedThreadAsync(() => _completion.SetResult(42));
+      await Task.RunOnDedicatedThreadAsync(() => _completion.SetResult(42));
       return await awaitingTheTask;
    }
 

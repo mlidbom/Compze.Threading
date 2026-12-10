@@ -1,3 +1,4 @@
+using Compze.Threading.Tasks;
 using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 using Compze.Must;
 using Compze.Threading.Testing;
@@ -23,7 +24,7 @@ public class Running_an_action_once
       var initializing = IThreadGate.NewClosed(WaitTimeout.Seconds(15));
       var once = new RunOnce();
       var calls = 0;
-      var first = TaskCE.RunOnDedicatedThreadAsync(() => { once.RunIfFirstCall(() => { calls++; initializing.AwaitPassThrough(); }); return calls; });
+      var first = Task.RunOnDedicatedThreadAsync(() => { once.RunIfFirstCall(() => { calls++; initializing.AwaitPassThrough(); }); return calls; });
       initializing.AwaitQueueLengthEqualTo(1);
 
       var value = ABlockedCaller.CompletesAfter(() => { once.RunIfFirstCall(() => calls++); return calls; }, () => initializing.Open());

@@ -1,5 +1,5 @@
+using Compze.Threading.Tasks;
 using Compze.Utilities.Tests.Infrastructure.SystemCE;
-using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 using Compze.Must;
 using Compze.Utilities.Tests.Infrastructure;
 using Compze.Threading.Specifications.IMutex_.Infrastructure;
@@ -129,7 +129,7 @@ public class Opening_a_named_mutex : UniversalTestBase
          other.Abandon();
 
          var acquiringThreadStaysAlive = IThreadGate.NewClosed(WaitTimeout.Seconds(10));
-         var acquiring = TaskCE.RunOnDedicatedThreadAsync(() =>
+         var acquiring = Task.RunOnDedicatedThreadAsync(() =>
          {
             var failure = Record.Exception(() => mutex.TakeLock().Dispose());
             acquiringThreadStaysAlive.AwaitPassThrough();

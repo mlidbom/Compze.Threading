@@ -1,3 +1,4 @@
+using Compze.Threading.Tasks;
 ﻿using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 using Compze.Must;
 using Compze.Threading.Exceptions;
@@ -52,7 +53,7 @@ public partial class IAwaitableCriticalSection_Cancellation_specification
          var inspectOwnership = IThreadGate.NewClosed(Patience);
          var waitTimeout = point == CancellationPoint.ReacquiringAfterExpiry ? WaitTimeout.Seconds(2) : WaitTimeout.Seconds(30);
          Thread waiter = null!;
-         var waiting = TaskCE.RunOnDedicatedThreadAsync(() => EnterWithOuterLocks(callerLockLevels));
+         var waiting = Task.RunOnDedicatedThreadAsync(() => EnterWithOuterLocks(callerLockLevels));
          try
          {
             OrderTheCancellation();

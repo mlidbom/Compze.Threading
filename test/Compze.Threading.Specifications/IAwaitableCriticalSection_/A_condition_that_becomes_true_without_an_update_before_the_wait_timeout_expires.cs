@@ -1,4 +1,4 @@
-using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
+using Compze.Threading.Tasks;
 using Compze.Must;
 using Compze.Utilities.Tests.Infrastructure;
 using Compze.Threading.Specifications.IAwaitableCriticalSection_.Infrastructure;
@@ -47,7 +47,7 @@ public class A_condition_that_becomes_true_without_an_update_before_the_wait_tim
 
       public awaited_synchronously()
       {
-         _wait = TaskCE.RunOnDedicatedThreadAsync(() => _criticalSection.TryAwait(TheCondition, waitTimeout: TheWaitTimeout));
+         _wait = Task.RunOnDedicatedThreadAsync(() => _criticalSection.TryAwait(TheCondition, waitTimeout: TheWaitTimeout));
          MakeTheConditionTrueWithoutAnUpdate();
       }
 

@@ -1,3 +1,4 @@
+using Compze.Threading.Tasks;
 using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 using Compze.Must;
 
@@ -13,7 +14,7 @@ static class ContendingForALock
       using(takeHold())
       {
          var before = section.ContentionCount;
-         contender = TaskCE.RunOnDedicatedThreadAsync(operation);
+         contender = Task.RunOnDedicatedThreadAsync(operation);
          SpinWait.SpinUntil(() => section.ContentionCount > before, TimeSpan.FromSeconds(5)).Must().BeTrue();
       }
       return contender.ResultUnwrappingException();

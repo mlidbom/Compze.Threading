@@ -1,5 +1,5 @@
+using Compze.Threading.Tasks;
 using Compze.Utilities.Tests.Infrastructure.SystemCE;
-using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 using Compze.Must;
 
 using Compze.Utilities.Tests.Infrastructure;
@@ -94,7 +94,7 @@ public class ICriticalSection_specification : UniversalTestBase
          catch(InvalidOperationException) {}
 
 #pragma warning disable VSTHRD002 // The lock under specification is thread-affine: this thread waits for another thread's attempt, which is what this specifies.
-         TaskCE.RunAsync(() => criticalSection.Locked(() => {})).Wait();
+         Task.RunOnThreadPoolAsync(() => criticalSection.Locked(() => {})).Wait();
 #pragma warning restore VSTHRD002
       }
 
@@ -106,13 +106,13 @@ public class ICriticalSection_specification : UniversalTestBase
             using(criticalSection.TakeLock()) {}
 
 #pragma warning disable VSTHRD002 // The lock under specification is thread-affine: this thread waits for another thread's attempt, which is what this specifies.
-            Invoking(() => TaskCE.RunAsync(() => criticalSection.TakeLock(timeout: LockTimeout.Seconds(.1))).Wait())
+            Invoking(() => Task.RunOnThreadPoolAsync(() => criticalSection.TakeLock(timeout: LockTimeout.Seconds(.1))).Wait())
               .Must().Throw<Exception>();
 #pragma warning restore VSTHRD002
          }
 
 #pragma warning disable VSTHRD002 // The lock under specification is thread-affine: this thread waits for another thread's attempt, which is what this specifies.
-         TaskCE.RunAsync(() => criticalSection.TakeLock(timeout: LockTimeout.Milliseconds(0))).Wait();
+         Task.RunOnThreadPoolAsync(() => criticalSection.TakeLock(timeout: LockTimeout.Milliseconds(0))).Wait();
 #pragma warning restore VSTHRD002
       }
    }

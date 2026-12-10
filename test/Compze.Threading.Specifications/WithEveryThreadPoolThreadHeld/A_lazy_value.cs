@@ -1,3 +1,4 @@
+using Compze.Threading.Tasks;
 using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 using Compze.Must;
 using Compze.Threading.Testing;
@@ -15,7 +16,7 @@ public class A_lazy_value
    {
       var initializing = IThreadGate.NewClosed(WaitTimeout.Seconds(15));
       var lazy = new LazyCE<object>(() => { initializing.AwaitPassThrough(); return new object(); });
-      var first = TaskCE.RunOnDedicatedThreadAsync(() => lazy.Value);
+      var first = Task.RunOnDedicatedThreadAsync(() => lazy.Value);
       initializing.AwaitQueueLengthEqualTo(1);
 
       var value = ABlockedCaller.CompletesAfter(() => lazy.Value, () => initializing.Open());

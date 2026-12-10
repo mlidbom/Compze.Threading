@@ -1,3 +1,4 @@
+using Compze.Threading.Tasks;
 using Compze.Must;
 using Compze.Utilities.Tests.Infrastructure.Threading;
 using Compze.Threading.Specifications.TestInfrastructure;
@@ -14,10 +15,10 @@ public class Work_on_a_dedicated_thread
    {
       var caller = Environment.CurrentManagedThreadId;
       var worker = caller;
-      TaskCE.RunOnDedicatedThreadAsync(() => { worker = Environment.CurrentManagedThreadId; }).WaitUnwrappingException();
+      Task.RunOnDedicatedThreadAsync(() => { worker = Environment.CurrentManagedThreadId; }).WaitUnwrappingException();
       worker.Must().NotBe(caller);
    });
 
    [XF] public void RunOnDedicatedThreadAsync_returns_the_functions_result_from_outside_the_pool() =>
-      EveryThreadPoolThreadHeld.Run(() => TaskCE.RunOnDedicatedThreadAsync(() => Thread.CurrentThread.IsThreadPoolThread).ResultUnwrappingException()).Must().BeFalse();
+      EveryThreadPoolThreadHeld.Run(() => Task.RunOnDedicatedThreadAsync(() => Thread.CurrentThread.IsThreadPoolThread).ResultUnwrappingException()).Must().BeFalse();
 }

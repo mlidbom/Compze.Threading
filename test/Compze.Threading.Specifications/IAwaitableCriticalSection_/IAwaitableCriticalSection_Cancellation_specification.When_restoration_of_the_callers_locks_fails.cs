@@ -1,4 +1,4 @@
-using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
+using Compze.Threading.Tasks;
 using Compze.Must;
 using Compze.Threading.Exceptions;
 using Compze.Threading.Specifications.IAwaitableCriticalSection_.Infrastructure;
@@ -38,7 +38,7 @@ public partial class IAwaitableCriticalSection_Cancellation_specification
          var criticalSection = _factory.Create(LockTimeout.Seconds(10));
          using var cancellation = _factory.CreateCancellationTrigger();
          var restorationTimeout = interrupt ? LockTimeout.Seconds(10) : LockTimeout.Milliseconds(300);
-         var waitingThread = TaskCE.RunOnDedicatedThreadAsync(() => WaitWithTwoOuterLocks(criticalSection, restorationTimeout, cancellation.Token));
+         var waitingThread = Task.RunOnDedicatedThreadAsync(() => WaitWithTwoOuterLocks(criticalSection, restorationTimeout, cancellation.Token));
          try
          {
             HoldTheLockUntilRestorationFails(criticalSection, cancellation, interrupt);

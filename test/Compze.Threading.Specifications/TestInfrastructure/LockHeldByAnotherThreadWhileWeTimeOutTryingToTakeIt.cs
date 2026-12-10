@@ -1,4 +1,4 @@
-using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
+using Compze.Threading.Tasks;
 using Compze.Must;
 using Compze.Threading.Exceptions;
 using static Compze.Must.MustActions;
@@ -27,7 +27,7 @@ sealed class LockHeldByAnotherThreadWhileWeTimeOutTryingToTakeIt : IDisposable
       if(stackTraceFetchTimeout.HasValue) lockDiagnostics.SetTimeToWaitForStackTrace(stackTraceFetchTimeout.Value);
 
       using var theLockIsHeld = new ManualResetEvent(false);
-      _holder = TaskCE.RunOnDedicatedThreadAsync(() =>
+      _holder = Task.RunOnDedicatedThreadAsync(() =>
       {
          var heldLock = takeLock();
          theLockIsHeld.Set();
@@ -39,7 +39,7 @@ sealed class LockHeldByAnotherThreadWhileWeTimeOutTryingToTakeIt : IDisposable
       //The lock is genuinely held and is not released until we say so, so this acquisition MUST time out. No race: the
       //timeout fires against a lock that is provably unavailable for its entire duration, whatever the timer resolution.
 #pragma warning disable VSTHRD002 // The lock under specification is thread-affine: this thread waits for another thread's attempt, which is what this specifies.
-      TheAcquisitionTimeoutException = Invoking(() => TaskCE.RunAsync(takeLock).Wait())
+      TheAcquisitionTimeoutException = Invoking(() => Task.RunOnThreadPoolAsync(takeLock).Wait())
                                       .Must().Throw<AggregateException>()
                                       .Which.InnerExceptions.Single();
 #pragma warning restore VSTHRD002

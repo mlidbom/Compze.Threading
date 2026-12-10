@@ -1,4 +1,4 @@
-using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
+using Compze.Threading.Tasks;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.Threading.Testing;
 using Compze.xUnitBDD;
@@ -11,7 +11,7 @@ public class A_caller_waiting_for_the_first_call
    {
       var once = new RunOnce();
       var firstCallRuns = IThreadGate.NewClosed(WaitTimeout.Seconds(30));
-      var firstCall = TaskCE.RunOnDedicatedThreadAsync(() => once.RunIfFirstCall(() => firstCallRuns.AwaitPassThrough()));
+      var firstCall = Task.RunOnDedicatedThreadAsync(() => once.RunIfFirstCall(() => firstCallRuns.AwaitPassThrough()));
       await firstCallRuns.AwaitQueueLengthEqualToAsync(1);
       try
       {

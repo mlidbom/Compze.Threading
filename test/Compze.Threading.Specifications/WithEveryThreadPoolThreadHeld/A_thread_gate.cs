@@ -1,3 +1,4 @@
+using Compze.Threading.Tasks;
 using System.Transactions;
 using Compze.Contracts;
 using Compze.Must;
@@ -24,7 +25,7 @@ public class A_thread_gate
 
    [XF] public void AwaitPassThrough_returns_after_another_thread_opens_the_gate() => EveryThreadPoolThreadHeld.Run(() =>
    {
-      var opener = TaskCE.RunOnDedicatedThreadAsync(() => { _gate.AwaitQueueLengthEqualTo(1); _gate.Open(); });
+      var opener = Task.RunOnDedicatedThreadAsync(() => { _gate.AwaitQueueLengthEqualTo(1); _gate.Open(); });
       try { _gate.AwaitPassThrough(); }
       finally { opener.WaitUnwrappingException(); }
       return _gate.Passed;
@@ -33,7 +34,7 @@ public class A_thread_gate
    [XF] public void cancelling_AwaitPassThrough_removes_the_queued_visitor() => EveryThreadPoolThreadHeld.Run(() =>
    {
       using var cancellation = new CancellationTokenSource();
-      var canceller = TaskCE.RunOnDedicatedThreadAsync(() => { _gate.AwaitQueueLengthEqualTo(1); cancellation.Cancel(); });
+      var canceller = Task.RunOnDedicatedThreadAsync(() => { _gate.AwaitQueueLengthEqualTo(1); cancellation.Cancel(); });
       try { Invoking(() => _gate.AwaitPassThrough(cancellation.Token)).Must().Throw<OperationCanceledException>(); }
       finally { canceller.WaitUnwrappingException(); }
       return _gate.Queued;
@@ -98,7 +99,7 @@ public class A_thread_gate
       try
       {
          ABlockedCaller.CompletesAfter(() => { wait(); return _gate.Requested; },
-                                      () => visitor = TaskCE.RunOnDedicatedThreadAsync(() => { _gate.AwaitPassThrough(); })).Must().Be(1);
+                                      () => visitor = Task.RunOnDedicatedThreadAsync(() => { _gate.AwaitPassThrough(); })).Must().Be(1);
       }
       finally
       {
@@ -110,7 +111,7 @@ public class A_thread_gate
    void AfterTheGateIsOpened(Action<Func<IThreadGate, bool>> wait) => EveryThreadPoolThreadHeld.Run(() =>
    {
       var evaluated = IThreadGate.NewOpen(WaitTimeout.Seconds(15));
-      var opener = TaskCE.RunOnDedicatedThreadAsync(() =>
+      var opener = Task.RunOnDedicatedThreadAsync(() =>
       {
          evaluated.Await(it => it.Passed > 0);
          _gate.Open();
@@ -128,7 +129,7 @@ public class A_thread_gate
 
    void WithAQueuedVisitor(Action operation) => EveryThreadPoolThreadHeld.Run(() =>
    {
-      var visitor = TaskCE.RunOnDedicatedThreadAsync(() => { _gate.AwaitPassThrough(); });
+      var visitor = Task.RunOnDedicatedThreadAsync(() => { _gate.AwaitPassThrough(); });
       try
       {
          _gate.AwaitQueueLengthEqualTo(1);

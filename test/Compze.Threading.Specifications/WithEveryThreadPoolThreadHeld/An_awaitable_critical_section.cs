@@ -1,3 +1,4 @@
+using Compze.Threading.Tasks;
 using Compze.Must;
 using Compze.Utilities.Tests.Infrastructure.Threading;
 using Compze.Threading.Specifications.TestInfrastructure;
@@ -78,7 +79,7 @@ public class An_awaitable_critical_section : UniversalTestBase
    {
       var evaluated = IThreadGate.NewOpen(WaitTimeout.Seconds(15));
       var ready = false;
-      var updater = TaskCE.RunOnDedicatedThreadAsync(() =>
+      var updater = Task.RunOnDedicatedThreadAsync(() =>
       {
          evaluated.Await(it => it.Passed > 0);
          _criticalSection.Update(() => ready = true);

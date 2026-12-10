@@ -17,7 +17,7 @@ Run this checklist with `dotnet test test/Compze.Threading.Specifications --filt
 | `IProcessLock` and `IProcessLockHold` | `Take` waits for release, `TryTake` while held, release and reacquire, read the holder’s description | The platform’s public factory on Windows and Unix |
 | `IThreadGate` and `IThreadGateVisitor` | Open, close, pass, cancel a queued visitor, admit one visitor, wait for a predicate, closed state, queue length and pass count, exclusive access, post-pass actions and transaction failure | Thread gate |
 | `IGatedCodeSection` | Open, execute, execute with exclusive access, let a caller reach the exit or pass through both gates | Gated code section |
-| `TaskCE.RunOnDedicatedThreadAsync` | Run an action and obtain a function’s result while pool workers are held | Dedicated thread |
+| `Task.RunOnDedicatedThreadAsync` | Run an action and obtain a function’s result while pool workers are held | Dedicated thread |
 | `TestingTaskRunner` | Start a synchronous actor, dispose while an actor finishes, report failure or cancellation, enforce the runner’s timeout | Dedicated actors, including a failure that occurs after disposal begins |
 | `LazyCE<T>` and `RunOnce` | Read while another thread creates the value, identify the first call, wait while another thread runs the action | Each concrete type |
 

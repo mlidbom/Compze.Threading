@@ -1,4 +1,4 @@
-using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
+using Compze.Threading.Tasks;
 using Compze.Must;
 using Compze.Utilities.Tests.Infrastructure;
 using Compze.Utilities.Tests.Infrastructure.Threading;
@@ -21,7 +21,7 @@ public class A_synchronous_condition_wait : UniversalTestBase
       var evaluated = IThreadGate.NewOpen(WaitTimeout.Seconds(10));
       var returned = IThreadGate.NewOpen(WaitTimeout.Seconds(10));
       var ready = false;
-      var waiter = TaskCE.RunOnDedicatedThreadAsync(() =>
+      var waiter = Task.RunOnDedicatedThreadAsync(() =>
       {
          criticalSection.TryAwait(() =>
          {

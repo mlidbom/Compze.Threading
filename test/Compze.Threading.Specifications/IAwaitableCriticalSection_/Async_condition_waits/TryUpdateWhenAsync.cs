@@ -1,7 +1,6 @@
 using Compze.Threading.Tasks;
 using Compze.Utilities.Tests.Infrastructure;
 using Compze.Contracts.Exceptions;
-using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 using Compze.Must;
 using Compze.Threading.Specifications.IAwaitableCriticalSection_.Infrastructure;
 using Compze.Threading.Specifications.TestInfrastructure;
@@ -84,7 +83,7 @@ public class TryUpdateWhenAsync : AsyncConditionWaitSpecification
 
       public when_a_synchronous_wait_waits_for_what_its_action_does()
       {
-         _synchronousWait = TaskCE.RunAsync(() => CriticalSection.TryAwait(() =>
+         _synchronousWait = Task.RunOnThreadPoolAsync(() => CriticalSection.TryAwait(() =>
                                                                       {
                                                                          _theSynchronousWaitHasEvaluatedItsCondition.Set();
                                                                          return _actionRan;

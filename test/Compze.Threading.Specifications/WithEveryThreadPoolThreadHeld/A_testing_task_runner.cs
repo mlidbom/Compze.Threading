@@ -1,3 +1,4 @@
+using Compze.Threading.Tasks;
 using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
 using Compze.Must;
 using Compze.Utilities.Tests.Infrastructure.Threading;
@@ -72,7 +73,7 @@ public class A_testing_task_runner
          var releaseFirstRegistered = IThreadGate.NewClosed(WaitTimeout.Seconds(15));
          runner.Start(FailAfterRelease);
          var firstToFail = runner.RunAsync(FailOnceDisposeWaits);
-         var releaser = TaskCE.RunOnDedicatedThreadAsync(() =>
+         var releaser = Task.RunOnDedicatedThreadAsync(() =>
          {
             try { firstToFail.WaitUnwrappingException(); }
             catch(InvalidOperationException failure) when(failure == firstFailure) {}

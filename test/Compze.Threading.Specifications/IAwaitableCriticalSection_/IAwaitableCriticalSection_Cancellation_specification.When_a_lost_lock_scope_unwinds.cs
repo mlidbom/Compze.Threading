@@ -1,4 +1,4 @@
-using Compze.Utilities.Tests.Infrastructure.SystemCE.ThreadingCE.TasksCE;
+using Compze.Threading.Tasks;
 using Compze.Must;
 using Compze.Threading.Exceptions;
 using Compze.Threading.Specifications.IAwaitableCriticalSection_.Infrastructure;
@@ -28,7 +28,7 @@ public partial class IAwaitableCriticalSection_Cancellation_specification
             return changed;
          });
          Thread caller = null!;
-         var waiting = TaskCE.RunOnDedicatedThreadAsync(WaitWithOuterScope);
+         var waiting = Task.RunOnDedicatedThreadAsync(WaitWithOuterScope);
          try
          {
             await waitingWithOuterScope.AwaitPassedThroughCountEqualToAsync(1);
