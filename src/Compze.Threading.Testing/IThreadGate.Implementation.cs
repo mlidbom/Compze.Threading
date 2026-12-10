@@ -1,5 +1,4 @@
 using Compze.Contracts;
-using Compze.Threading.Testing._private;
 using Compze.Threading.Tasks;
 using Compze.Threading.Exceptions;
 using System.Runtime.CompilerServices;
@@ -175,7 +174,7 @@ public partial interface IThreadGate
               Condition: '{conditionExpression}'
               Current state of gate:
               {this}
-              Thread pool: {ThreadPoolCE.DescribeState()}
+              Thread pool: {ThreadPool.DescribeState()}
               """);
 
       internal Implementation(WaitTimeout waitTimeout, string? name = null) : this(waitTimeout, IAwaitableMonitor.New(LockTimeout.Default, waitTimeout), name) {}

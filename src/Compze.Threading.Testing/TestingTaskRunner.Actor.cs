@@ -1,4 +1,3 @@
-using Compze.Threading.Testing._private;
 using Compze.Threading.Tasks;
 
 namespace Compze.Threading.Testing;
@@ -12,7 +11,7 @@ public sealed partial class TestingTaskRunner
       internal Task Task { get; }
       internal long FailureOrder { get; private set; }
 
-      internal Actor(Action work, Func<long> nextFailureOrder) => Task = TaskCE.RunOnDedicatedThreadAsync(() =>
+      internal Actor(Action work, Func<long> nextFailureOrder) => Task = Task.RunOnDedicatedThreadAsync(() =>
       {
          try { work(); }
          catch
@@ -22,7 +21,7 @@ public sealed partial class TestingTaskRunner
          }
       });
 
-      internal Actor(Func<Task> work, Func<long> nextFailureOrder) => Task = TaskCE.RunAsync(async () =>
+      internal Actor(Func<Task> work, Func<long> nextFailureOrder) => Task = Task.RunOnThreadPoolAsync(async () =>
       {
          try { await work().caf(); }
          catch
