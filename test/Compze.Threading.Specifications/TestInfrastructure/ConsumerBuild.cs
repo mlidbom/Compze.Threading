@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using System.Reflection;
 using Compze.Must;
 using Compze.Threading.Tasks;
@@ -40,39 +41,9 @@ static class ConsumerBuild
    /// </remarks>
    public static async Task<IReadOnlyList<string>> UndisposedObjectWarningsCompiling(string members)
    {
-      var source = $$"""
-                     using System;
-                     using System.Threading.Tasks;
-                     using Compze.Threading.Tasks;
-
-                     sealed class Owned(string name) : IDisposable, IAsyncDisposable
-                     {
-                        public string Name { get; } = name;
-                        public void Dispose() {}
-                        public ValueTask DisposeAsync() => default;
-                     }
-
-                     sealed class OwnedWithACafOfItsOwn : IDisposable, IAsyncDisposable
-                     {
-                        static readonly IAsyncDisposable NothingToDispose = new Owned("nothing");
-                        public void Dispose() {}
-                        public ValueTask DisposeAsync() => default;
-                        public IAsyncDisposable caf() => NothingToDispose;
-                     }
-
-                     static class ConsumerCode
-                     {
-                     {{members}}
-
-                        static async Task<Owned> CreatedAsync(string name)
-                        {
-                           await Task.Yield();
-                           return new Owned(name);
-                        }
-                     }
-                     """;
+      var source = ConsumerSource(members);
       var cancellation = TestContext.Current.CancellationToken;
-      var compilation = Consumer.AddSyntaxTrees(CSharpSyntaxTree.ParseText(source, cancellationToken: cancellation));
+      var compilation = Compiling(source);
       compilation.GetDiagnostics(cancellation).Where(it => it.Severity == DiagnosticSeverity.Error).Select(it => it.ToString()).Must().BeEmpty();
 
       var checkedByTheAnalyzers = compilation.WithAnalyzers(Analyzers.Value, new CompilationWithAnalyzersOptions(
@@ -86,6 +57,52 @@ static class ConsumerBuild
                         .OrderBy(it => it.Location.SourceSpan.Start)
                         .Select(it => $"{source.Substring(it.Location.SourceSpan.Start, it.Location.SourceSpan.Length)} {(it.IsSuppressed ? "is suppressed" : "warns")}")];
    }
+
+   /// <summary>
+   /// The message of each error that compiling <paramref name="members"/> gives, as the compiler's id and its message, such as<br/>
+   /// <c>CS0619: 'TaskRunCE.extension(Task).RunOnDedicatedThreadAsync(Func&lt;Task&gt;)' is obsolete: '…'</c>. <paramref name="members"/> may use what<br/>
+   /// <see cref="UndisposedObjectWarningsCompiling"/> says.
+   /// </summary>
+   public static IReadOnlyList<string> ErrorsCompiling(string members) =>
+      [..Compiling(ConsumerSource(members)).GetDiagnostics(TestContext.Current.CancellationToken)
+                                           .Where(it => it.Severity == DiagnosticSeverity.Error)
+                                           .Select(it => $"{it.Id}: {it.GetMessage(CultureInfo.InvariantCulture)}")];
+
+   static CSharpCompilation Compiling(string source) =>
+      Consumer.AddSyntaxTrees(CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.Current.CancellationToken));
+
+   static string ConsumerSource(string members) =>
+      $$"""
+      using System;
+      using System.Threading.Tasks;
+      using Compze.Threading.Tasks;
+
+      sealed class Owned(string name) : IDisposable, IAsyncDisposable
+      {
+         public string Name { get; } = name;
+         public void Dispose() {}
+         public ValueTask DisposeAsync() => default;
+      }
+
+      sealed class OwnedWithACafOfItsOwn : IDisposable, IAsyncDisposable
+      {
+         static readonly IAsyncDisposable NothingToDispose = new Owned("nothing");
+         public void Dispose() {}
+         public ValueTask DisposeAsync() => default;
+         public IAsyncDisposable caf() => NothingToDispose;
+      }
+
+      static class ConsumerCode
+      {
+      {{members}}
+
+         static async Task<Owned> CreatedAsync(string name)
+         {
+            await Task.Yield();
+            return new Owned(name);
+         }
+      }
+      """;
 
    /// <summary>
    /// The analyzer of the .NET SDK that reports CA2000, from the SDK's code-quality analyzers the build copies beside the specifications,<br/>
