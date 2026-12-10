@@ -4,6 +4,10 @@ All notable changes to Compze.Threading will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.27.0-alpha
+
+- **Breaking: `LazyCE<TValue>`'s `IsInitialized` is now `IsValueCreated`, and its `ValueIfInitialized()` is now `ValueIfCreated()`,** the words .NET's `Lazy<T>` uses, so a consumer who knows `Lazy<T>` finds them where they look. Nothing else changes: replace `.IsInitialized` with `.IsValueCreated` and `.ValueIfInitialized()` with `.ValueIfCreated()` where you read a `LazyCE`.
+
 ## 0.26.1-alpha
 
 - **Released with Compze.Threading.Interprocess's fix, at the family's one version:** nothing changed in Compze.Threading.

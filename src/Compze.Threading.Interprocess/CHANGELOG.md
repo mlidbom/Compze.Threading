@@ -4,6 +4,11 @@ All notable changes to Compze.Threading.Interprocess will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.27.0-alpha
+
+- **Released with Compze.Threading's change, at the family's one version:** nothing changed in Compze.Threading.Interprocess.
+- **Requires exact versions of the Compze packages whose internals it uses:** Compze.Threading 0.27.0-alpha (was 0.26.1-alpha). Upgrading to this version upgrades each package listed here to exactly that version, so their changelogs apply to this upgrade as well.
+
 ## 0.26.1-alpha
 
 - **Fixed: on Windows, taking or releasing a lock of an `IProcessLockFamily` threw an `IOException`, a sharing violation, while something else had a free lock's file open,** such as an ordinary reader, which `IProcessLock`'s documentation allows throughout a hand-over: the release deleting the lock's file, or the first take in a process deleting the files of every free lock, couldn't delete it. Now such a file stays, free, and a later release of the lock, or the first take in another process, deletes it.
