@@ -12,13 +12,20 @@ namespace Compze.Threading.Interprocess;
 ///<remarks>The lock is its file, which a holder keeps open in a way that keeps every other holder out. A wait<br/>
 /// tries to open it every 50 milliseconds, so the lock isn't fair: whoever tries first after a release takes it. Nor is it reentrant: a second<br/>
 /// take waits for the first hold like any other, even in the same process, on the same thread.<br/>
-/// On Windows the holder opens the file for reading and locks one byte beyond its contents. An ordinary reader can read the entire file<br/>
-/// throughout a hand-over. Earlier Windows versions held the file open for writing. The two versions exclude each other in either order.<br/>
+/// On Windows the holder opens the file for reading and locks one byte beyond its contents. Earlier Windows versions held the file open for<br/>
+/// writing. The two versions exclude each other in either order.<br/>
 /// On Unix .NET locks the file with <c>flock</c>. Taking the lock there checks that the file keeps a second holder out and throws if it<br/>
 /// cannot, for example when .NET file locking is disabled. On every platform the holder writes its description in <c>{file}.holder</c><br/>
 /// beside the lock file. An earlier Windows version reads only the description in the lock file and can miss the current holder's description.<br/>
 /// Nothing may delete the lock file while it can be held: on Unix a holder of a deleted file keeps out no one who creates it anew. So its folder<br/>
 /// must be one that nothing cleans of files in use, and <see cref="IProcessLock"/> never deletes the file.</remarks>
+///<remarks>Nothing else should open the lock's files. What something that does, does to the lock:<br/>
+/// On Windows an ordinary reader, which opens a file for reading and shares reading, can read the lock file throughout a hand-over, and changes<br/>
+/// nothing. One that has the lock file open without sharing reading, or for writing, makes takes wait until it closes it. One that has<br/>
+/// <c>{file}.holder</c> open without sharing its deletion makes a take fail, as the holder can't replace the description meanwhile.<br/>
+/// On Unix .NET takes a <c>flock</c> of every file it opens, shared unless it opens the file sharing nothing. So a .NET program can't open a held<br/>
+/// lock's file, and while it has a free lock's file open, takes wait until it closes it. One that has <c>{file}.holder</c> open sharing nothing<br/>
+/// makes a take fail. A program that locks nothing it opens, such as <c>cat</c>, changes nothing.</remarks>
 public partial interface IProcessLock
 {
    //review-naming: IProcessLock, after Tessaging's "endpoint process lock". Not a "gate": IThreadGate means a test tool there.

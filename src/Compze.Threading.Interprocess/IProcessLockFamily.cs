@@ -7,18 +7,25 @@ namespace Compze.Threading.Interprocess;
 ///<remarks>A lock name is any string that isn't blank, compared ordinally, so "A" and "a" are two locks on every operating system. Different names<br/>
 /// never wait for each other: a take of a free name holds it at once, whatever the family's other locks do, even with <see cref="WaitTimeout.Zero"/>.<br/>
 /// A family holds nothing open between takes, so it isn't disposable.</remarks>
-///<remarks>The folder must exist, and is the family's alone: nothing else may create, delete or open files in it, and nothing may clean it of files in<br/>
-/// use. Who can take its locks is who can write files in it. Each lock name in use has a lock file there, named after a hash of the name, beside<br/>
-/// the files its holder describes itself in. A release deletes them, unless another lock of the family is being taken at that instant, or, on<br/>
-/// Windows, something has the lock's file open, and the first take of a lock of the folder in each process deletes those of every free lock that<br/>
-/// it can: what such releases, and holders that died, left. So once<br/>
-/// every lock is released, the folder soon keeps only the family's guard, <c>family.guard</c>, which every take holds for an instant, and which the<br/>
-/// family never deletes. Processes built against different versions of Compze.Threading.Interprocess share these files, so they are a format kept<br/>
-/// across versions.</remarks>
-///<remarks>The guard is what makes deleting a lock's files safe. Whatever opens them holds the guard shared, and a deletion holds it exclusively,<br/>
-/// as the holder of that lock, so no one has a lock's file open, nor is opening it, while it is deleted: on Unix a holder of a deleted file would keep<br/>
-/// out no one who creates the file anew. A deletion never waits for the guard: one that finds it held leaves the files for later. A take waits for<br/>
-/// a deletion, which holds the guard for a fraction of a millisecond, and doesn't count that against its <see cref="WaitTimeout"/>.</remarks>
+///<remarks>The folder must exist, and is the family's alone: nothing else may create or delete files in it, nor clean it of files in use, and nothing<br/>
+/// else should open them. Who can take its locks is who can write files in it. Each lock name in use has a lock file there, named after a hash of<br/>
+/// the name, beside the files its holder describes itself in. A release deletes them, unless another lock of the family is being taken at that<br/>
+/// instant, and the first take of a lock of the folder in each process deletes those of every free lock: what such releases, and holders that<br/>
+/// died, left. So once every lock is released, the folder soon keeps only the family's guard, <c>family.guard</c>, which every take holds for an<br/>
+/// instant, and which the family never deletes. Processes built against different versions of Compze.Threading.Interprocess share these files, so<br/>
+/// they are a format kept across versions.</remarks>
+///<remarks>The guard is what makes deleting a lock's files safe. Every take holds the guard shared while it opens a lock's files, as does every<br/>
+/// read of what a holder wrote, and a deletion holds it exclusively, as the holder of that lock, so no holder has a lock's file open, nor is opening<br/>
+/// it, while it is deleted: on Unix a holder of a deleted file would keep out no one who creates the file anew. A deletion never waits for the<br/>
+/// guard: one that finds it held leaves the files for later. A take waits for a deletion, which holds the guard for a fraction of a millisecond, and<br/>
+/// doesn't count that against its <see cref="WaitTimeout"/>.</remarks>
+///<remarks>What something else that opens a lock's files does to the lock is as for any <see cref="IProcessLock"/>. What it does to the family,<br/>
+/// besides: on Windows, a lock file that it has open without sharing its deletion stays, free, where a release or a process's first take can't<br/>
+/// delete it, until a later release of the lock, or another process's first take, can. One that has a lock's <c>.holder</c> file open without<br/>
+/// sharing its deletion makes such a first take fail instead, and such a release throw, the lock released all the same. Whatever has<br/>
+/// <c>family.guard</c> open, on Unix a program that locks what it opens, as .NET does, keeps the family from deleting any lock's files meanwhile;<br/>
+/// one that has it open sharing nothing, or on Windows for writing, makes every take wait for it and, after 30 seconds, throw a<br/>
+/// <see cref="TimeoutException"/>.</remarks>
 public partial interface IProcessLockFamily
 {
    //review-naming: IProcessLockFamily, for the process locks named within one folder.

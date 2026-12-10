@@ -34,8 +34,8 @@ sealed class ProcessLockFamilyFolder
 
    ///<summary>The first-use-sweep, the first time this process calls it for the folder: deletes the files of every lock of the family that is<br/>
    /// free, which a release that found another lock being taken left, or a holder that died. One lock file at a time, as its holder, holding the<br/>
-   /// <see cref="Guard"/> exclusively meanwhile: a file whose lock is held, or whose guard someone is holding, or, on Windows, that a reader has<br/>
-   /// open, it leaves as it is.</summary>
+   /// <see cref="Guard"/> exclusively meanwhile: a file whose lock is held, or whose guard someone is holding, or, on Windows, that something has<br/>
+   /// open without sharing its deletion, it leaves as it is.</summary>
    internal void SweepOnceInThisProcess()
    {
       if(!SweptByThisProcess.TryAdd(Path.TrimEndingDirectorySeparator(_folder.FullName), true)) return;

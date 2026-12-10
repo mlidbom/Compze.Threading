@@ -6,7 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## 0.26.1-alpha
 
-- **Fixed: on Windows, taking or releasing a lock of an `IProcessLockFamily` threw an `IOException`, a sharing violation, while something else had a free lock's file open,** such as an ordinary reader, which `IProcessLock`'s documentation allows throughout a hand-over: the release deleting the lock's file, or the first take in a process deleting the files of every free lock, couldn't delete it. Now such a file stays, free, and a later release of the lock, or the first take in another process, deletes it. Nothing else changes for you.
+- **Fixed: on Windows, taking or releasing a lock of an `IProcessLockFamily` threw an `IOException`, a sharing violation, while something else had a free lock's file open,** such as an ordinary reader, which `IProcessLock`'s documentation allows throughout a hand-over: the release deleting the lock's file, or the first take in a process deleting the files of every free lock, couldn't delete it. Now such a file stays, free, and a later release of the lock, or the first take in another process, deletes it.
+- **The documentation of `IProcessLock` and `IProcessLockFamily` agrees, and says for each operating system what something else that opens a lock's files does to the lock and to the family:** nothing else should open them. On Windows an ordinary reader of a lock's file changes nothing, but one that has the lock's `.holder` file open without sharing its deletion makes a take fail. On Unix a .NET program that has a free lock's file open makes takes wait until it closes it. Nothing else changes for you.
 - **Requires exact versions of the Compze packages whose internals it uses:** Compze.Threading 0.26.1-alpha (was 0.26.0-alpha). Upgrading to this version upgrades each package listed here to exactly that version, so their changelogs apply to this upgrade as well.
 
 ## 0.26.0-alpha
