@@ -4,6 +4,12 @@ All notable changes to Compze.Threading will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.28.0
+
+- The Compze.Threading API is settled. This release drops the pre-release marker. Until 1.0, a minor version may still introduce a breaking API change.
+- Requires Compze.Underscore 0.7.0 or later.
+- Compze.Threading.Interprocess and Compze.Threading.Testing now release independently. If you also use Interprocess, upgrade it to 0.28.0-alpha for its exact dependency on Compze.Threading 0.28.0.
+
 ## 0.27.0-alpha
 
 - **Breaking: `LazyCE<TValue>`'s `IsInitialized` is now `IsValueCreated`, and its `ValueIfInitialized()` is now `ValueIfCreated()`,** the words .NET's `Lazy<T>` uses, so a consumer who knows `Lazy<T>` finds them where they look. Nothing else changes: replace `.IsInitialized` with `.IsValueCreated` and `.ValueIfInitialized()` with `.ValueIfCreated()` where you read a `LazyCE`.

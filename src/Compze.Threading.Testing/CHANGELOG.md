@@ -4,6 +4,11 @@ All notable changes to Compze.Threading.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.28.0-alpha
+
+- Compze.Threading.Testing now releases independently and stays in alpha.
+- Requires Compze.Threading 0.28.0 and Compze.Underscore 0.7.0 or later. It uses only the public API of Compze.Threading, so later compatible releases can be consumed without upgrading Compze.Threading.Testing.
+
 ## 0.27.0-alpha
 
 - **Released with Compze.Threading's change, at the family's one version:** nothing changed in Compze.Threading.Testing.

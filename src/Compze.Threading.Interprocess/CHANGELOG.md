@@ -4,6 +4,11 @@ All notable changes to Compze.Threading.Interprocess will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.28.0-alpha
+
+- Compze.Threading.Interprocess now releases independently and stays in alpha.
+- Requires exactly Compze.Threading 0.28.0 because it uses that package’s internals. Upgrade both packages together.
+
 ## 0.27.0-alpha
 
 - **Released with Compze.Threading's change, at the family's one version:** nothing changed in Compze.Threading.Interprocess.
