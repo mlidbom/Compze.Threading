@@ -284,7 +284,7 @@ its folder, its id, and the machine's id. That is about 30 lines; whether it kee
     generation can then only be taken over by administrative recovery; and one nothing cleans of files in use, as the
     family requires.
   - **Who needs it:** a deployment whose local application data isn't on a persistent volume, and a program that hands
-    Compze its user's folders rather than have it read `LOCALAPPDATA`, such as the tooling's specifications, whose hub
+    Compze its user's folders rather than have it read `LOCALAPPDATA`, such as Cloyt's specifications, whose hub
     processes now take their runner locks in Magnus's folder.
 - **Its id, created once without a domain lock:** under the family's lock named `lock domain id`, read the file, or
   write it, as a temporary file moved into place.
@@ -352,7 +352,7 @@ as `IProcessLock_` has, run on Windows and on Linux in CI:
 2. **Compze:** Tessaging takes Compze.Threading 0.23.0-alpha and moves onto the family, as in section 9, with
    `ExactlyOnceEndpointBuilder.KeepTheTommandRunnerLocksIn`, the migration shim and its changelog's upgrade note. Prepared after asking
    `compze-owner-rep`, released through its freeze. At its release, tell `tests-move-to-in-memory-doubles`
-   (`aigent:dd38e434d807476e94ba8882b938d67d`), which then has the tooling's specifications hand their hub processes the
+   (`aigent:dd38e434d807476e94ba8882b938d67d`), which then has Cloyt's specifications hand their hub processes the
    test folder.
 3. **Not planned:** waking on release, "later if ever" (section 6).
 
