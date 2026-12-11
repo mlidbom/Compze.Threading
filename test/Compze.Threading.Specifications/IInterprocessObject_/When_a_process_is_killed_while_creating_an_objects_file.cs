@@ -30,7 +30,7 @@ public class When_a_process_is_killed_while_creating_an_objects_file : Universal
       await using var creator = ExplicitTestInAChildProcess.Start(typeof(ObjectCreationKilledMidWrite),
                                                                   nameof(ObjectCreationKilledMidWrite.create_the_object_and_be_killed_while_its_file_is_written),
                                                                   new Dictionary<string, string> { [ObjectCreationKilledMidWrite.DirectoryVariable] = _directory.Directory.FullName });
-      (await creator.OutputOnceItExitsAsync(Patience)).Must().Satisfy(it => !it.Contains(ExplicitTestInAChildProcess.SummaryOfOnePassingTest, StringComparison.Ordinal));
+      (await creator.OutputOnceItExitsAsync(Patience)).Must(it => !it.Contains(ExplicitTestInAChildProcess.SummaryOfOnePassingTest, StringComparison.Ordinal));
    }
 
    protected override void DisposeInternal()
@@ -40,11 +40,11 @@ public class When_a_process_is_killed_while_creating_an_objects_file : Universal
    }
 
    [XF] public void a_new_instance_reads_its_own_default_or_the_killed_creators_whole() =>
-      ANewInstanceReadsTheGeneration().Must().Satisfy(it => it is 0 or 2);
+      ANewInstanceReadsTheGeneration().Must(it => it is 0 or 2);
 
    [XF] public void once_a_new_instance_is_created_the_instance_opened_before_reads_what_it_reads() =>
       new { ANewInstanceReads = ANewInstanceReadsTheGeneration(), TheInstanceOpenedBeforeReads = _instanceOpenedBefore.Read(it => it.Generation) }
-        .Must().Satisfy(it => it.ANewInstanceReads == it.TheInstanceOpenedBeforeReads);
+        .Must(it => it.ANewInstanceReads == it.TheInstanceOpenedBeforeReads);
 
    byte ANewInstanceReadsTheGeneration()
    {

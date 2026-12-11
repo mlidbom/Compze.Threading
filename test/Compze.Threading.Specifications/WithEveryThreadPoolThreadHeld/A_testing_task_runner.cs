@@ -97,7 +97,7 @@ public class A_testing_task_runner
          }
       });
 
-      Assert.IsType<AggregateException>(thrown).InnerExceptions.Must().Satisfy(it => it.SequenceEqual(new Exception[] { firstFailure, laterFailure }));
+      Assert.IsType<AggregateException>(thrown).InnerExceptions.Must(it => it.SequenceEqual(new Exception[] { firstFailure, laterFailure }));
    }
 
    [XF] public async Task Dispose_propagates_an_actors_original_cancellation()

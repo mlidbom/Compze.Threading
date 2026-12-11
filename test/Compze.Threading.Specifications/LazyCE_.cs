@@ -77,7 +77,7 @@ public class LazyCE_
          _secondRead = _lazy.Value;
       }
 
-      [XF] public void both_reads_return_null() => new { _firstRead, _secondRead }.Must().Satisfy(it => it._firstRead is null && it._secondRead is null);
+      [XF] public void both_reads_return_null() => new { _firstRead, _secondRead }.Must(it => it._firstRead is null && it._secondRead is null);
 
       [XF] public void the_factory_runs_once() => _factoryRuns.Must().Be(1);
 

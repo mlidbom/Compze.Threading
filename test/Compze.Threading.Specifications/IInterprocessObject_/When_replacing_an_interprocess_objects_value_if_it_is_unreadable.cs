@@ -256,7 +256,7 @@ public class When_replacing_an_interprocess_objects_value_if_it_is_unreadable : 
       static IEnumerable<string> NamesTheBuildsWrote() =>
          Enumerable.Range(0, RoundsOfReplacements).SelectMany(round => new[] { $"Of the other build {round}", $"Of this build {round}" }).Prepend("Default");
 
-      [XF] public void every_replacement_writes_as_it_finds_the_form_of_the_other_build() => _keptFiles.Must().Satisfy(it => it.All(keptFile => keptFile != null));
+      [XF] public void every_replacement_writes_as_it_finds_the_form_of_the_other_build() => _keptFiles.Must(it => it.All(keptFile => keptFile != null));
       [XF] public void every_read_finds_a_complete_value_one_of_the_builds_wrote() => _namesRead.Except(NamesTheBuildsWrote()).Must().BeEmpty();
 
       static List<string> ReadUntilTheReplacingEnds(IInterprocessObject<SharedObject> reader, Action afterTheFirstRead, CancellationToken replacingEnded)

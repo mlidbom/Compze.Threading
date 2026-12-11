@@ -51,6 +51,6 @@ public class When_an_interprocess_object_is_kept_as_JSON : UniversalTestBase
 
       public and_an_instance_whose_options_allow_NaN_updates_a_number_to_NaN() => AnInstance<WithANumber>(AllowingNaN).Update(it => it.Number = double.NaN);
 
-      [XF] public void another_instance_with_the_same_options_reads_NaN() => AnInstance<WithANumber>(AllowingNaN).Read(it => it.Number).Must().Satisfy(double.IsNaN);
+      [XF] public void another_instance_with_the_same_options_reads_NaN() => AnInstance<WithANumber>(AllowingNaN).Read(it => it.Number).Must(double.IsNaN);
    }
 }

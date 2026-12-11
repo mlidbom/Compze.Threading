@@ -32,7 +32,7 @@ static class CancellationRaces
             callThatMissedItsCancellation = $"Race {racesRun}: cancelled {cancellationDelay.TotalMicroseconds:F0} µs after the call began";
       }
 
-      new { racesRun, callThatMissedItsCancellation }.Must().Satisfy(it => it.callThatMissedItsCancellation == null);
+      new { racesRun, callThatMissedItsCancellation }.Must(it => it.callThatMissedItsCancellation == null);
 
       bool LeftPromptlyWhenCancelledAfter(TimeSpan cancellationDelay)
       {

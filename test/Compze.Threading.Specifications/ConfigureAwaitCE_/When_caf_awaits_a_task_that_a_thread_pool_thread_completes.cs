@@ -13,7 +13,7 @@ public class When_caf_awaits_a_task_that_a_thread_pool_thread_completes
    int? _threadThatRanTheCodeAfterTheAwait;
 
    [XF] public async Task the_code_after_the_await_has_run_on_the_completing_thread_when_the_completion_returns() =>
-      (await Task.Run(AwaitATaskAndCompleteIt)).Must().Satisfy(it => it.ThreadThatHadRunTheCodeAfterTheAwait == it.CompletingThread);
+      (await Task.Run(AwaitATaskAndCompleteIt)).Must(it => it.ThreadThatHadRunTheCodeAfterTheAwait == it.CompletingThread);
 
    ThreadsWhenTheCompletionReturned AwaitATaskAndCompleteIt()
    {

@@ -24,10 +24,10 @@ public class When_a_process_is_killed_while_writing
       survivor.Update(it => it.Generation = 1);
       await using(var writer = ExplicitTestInAChildProcess.Start(typeof(When_a_process_is_killed_while_writing), nameof(write_generation_2_and_be_killed_while_writing_it),
                                                                  new Dictionary<string, string> { [DirectoryVariable] = directory.FullName }))
-         (await writer.OutputOnceItExitsAsync(Patience)).Must().Satisfy(it => !it.Contains(ExplicitTestInAChildProcess.SummaryOfOnePassingTest, StringComparison.Ordinal));
+         (await writer.OutputOnceItExitsAsync(Patience)).Must(it => !it.Contains(ExplicitTestInAChildProcess.SummaryOfOnePassingTest, StringComparison.Ordinal));
 
       var committedGeneration = survivor.Read(it => it.Generation);
-      committedGeneration.Must().Satisfy(it => it == 1 || it == 2);
+      committedGeneration.Must(it => it == 1 || it == 2);
       using var reopened = Open(directory);
       reopened.Read(it => it.Generation).Must().Be(committedGeneration);
    }
