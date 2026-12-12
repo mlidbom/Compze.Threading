@@ -278,4 +278,4 @@ dotnet add package Compze.Threading.Testing
 
 ## License
 
-[MIT](https://github.com/mlidbom/Compze/blob/master/LICENSE.txt)
+[Apache 2.0](https://github.com/mlidbom/Compze.Utilities/blob/main/LICENSE.txt)

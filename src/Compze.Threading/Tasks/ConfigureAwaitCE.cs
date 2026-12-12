@@ -27,7 +27,7 @@ namespace Compze.Threading.Tasks;
 /// <para>
 /// What it costs an await, compared with the BCL's <c>ConfigureAwait(false)</c> called through an extension method, as caf itself is.<br/>
 /// Measured on 2026-11-28 with BenchmarkDotNet, under runtime async on .NET 11.0.0, on an AMD Ryzen 9 9950X3D: <c>CafBenchmarks</c> in<br/>
-/// Compze's test/Compze.Tests.Benchmarks measures again. Where the task completes after the await suspended, the times include creating a<br/>
+/// <c>Compze.Threading.Benchmarks</c> repeats this comparison. Where the task completes after the await suspended, the times include creating a<br/>
 /// <see cref="TaskCompletionSource"/>, calling the async method that awaits its task, and completing it: what differs is caf's cost.<br/>
 /// - A task already completed: 0.38 ns instead of 0.21 ns. Nothing allocated, either way.<br/>
 /// - A task that a thread-pool thread completes: 103 to 110 ns instead of 92 ns, and 368 bytes allocated instead of 264: the wrapped<br/>
