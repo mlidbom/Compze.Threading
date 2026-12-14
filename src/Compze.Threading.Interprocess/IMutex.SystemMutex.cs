@@ -13,7 +13,7 @@ namespace Compze.Threading.Interprocess;
 public partial interface IMutex
 {
 #pragma warning disable CS0618 // Type or member is obsolete
-   private class MutexBX : IMutex, ILockInternals
+   private class SystemMutex : IMutex, ILockInternals
 #pragma warning restore CS0618 // Type or member is obsolete
    {
       readonly Mutex _mutex;
@@ -31,7 +31,7 @@ public partial interface IMutex
       public bool IsGlobal { get; }
       public string Name { get; }
 
-      public MutexBX(string name, bool global, LockTimeout? lockTimeout, Action? onAbandonedMutex)
+      public SystemMutex(string name, bool global, LockTimeout? lockTimeout, Action? onAbandonedMutex)
       {
          if(name.Contains('\\', StringComparison.Ordinal)) throw new ArgumentException("Name must not contain backslashes", nameof(name));
 

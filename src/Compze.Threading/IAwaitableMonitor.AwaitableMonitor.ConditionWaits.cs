@@ -5,7 +5,7 @@ namespace Compze.Threading;
 
 public partial interface IAwaitableMonitor
 {
-   partial class MonitorBX
+   partial class AwaitableMonitor
    {
       bool TryEnterWhen(Func<bool> condition, WaitTimeout waitTimeout, LockTimeout lockTimeout, CancellationToken cancellationToken)
       {

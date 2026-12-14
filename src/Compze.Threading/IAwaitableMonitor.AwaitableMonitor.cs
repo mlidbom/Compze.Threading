@@ -9,8 +9,8 @@ namespace Compze.Threading;
 public partial interface IAwaitableMonitor
 {
 #pragma warning disable CA1001 // The read and update scopes release their caller's lock. The monitor reuses them between acquisitions and owns no disposable resource.
-   // ReSharper disable once ArrangeTypeMemberModifiers A false positive on partial types nested in an interface: without private, MonitorBX would be public, a nested type's default in an interface.
-   private partial class MonitorBX : IAwaitableMonitor, IMonitor, ILockInternals, MonitorBX.IUpdateLockOwner
+   // ReSharper disable once ArrangeTypeMemberModifiers A false positive on partial types nested in an interface: without private, AwaitableMonitor would be public, a nested type's default in an interface.
+   private partial class AwaitableMonitor : IAwaitableMonitor, IMonitor, ILockInternals, AwaitableMonitor.IUpdateLockOwner
 #pragma warning restore CA1001
    {
       public ILock TakeLock(CancellationToken cancellationToken = default, LockTimeout? timeout = null) => (ILock)TakeReadLock(cancellationToken, timeout);
@@ -59,7 +59,7 @@ public partial interface IAwaitableMonitor
       ///<summary>Waiters snapshot this task under the monitor. The next update completes it and wakes everyone waiting for that change.</summary>
       TaskCompletionSource? _nextUpdate;
 
-      public MonitorBX(LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null)
+      public AwaitableMonitor(LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null)
       {
          LockTimeout = lockTimeout ?? LockTimeout.Default;
          WaitTimeout = waitTimeout ?? WaitTimeout.Default;

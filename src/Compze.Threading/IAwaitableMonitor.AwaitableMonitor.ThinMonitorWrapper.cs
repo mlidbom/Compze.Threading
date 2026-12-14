@@ -2,13 +2,13 @@ namespace Compze.Threading;
 
 public partial interface IAwaitableMonitor
 {
-   partial class MonitorBX
+   partial class AwaitableMonitor
    {
-#pragma warning disable CA2002 // Only MonitorBX can reach an instance, so nothing else can lock on it: the case CA2002's documentation names as safe to suppress.
-      ///<summary>The .NET <see cref="Monitor"/> a <see cref="MonitorBX"/> is built on, which counts how often taking the lock had to wait.</summary>
+#pragma warning disable CA2002 // Only AwaitableMonitor can reach an instance, so nothing else can lock on it: the case CA2002's documentation names as safe to suppress.
+      ///<summary>The .NET <see cref="Monitor"/> a <see cref="AwaitableMonitor"/> is built on, which counts how often taking the lock had to wait.</summary>
       ///<remarks>It locks on itself rather than on an object of its own, which would cost another allocation per monitor.<br/>
-      /// That is safe because no code outside <see cref="MonitorBX"/> can reach an instance, so nothing else can lock on it.<br/>
-      /// <see cref="MonitorBX"/> itself is handed out to consumers, so it could not lock on itself the same way.</remarks>
+      /// That is safe because no code outside <see cref="AwaitableMonitor"/> can reach an instance, so nothing else can lock on it.<br/>
+      /// <see cref="AwaitableMonitor"/> itself is handed out to consumers, so it could not lock on itself the same way.</remarks>
       class ThinMonitorWrapper
       {
          long _contentionCount = 0;

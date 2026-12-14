@@ -4,13 +4,13 @@ namespace Compze.Threading;
 
 public partial interface IAwaitableMonitor
 {
-   partial class MonitorBX
+   partial class AwaitableMonitor
    {
       ///<summary>The outer scopes a synchronous condition wait released. Other threads use their own scopes while these<br/>
       /// are suspended, so a failed restoration can invalidate exactly the scopes the caller lost.</summary>
       readonly record struct SuspendedCallerLocks(ReadLock ReadLock, UpdateLock UpdateLock, int Levels)
       {
-         internal void Restore(MonitorBX monitor, LockTimeout timeout, bool interrupted, CancellationToken waitCancellation)
+         internal void Restore(AwaitableMonitor monitor, LockTimeout timeout, bool interrupted, CancellationToken waitCancellation)
          {
             try
             {

@@ -2,13 +2,13 @@ namespace Compze.Threading;
 
 public partial interface IAwaitableMonitor
 {
-   partial class MonitorBX
+   partial class AwaitableMonitor
    {
-      ///<summary>The <see cref="IReadLock"/>, and the <see cref="ILock"/>, a <see cref="MonitorBX"/> hands out: disposing it releases the lock.<br/>
+      ///<summary>The <see cref="IReadLock"/>, and the <see cref="ILock"/>, a <see cref="AwaitableMonitor"/> hands out: disposing it releases the lock.<br/>
       /// The monitor reuses it until a nested condition wait suspends its caller’s scopes.</summary>
-      sealed class ReadLock(MonitorBX monitor) : ILock, IReadLock
+      sealed class ReadLock(AwaitableMonitor monitor) : ILock, IReadLock
       {
-         MonitorBX? _monitor = monitor;
+         AwaitableMonitor? _monitor = monitor;
 
          internal void Invalidate() => _monitor = null;
 

@@ -65,7 +65,7 @@ Wraps `IMutex` + `InterprocessSignal` to implement `IAwaitableCriticalSection`.
 - When the once-per-second probe detects an abandoned mutex → callback fires → signal raised → `TryAwait` sees the counter change → condition re-evaluated
 
 **Nesting-aware condition wait:**
-- `MutexCE` tracks per-thread nesting depth via `ThreadLocal<int>`
+- `SystemMutex` tracks per-thread nesting depth via `ThreadLocal<int>`
 - `IMutex.ReleaseAllNestingLevels()` releases all levels, returns the depth
 - `IMutex.ReacquireToNestingDepth(depth)` restores the nesting state
 - On timeout: restores caller's nesting (depth - 1) and returns null

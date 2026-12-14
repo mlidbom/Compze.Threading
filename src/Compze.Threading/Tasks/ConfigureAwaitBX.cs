@@ -47,7 +47,7 @@ namespace Compze.Threading.Tasks;
 public static class ConfigureAwaitBX
 {
    //review-naming: ConfigureAwaitBX, public in Compze.Threading.Tasks since caf moved here from Compze.Internals.SystemCE, where the type
-   //   was ConfigureAwaitCE: BX as in LazyBX and MonitorBX. Callers never write it; it holds caf's documentation. Chosen without asking.
+   //   was ConfigureAwaitCE: BX as in LazyBX. Callers never write it; it holds caf's documentation. Chosen without asking.
 
    extension(Task @this)
    {

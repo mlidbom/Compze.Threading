@@ -73,9 +73,9 @@ Added `CancellationToken cancellationToken = default` to all blocking methods:
 - `InterprocessSignal.TryAwait`
 - `IInterprocessObject.Implementation`: all 5 methods
 
-Implementations (MonitorCE, MutexCE, AwaitableMutex) accept the parameter but ignore it. All callers updated to use named parameters where needed. Test TODO markers replaced with actual `cancellationTrigger.Token` arguments. SkipValues updated to "not yet implemented in MonitorCE/MutexCE".
+Implementations (AwaitableMonitor, SystemMutex, AwaitableMutex) accept the parameter but ignore it. All callers updated to use named parameters where needed. Test TODO markers replaced with actual `cancellationTrigger.Token` arguments. SkipValues updated to "not yet implemented in AwaitableMonitor/SystemMutex".
 
-### Phase 4 — Implement in MonitorCE (DONE)
+### Phase 4 — Implement in AwaitableMonitor (DONE)
 
 - `ThinMonitorWrapper.TryTakeLock`: when token is cancellable, polls with 50ms `Monitor.TryEnter` intervals checking token between iterations
 - `TryTakeLockWhen` condition waits: caps `Monitor.Wait` interval to 50ms when token is cancellable, checks token at top of each loop iteration
@@ -85,7 +85,7 @@ Implementations (MonitorCE, MutexCE, AwaitableMutex) accept the parameter but ig
 
 - `InterprocessSignal.TryAwait`: `ThrowIfCancellationRequested` added to existing 1ms poll loop
 - `AwaitableMutex.TryTakeLockWhen`: token threaded to `_mutex.TakeLock`, `_signal.TryAwait`, and checked at top of condition loop
-- `MutexCE.TakeLock`/`TryTakeLockCore`: when token is cancellable, polling interval capped to 50ms (min of cancellation and interrupt intervals)
+- `SystemMutex.TakeLock`/`TryTakeLockCore`: when token is cancellable, polling interval capped to 50ms (min of cancellation and interrupt intervals)
 
 ### Phase 6 — Light up the CancellationToken dimension (DONE)
 

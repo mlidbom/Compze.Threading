@@ -13,11 +13,11 @@ public partial interface IMutex : ICriticalSection, IDisposable
    /// who trust each other.
    ///</remarks>
    public static IMutex Global(string name, LockTimeout? lockTimeout = null, Action? onAbandonedMutex = null) =>
-      new MutexBX(name, global:true, lockTimeout, onAbandonedMutex);
+      new SystemMutex(name, global:true, lockTimeout, onAbandonedMutex);
 
    ///<summary>Returns an <see cref="IMutex"/> that synchronizes across all processes within a single user login session on the machine.</summary>
    public static IMutex Local(string name, LockTimeout? lockTimeout = null, Action? onAbandonedMutex = null) =>
-      new MutexBX(name, global:false, lockTimeout, onAbandonedMutex);
+      new SystemMutex(name, global:false, lockTimeout, onAbandonedMutex);
 
    ///<summary>True if the mutex synchronizes across all user login sessions on the machine; false if scoped to the current session.</summary>
    bool IsGlobal { get; }

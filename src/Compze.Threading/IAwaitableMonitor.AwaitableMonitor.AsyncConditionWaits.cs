@@ -7,7 +7,7 @@ namespace Compze.Threading;
 public partial interface IAwaitableMonitor
 {
 #pragma warning disable CA1001 // The read and update scopes release their caller's lock. The monitor reuses them between acquisitions and owns no disposable resource.
-   partial class MonitorBX
+   partial class AwaitableMonitor
 #pragma warning restore CA1001
    {
       public Task<bool> TryAwaitAsync(Func<bool> condition, CancellationToken cancellationToken = default, WaitTimeout? waitTimeout = null, LockTimeout? lockTimeout = null) =>
