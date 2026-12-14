@@ -4,6 +4,13 @@ All notable changes to Compze.Threading.Interprocess will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.29.0-alpha
+
+- **Released with Compze.Threading 0.29.0,** which marks its bux classes BX. Nothing changed in Compze.Threading.Interprocess's
+  API.
+- **Requires exactly Compze.Threading 0.29.0** (was 0.28.0), because it uses that package's internals. Upgrade both packages
+  together: Compze.Threading's changelog applies to this upgrade as well.
+
 ## 0.28.0-alpha
 
 - Compze.Threading.Interprocess now releases independently and stays in alpha.

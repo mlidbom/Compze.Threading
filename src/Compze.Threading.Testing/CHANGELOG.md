@@ -4,6 +4,14 @@ All notable changes to Compze.Threading.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.29.0-alpha
+
+- **Built against Compze.Threading 0.29.0,** which marks its bux classes BX, and Compze.Underscore 0.8.0, built against
+  Compze.Unit 0.8.0, whose `Unit` is in the root namespace `Compze`. Nothing changed in Compze.Threading.Testing's API, but
+  code compiled against 0.28.0-alpha must be rebuilt.
+- **Requires Compze.Threading 0.29.0 and Compze.Underscore 0.8.0 or later** (were 0.28.0 and 0.7.0). Their changelogs apply to
+  this upgrade as well.
+
 ## 0.28.0-alpha
 
 - Compze.Threading.Testing now releases independently and stays in alpha.

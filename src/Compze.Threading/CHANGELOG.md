@@ -4,6 +4,18 @@ All notable changes to Compze.Threading will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.29.0
+
+- **Breaking: its bux classes are marked BX, not CE:** BX marks a bux, our word for beautifying, simplifying extensions for
+  another library. `LazyCE<TValue>` is `LazyBX<TValue>`: replace `LazyCE` with `LazyBX` where you name it. The classes that hold
+  `caf()`, `Task.RunOnThreadPoolAsync`, `Task.RunOnDedicatedThreadAsync`, `TryWaitAsync` and `ThreadPool.DescribeState` are
+  `ConfigureAwaitBX`, `TaskRunBX`, `TaskWaitBX` and `ThreadPoolBX`: code that calls those members compiles unchanged, but code
+  compiled against 0.28.0 must be rebuilt.
+- **Requires a newer minor version of Compze.Underscore:** 0.8.0 (was 0.7.0), built against Compze.Unit 0.8.0, whose `Unit` is
+  in the root namespace `Compze` (was `Compze.SystemCE`). Upgrading to this version upgrades both, so their changelogs apply
+  to this upgrade as well. If you also use Compze.Threading.Interprocess, upgrade it to 0.29.0-alpha for its exact dependency on
+  Compze.Threading 0.29.0.
+
 ## 0.28.0
 
 - The Compze.Threading API is settled. This release drops the pre-release marker. Until 1.0, a minor version may still introduce a breaking API change.
