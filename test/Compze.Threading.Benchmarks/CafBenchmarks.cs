@@ -5,7 +5,7 @@ using Compze.Threading.Tasks;
 
 namespace Compze.Threading.Benchmarks;
 
-///<summary>What an await through <see cref="ConfigureAwaitCE"/>'s caf costs, compared with the BCL's <c>ConfigureAwait(false)</c>,<br/>
+///<summary>What an await through <see cref="ConfigureAwaitBX"/>'s caf costs, compared with the BCL's <c>ConfigureAwait(false)</c>,<br/>
 /// called directly or through an extension method, as caf was until 2026-11-28. In four situations: a task already completed;<br/>
 /// a task completed on a thread-pool thread after the await suspended; one completed on a thread outside the pool; and an async<br/>
 /// method that suspends, awaited from another async method.</summary>
@@ -118,7 +118,7 @@ public class CafBenchmarks
    static async Task AwaitAMethodThatSuspendsWithCafAsync(Task task) => await AwaitWithConfigureAwaitFalseAsync(task).caf();
 }
 
-///<summary>The BCL's <c>ConfigureAwait(false)</c> through an extension method, as <see cref="ConfigureAwaitCE"/>'s caf was until 2026-11-28.</summary>
+///<summary>The BCL's <c>ConfigureAwait(false)</c> through an extension method, as <see cref="ConfigureAwaitBX"/>'s caf was until 2026-11-28.</summary>
 static class ConfigureAwaitFalseThroughAnExtensionMethod
 {
    extension(Task @this)

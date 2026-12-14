@@ -4,11 +4,11 @@ namespace Compze.Threading;
 public partial interface IAwaitableMonitor : IAwaitableCriticalSection
 {
    ///<summary>Returns a new <see cref="IAwaitableMonitor"/> using default timeouts.</summary>
-   public static IAwaitableMonitor WithDefaultTimeout() => new MonitorCE();
+   public static IAwaitableMonitor WithDefaultTimeout() => new MonitorBX();
 
    ///<summary>Returns a new <see cref="IAwaitableMonitor"/> using the supplied timeouts. Uses <see cref="LockTimeout.Default"/> and <see cref="WaitTimeout.Default"/> for null parameters.</summary>
-   public static IAwaitableMonitor New(LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null) => new MonitorCE(lockTimeout, waitTimeout);
+   public static IAwaitableMonitor New(LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null) => new MonitorBX(lockTimeout, waitTimeout);
 
    ///<summary>Returns a new <see cref="IMonitor"/> using the supplied <paramref name="timeout"/>. Uses <see cref="LockTimeout.Default"/> if <paramref name="timeout"/> is null.</summary>
-   internal static IMonitor NewIMonitor(LockTimeout? timeout = null) => new MonitorCE(timeout);
+   internal static IMonitor NewIMonitor(LockTimeout? timeout = null) => new MonitorBX(timeout);
 }

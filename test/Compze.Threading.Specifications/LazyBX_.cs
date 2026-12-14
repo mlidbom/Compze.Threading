@@ -1,0 +1,249 @@
+using Compze.Contracts;
+using System.Runtime.CompilerServices;
+using Compze.Must;
+using Compze.Utilities.Tests.Infrastructure.Diagnostics;
+using Compze.Threading.Testing;
+using Compze.xUnitBDD;
+using static Compze.Must.MustActions;
+
+namespace Compze.Threading.Specifications;
+
+public class LazyBX_
+{
+   int _factoryRuns;
+
+   object CreateAndCountTheRun()
+   {
+      Interlocked.Increment(ref _factoryRuns);
+      return new object();
+   }
+
+   public class Before_the_value_is_read : LazyBX_
+   {
+      readonly LazyBX<object> _lazy;
+
+      public Before_the_value_is_read() => _lazy = new LazyBX<object>(CreateAndCountTheRun);
+
+      [XF] public void ValueIfCreated_returns_null() => _lazy.ValueIfCreated().Must().BeNull();
+
+      [XF] public void the_factory_has_not_run() => _factoryRuns.Must().Be(0);
+
+      [XF] public void IsValueCreated_is_false() => _lazy.IsValueCreated.Must().BeFalse();
+   }
+
+   public class Creating_an_instance : LazyBX_
+   {
+      static readonly Func<object> CreateAnObject = () => new object();
+
+      [XF] public void allocates_32_bytes() => ManagedAllocation.BytesAllocatedBy(() => new LazyBX<object>(CreateAnObject)).Must().Be(32L);
+   }
+
+   public class When_the_value_is_read_twice : LazyBX_
+   {
+      readonly LazyBX<object> _lazy;
+      readonly object _firstRead;
+      readonly object _secondRead;
+
+      public When_the_value_is_read_twice()
+      {
+         _lazy = new LazyBX<object>(CreateAndCountTheRun);
+         _firstRead = _lazy.Value;
+         _secondRead = _lazy.Value;
+      }
+
+      [XF] public void both_reads_return_the_same_instance() => _secondRead.Must().ReferenceEqual(_firstRead);
+
+      [XF] public void the_factory_runs_once() => _factoryRuns.Must().Be(1);
+
+      [XF] public void ValueIfCreated_returns_that_instance() => _lazy.ValueIfCreated().Must().NotBeNull().ReferenceEqual(_firstRead);
+
+      [XF] public void IsValueCreated_is_true() => _lazy.IsValueCreated.Must().BeTrue();
+   }
+
+   public class When_the_factory_returns_null_and_the_value_is_read_twice : LazyBX_
+   {
+      readonly LazyBX<object?> _lazy;
+      readonly object? _firstRead;
+      readonly object? _secondRead;
+
+      public When_the_factory_returns_null_and_the_value_is_read_twice()
+      {
+         _lazy = new LazyBX<object?>(() =>
+         {
+            Interlocked.Increment(ref _factoryRuns);
+            return null;
+         });
+         _firstRead = _lazy.Value;
+         _secondRead = _lazy.Value;
+      }
+
+      [XF] public void both_reads_return_null() => new { _firstRead, _secondRead }.Must(it => it._firstRead is null && it._secondRead is null);
+
+      [XF] public void the_factory_runs_once() => _factoryRuns.Must().Be(1);
+
+      [XF] public void IsValueCreated_is_true() => _lazy.IsValueCreated.Must().BeTrue();
+   }
+
+   public class Once_the_value_is_created : LazyBX_
+   {
+      readonly LazyBX<string> _lazy;
+      readonly WeakReference _whatTheFactoryCaptured;
+
+      public Once_the_value_is_created()
+      {
+         _lazy = CreateAnInstanceWhoseFactoryCapturesAnObject(out _whatTheFactoryCaptured);
+         _ = _lazy.Value;
+         GC.Collect();
+         GC.WaitForPendingFinalizers();
+         GC.Collect();
+      }
+
+      ///<summary>Not inlined, so that no local of the constructor's can keep the captured object alive.</summary>
+      [MethodImpl(MethodImplOptions.NoInlining)]
+      static LazyBX<string> CreateAnInstanceWhoseFactoryCapturesAnObject(out WeakReference whatTheFactoryCaptures)
+      {
+         var captured = new object();
+         whatTheFactoryCaptures = new WeakReference(captured);
+         return new LazyBX<string>(() => captured.GetType().Name);
+      }
+
+      [XF] public void the_instance_has_let_go_of_its_factory_so_what_the_factory_captured_has_been_collected() =>
+         _whatTheFactoryCaptured.IsAlive.Must().BeFalse();
+
+      [XF] public void the_instance_still_returns_its_value() => _lazy.Value.Must().Be(nameof(Object));
+   }
+
+   public class When_the_factory_throws_on_the_first_read : LazyBX_
+   {
+      readonly LazyBX<object> _lazy;
+      readonly InvalidOperationException _exceptionFromTheFirstRead;
+
+      public When_the_factory_throws_on_the_first_read()
+      {
+         _lazy = new LazyBX<object>(() => Interlocked.Increment(ref _factoryRuns) == 1
+                                             ? throw new InvalidOperationException("The first run fails.")
+                                             : new object());
+         _exceptionFromTheFirstRead = Invoking(() => _lazy.Value).Must().Throw<InvalidOperationException>().Which;
+      }
+
+      [XF] public void the_read_throws_the_factorys_exception() => _exceptionFromTheFirstRead.Message.Must().Be("The first run fails.");
+
+      [XF] public void ValueIfCreated_returns_null() => _lazy.ValueIfCreated().Must().BeNull();
+
+      [XF] public void IsValueCreated_is_false() => _lazy.IsValueCreated.Must().BeFalse();
+
+      public class and_the_value_is_read_again : When_the_factory_throws_on_the_first_read
+      {
+         readonly object _valueFromTheSecondRead;
+
+         public and_the_value_is_read_again() => _valueFromTheSecondRead = _lazy.Value;
+
+         [XF] public void the_factory_runs_again() => _factoryRuns.Must().Be(2);
+
+         [XF] public void ValueIfCreated_returns_the_value_the_second_run_created() =>
+            _lazy.ValueIfCreated().Must().NotBeNull().ReferenceEqual(_valueFromTheSecondRead);
+      }
+   }
+
+   public class When_a_second_thread_reads_the_value_while_the_factory_is_running_on_the_first : LazyBX_
+   {
+      readonly bool _theSecondThreadStartedTheFactoryToo;
+      readonly object _valueTheFirstThreadGot;
+      readonly object _valueTheSecondThreadGot;
+
+      public When_a_second_thread_reads_the_value_while_the_factory_is_running_on_the_first()
+      {
+         var insideTheFactory = IThreadGate.NewClosed(WaitTimeout.Seconds(10));
+         var lazy = new LazyBX<object>(() =>
+         {
+            insideTheFactory.AwaitPassThrough();
+            return CreateAndCountTheRun();
+         });
+
+         object? valueTheFirstThreadGot = null;
+         object? valueTheSecondThreadGot = null;
+         using(var taskRunner = TestingTaskRunner.WithTimeout(TimeSpan.FromSeconds(10)))
+         {
+            taskRunner.Start(() => valueTheFirstThreadGot = lazy.Value);
+            insideTheFactory.AwaitQueueLengthEqualTo(1);
+
+            taskRunner.Start(() => valueTheSecondThreadGot = lazy.Value);
+            _theSecondThreadStartedTheFactoryToo = insideTheFactory.TryAwaitQueueLengthEqualTo(2, WaitTimeout.Milliseconds(100));
+
+            insideTheFactory.Open();
+         }
+
+         _valueTheFirstThreadGot = valueTheFirstThreadGot._assert().NotNull();
+         _valueTheSecondThreadGot = valueTheSecondThreadGot._assert().NotNull();
+      }
+
+      [XF] public void the_second_thread_does_not_start_the_factory_too() => _theSecondThreadStartedTheFactoryToo.Must().BeFalse();
+
+      [XF] public void the_factory_runs_once() => _factoryRuns.Must().Be(1);
+
+      [XF] public void both_threads_get_the_same_instance() => _valueTheSecondThreadGot.Must().ReferenceEqual(_valueTheFirstThreadGot);
+   }
+
+   public class When_the_factory_reads_the_value_it_is_creating : LazyBX_
+   {
+      readonly LazyBX<object> _lazy;
+      readonly Exception _exceptionFromTheRead;
+
+      public When_the_factory_reads_the_value_it_is_creating()
+      {
+         _lazy = new LazyBX<object>(() =>
+         {
+            Interlocked.Increment(ref _factoryRuns);
+            return _lazy._assert().NotNull().Value;
+         });
+         _exceptionFromTheRead = Invoking(() => _lazy.Value).Must().Throw<Exception>().Which;
+      }
+
+      [XF] public void the_read_throws_an_InvalidOperationException() => _exceptionFromTheRead.Must().BeAssignableTo<InvalidOperationException>();
+
+      [XF] public void the_factory_runs_once() => _factoryRuns.Must().Be(1);
+
+      [XF] public void ValueIfCreated_returns_null() => _lazy.ValueIfCreated().Must().BeNull();
+   }
+
+   public class When_the_factories_of_two_instances_read_each_others_value : LazyBX_
+   {
+      readonly LazyBX<object> _first;
+      readonly LazyBX<object> _second;
+      readonly Exception _exceptionFromTheRead;
+
+      public When_the_factories_of_two_instances_read_each_others_value()
+      {
+         _first = new LazyBX<object>(() => _second._assert().NotNull().Value);
+         _second = new LazyBX<object>(() => _first.Value);
+         _exceptionFromTheRead = Invoking(() => _first.Value).Must().Throw<Exception>().Which;
+      }
+
+      [XF] public void the_read_throws_an_InvalidOperationException() => _exceptionFromTheRead.Must().BeAssignableTo<InvalidOperationException>();
+
+      [XF] public void the_first_instance_has_no_value() => _first.ValueIfCreated().Must().BeNull();
+
+      [XF] public void the_second_instance_has_no_value() => _second.ValueIfCreated().Must().BeNull();
+   }
+
+   public class When_code_that_locked_on_the_instance_from_outside_reads_the_value_for_the_first_time : LazyBX_
+   {
+      readonly Exception _exceptionFromTheRead;
+
+      public When_code_that_locked_on_the_instance_from_outside_reads_the_value_for_the_first_time()
+      {
+         var lazy = new LazyBX<object>(CreateAndCountTheRun);
+         _exceptionFromTheRead = Invoking(() => ReadWhileLockingOn(lazy)).Must().Throw<Exception>().Which;
+      }
+
+      static object ReadWhileLockingOn(LazyBX<object> lazy)
+      {
+         //rationale: A raw lock, against the locking-primitives rule: it is the outside code locking on a LazyBX that this specifies.
+         lock(lazy) return lazy.Value;
+      }
+
+      [XF] public void the_read_throws_an_InvalidOperationException() => _exceptionFromTheRead.Must().BeAssignableTo<InvalidOperationException>();
+
+      [XF] public void the_factory_does_not_run() => _factoryRuns.Must().Be(0);
+   }
+}

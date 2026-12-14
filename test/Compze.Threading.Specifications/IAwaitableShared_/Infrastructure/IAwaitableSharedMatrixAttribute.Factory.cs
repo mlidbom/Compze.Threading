@@ -1,4 +1,4 @@
-using Compze.Utilities.Tests.Infrastructure.SystemCE.LinqCE;
+using Compze.Utilities.Tests.Infrastructure.SystemBX.LinqBX;
 using Compze.Threading.Interprocess.ResourceAccess;
 using Compze.Threading.ResourceAccess;
 using Compze.Threading.Specifications.TestInfrastructure;

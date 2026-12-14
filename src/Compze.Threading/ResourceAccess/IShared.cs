@@ -1,4 +1,4 @@
-using Compze.SystemCE;
+using Compze.SystemBX;
 using JetBrains.Annotations;
 
 namespace Compze.Threading.ResourceAccess;

@@ -1,4 +1,4 @@
-using Compze.Utilities.Tests.Infrastructure.SystemCE;
+using Compze.Utilities.Tests.Infrastructure.SystemBX;
 using Compze.Utilities.Tests.Infrastructure.Performance;
 using Compze.Threading.Specifications.IInterprocessObject_.TestInfrastructure;
 using Compze.Utilities.Tests.Infrastructure;

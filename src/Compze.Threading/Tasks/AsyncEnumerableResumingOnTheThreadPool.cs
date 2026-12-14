@@ -10,7 +10,7 @@ namespace Compze.Threading.Tasks;
 /// what <c>caf()</c> is applied to, the loop resumes on the thread pool without capturing the <see cref="SynchronizationContext"/>.<br/>
 /// It and its <see cref="AsyncEnumeratorResumingOnTheThreadPool{T}"/> are structs, which the compiler finds by their members, not by<br/>
 /// an interface: each step costs what <c>caf()</c> costs an await of a <see cref="ValueTask{TResult}"/>, which<br/>
-/// <see cref="ConfigureAwaitCE"/> says, and nothing more.</remarks>
+/// <see cref="ConfigureAwaitBX"/> says, and nothing more.</remarks>
 #pragma warning disable CA1815 // Used only by the code the compiler generates for await foreach, it is never compared: the BCL's ConfiguredCancelableAsyncEnumerable has no equality either.
 public readonly struct AsyncEnumerableResumingOnTheThreadPool<T>
 #pragma warning restore CA1815

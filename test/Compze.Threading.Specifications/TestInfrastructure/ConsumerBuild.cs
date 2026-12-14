@@ -23,7 +23,7 @@ static class ConsumerBuild
 
    static readonly CSharpCompilation Consumer = CSharpCompilation.Create(
       "Consumer",
-      references: new[] { typeof(object).Assembly, Assembly.Load("System.Runtime"), typeof(ConfigureAwaitCE).Assembly }
+      references: new[] { typeof(object).Assembly, Assembly.Load("System.Runtime"), typeof(ConfigureAwaitBX).Assembly }
                  .Select(assembly => MetadataReference.CreateFromFile(assembly.Location)),
       options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable)
               .WithSpecificDiagnosticOptions([new KeyValuePair<string, ReportDiagnostic>(UndisposedObjectWarning, ReportDiagnostic.Warn)]));
@@ -60,7 +60,7 @@ static class ConsumerBuild
 
    /// <summary>
    /// The message of each error that compiling <paramref name="members"/> gives, as the compiler's id and its message, such as<br/>
-   /// <c>CS0619: 'TaskRunCE.extension(Task).RunOnDedicatedThreadAsync(Func&lt;Task&gt;)' is obsolete: '…'</c>. <paramref name="members"/> may use what<br/>
+   /// <c>CS0619: 'TaskRunBX.extension(Task).RunOnDedicatedThreadAsync(Func&lt;Task&gt;)' is obsolete: '…'</c>. <paramref name="members"/> may use what<br/>
    /// <see cref="UndisposedObjectWarningsCompiling"/> says.
    /// </summary>
    public static IReadOnlyList<string> ErrorsCompiling(string members) =>
