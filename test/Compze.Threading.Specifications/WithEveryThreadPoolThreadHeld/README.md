@@ -19,6 +19,6 @@ Run this checklist with `dotnet test test/Compze.Threading.Specifications --filt
 | `IGatedCodeSection` | Open, execute, execute with exclusive access, let a caller reach the exit or pass through both gates | Gated code section |
 | `Task.RunOnDedicatedThreadAsync` | Run an action and obtain a function’s result while pool workers are held | Dedicated thread |
 | `TestingTaskRunner` | Start a synchronous actor, dispose while an actor finishes, report failure or cancellation, enforce the runner’s timeout | Dedicated actors, including a failure that occurs after disposal begins |
-| `LazyCE<T>` and `RunOnce` | Read while another thread creates the value, identify the first call, wait while another thread runs the action | Each concrete type |
+| `LazyBX<T>` and `RunOnce` | Read while another thread creates the value, identify the first call, wait while another thread runs the action | Each concrete type |
 
 The runner’s 50 ms disposal timeout originally stalled for the entire 10-second pool hold. It returned immediately when workers were released. Synchronous disposal now waits for the individual actor tasks against one timeout budget. An async actor whose own work requires a worker can still need that worker to finish. The synchronous disposal timeout can expire independently.

@@ -35,7 +35,7 @@ Only `IInterprocessObject<T>` promises a stored value that different processes c
 
 - `IProcessLock` has one public factory. Windows and Unix use different file-locking implementations selected by the OS. The same public process-lock specifications run on each OS in CI, including contention with a child process and release when the holder dies.
 - `Compze.Threading.InternalSpecifications` covers the private interprocess signal, its change counter and the shipping polling policy. Counter increments, signal baselines and the polling schedule are specific to those types. The other polling policies in the fixtures are test instruments.
-- `Compze.Threading.Tests` covers `RunOnce`, task exception aggregation and the behavior of the BCL’s `Monitor.Wait`. `LazyCE<T>`, `LockTimeout` and `WaitTimeout` each have their own concrete specifications.
+- `Compze.Threading.Tests` covers `RunOnce`, task exception aggregation and the behavior of the BCL’s `Monitor.Wait`. `LazyBX<T>`, `LockTimeout` and `WaitTimeout` each have their own concrete specifications.
 - `IAsyncLockCE` and `IThrowOnReentrancyAsyncLock` are separate public interfaces with one implementation each. Each specifies cancellation, exclusion and release after exceptions. They deliberately differ on reentry by the holding flow. `Compze.Threading.Testing.Specifications` likewise exercises the single implementations of `IThreadGate` and `IGatedCodeSection`, and the concrete `TestingTaskRunner`.
 
 The newly shared named-mutex specifications exposed one production defect. A rejected mutex name left the signal file open in both `IAwaitableMutex` scopes on Windows. The constructor now disposes the signal when acquiring the system mutex fails, and propagates the original exception.

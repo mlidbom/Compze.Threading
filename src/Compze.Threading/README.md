@@ -224,7 +224,7 @@ class RiskyExample
 
 > **💡 WARNING: Think carefully before doing this. Much of the problems with BCL primitives come right back. Profile before you assume that more granular locking is needed for performance. It is far more rare than you may think.** 
 
-## Lazy Initialization — `LazyCE<TValue>`
+## Lazy Initialization — `LazyBX<TValue>`
 
 A value that its factory creates the first time it is read, like `Lazy<T>` in its default thread-safety mode: the factory runs once, however many threads read the value for the first time at the same moment, and the others wait for it and get the value it created. It differs from `Lazy<T>` where `Lazy<T>` gets in the way:
 
@@ -238,7 +238,7 @@ A value that its factory creates the first time it is read, like `Lazy<T>` in it
 ```csharp
 public class Settings
 {
-    readonly LazyCE<IConfigurationSection> _section = new(() => LoadTheSection());
+    readonly LazyBX<IConfigurationSection> _section = new(() => LoadTheSection());
 
     public IConfigurationSection Section => _section.Value;
 }
@@ -246,7 +246,7 @@ public class Settings
 
 ## Awaiting without capturing the context — `caf()`
 
-`task.caf()` in place of `task.ConfigureAwait(false)`, for a `Task`, a `ValueTask`, their generic forms, for `await using` an `IAsyncDisposable`, and for `await foreach` an `IAsyncEnumerable<T>`, with a cancellation token as `source.WithCancellation(token).caf()`. The await doesn't capture the `SynchronizationContext`, and the code after it resumes on the thread pool, also when a thread outside the pool completes the task: in an `await foreach`, each step of the loop, and the code after the loop, which awaits the disposal of its enumerator. `ConfigureAwaitCE`'s documentation says why, and what it costs an await.
+`task.caf()` in place of `task.ConfigureAwait(false)`, for a `Task`, a `ValueTask`, their generic forms, for `await using` an `IAsyncDisposable`, and for `await foreach` an `IAsyncEnumerable<T>`, with a cancellation token as `source.WithCancellation(token).caf()`. The await doesn't capture the `SynchronizationContext`, and the code after it resumes on the thread pool, also when a thread outside the pool completes the task: in an `await foreach`, each step of the loop, and the code after the loop, which awaits the disposal of its enumerator. `ConfigureAwaitBX`'s documentation says why, and what it costs an await.
 
 ```csharp
 var connection = OpenConnection();
