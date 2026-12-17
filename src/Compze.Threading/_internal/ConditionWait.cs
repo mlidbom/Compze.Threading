@@ -5,20 +5,21 @@ namespace Compze.Threading._internal;
 readonly struct ConditionWait : IDisposable
 {
    readonly Alarm? _alarm;
+   readonly CancellationToken _caller;
    internal StartedWait RealTime { get; }
-   internal CancellationToken WakeOnCancellationOrExpiry { get; }
+   internal CancellationToken WakeOnCancellationOrExpiry => _alarm?.WakeWhileWaiting() ?? _caller;
    internal bool HasExpired => _alarm?.Expired ?? RealTime.HasExpired;
 
    internal ConditionWait(WaitTimeout timeout, TimeProvider clock, CancellationToken cancellationToken)
    {
       _alarm = Alarm.StartIfNeeded(timeout, clock, cancellationToken);
       RealTime = StartedWait.Begin(_alarm == null ? timeout : WaitTimeout.Infinite);
-      WakeOnCancellationOrExpiry = _alarm?.Wake ?? cancellationToken;
+      _caller = cancellationToken;
    }
 
    ///<summary>The caller checks its original cancellation token after restoring any locks.</summary>
    internal bool WasWoken(OperationCanceledException wake) =>
-      _alarm != null && wake.CancellationToken == _alarm.Wake && _alarm.Wake.IsCancellationRequested;
+      _alarm != null && _alarm.WasWoken(wake);
 
    public void Dispose() => _alarm?.Dispose();
 
@@ -26,10 +27,16 @@ readonly struct ConditionWait : IDisposable
    /// own timeout, which wakes a blocked thread even with no free thread-pool worker.</summary>
    sealed class Alarm : IDisposable
    {
-      readonly CancellationTokenSource _expiry;
-      readonly CancellationTokenSource? _wake;
-      internal CancellationToken Wake => (_wake ?? _expiry).Token;
-      internal bool Expired => _expiry.IsCancellationRequested;
+      static readonly TimeSpan LongestTimer = TimeSpan.FromMilliseconds(uint.MaxValue - 1);
+      readonly TimeProvider _clock;
+      readonly long _beganAt;
+      readonly TimeSpan _timeout;
+      readonly CancellationToken _caller;
+      CancellationTokenSource? _expiry;
+      CancellationTokenSource? _wake;
+      CancellationToken _waitingOn;
+      TimeSpan Remaining => _timeout - _clock.GetElapsedTime(_beganAt);
+      internal bool Expired => Remaining <= TimeSpan.Zero;
 
       internal static Alarm? StartIfNeeded(WaitTimeout timeout, TimeProvider clock, CancellationToken cancellationToken) =>
          clock == TimeProvider.System || timeout.IsInfinite || timeout.Value <= TimeSpan.Zero
@@ -38,14 +45,41 @@ readonly struct ConditionWait : IDisposable
 
       Alarm(WaitTimeout timeout, TimeProvider clock, CancellationToken cancellationToken)
       {
-         _expiry = new CancellationTokenSource(timeout.Value, clock);
-         if(cancellationToken.CanBeCanceled) _wake = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _expiry.Token);
+         _clock = clock;
+         _beganAt = clock.GetTimestamp();
+         _timeout = timeout.Value;
+         _caller = cancellationToken;
       }
 
-      public void Dispose()
+      ///<summary>Arm only once the wait must block. A timer can span at most <see cref="LongestTimer"/>.<br/>
+      /// A wake-up after that much time checks the original budget again, even if the clock advanced months at once.</summary>
+      internal CancellationToken WakeWhileWaiting() => _waitingOn = TokenForNextWait();
+
+      CancellationToken TokenForNextWait()
+      {
+         if(_expiry is not { IsCancellationRequested: false })
+         {
+            DisposeTimer();
+            var remaining = Remaining;
+            if(remaining <= TimeSpan.Zero) return new CancellationToken(canceled: true);
+            _expiry = new CancellationTokenSource(remaining > LongestTimer ? LongestTimer : remaining, _clock);
+            if(_caller.CanBeCanceled) _wake = CancellationTokenSource.CreateLinkedTokenSource(_caller, _expiry.Token);
+         }
+
+         return Expired ? new CancellationToken(canceled: true) : (_wake ?? _expiry).Token;
+      }
+
+      internal bool WasWoken(OperationCanceledException wake) =>
+         wake.CancellationToken == _waitingOn && _waitingOn.IsCancellationRequested;
+
+      public void Dispose() => DisposeTimer();
+
+      void DisposeTimer()
       {
          _wake?.Dispose();
-         _expiry.Dispose();
+         _expiry?.Dispose();
+         _wake = null;
+         _expiry = null;
       }
    }
 }

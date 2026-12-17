@@ -14,6 +14,35 @@ public class On_a_supplied_clock
    static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
    readonly FakeTimeProvider _clock = new();
 
+   [IAwaitableCriticalSectionMatrix] public async Task a_timeout_of_months_can_expire_in_one_advance()
+   {
+      using var factory = new IAwaitableCriticalSectionMatrixAttribute.Factory();
+      var section = factory.Create(waitTimeout: new WaitTimeout(TimeSpan.FromDays(90)), clock: _clock);
+      (await section.TryAwaitAsync(() => true)).Must().BeTrue();
+      var wait = section.TryAwaitAsync(() => false);
+      _clock.Advance(TimeSpan.FromDays(90));
+      (await wait.WaitAsync(Patience)).Must().BeFalse();
+   }
+
+   [IAwaitableCriticalSectionMatrix] public async Task passing_the_range_of_one_timer_does_not_end_a_longer_wait()
+   {
+      using var factory = new IAwaitableCriticalSectionMatrixAttribute.Factory();
+      var section = factory.Create(waitTimeout: new WaitTimeout(TimeSpan.FromDays(90)), clock: _clock);
+      var rechecked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+      var afterSixtyDays = _clock.GetUtcNow().AddDays(60);
+      var wait = section.TryAwaitAsync(() =>
+      {
+         if(_clock.GetUtcNow() >= afterSixtyDays) rechecked.TrySetResult();
+         return false;
+      });
+      _clock.Advance(TimeSpan.FromDays(60));
+      section.Update(() => {});
+      await rechecked.Task.WaitAsync(Patience);
+      wait.IsCompleted.Must().BeFalse();
+      _clock.Advance(TimeSpan.FromDays(30));
+      (await wait.WaitAsync(Patience)).Must().BeFalse();
+   }
+
    [IAwaitableCriticalSectionMatrix] public async Task an_update_does_not_restart_the_budget()
    {
       using var factory = new IAwaitableCriticalSectionMatrixAttribute.Factory();
