@@ -4,6 +4,12 @@ All notable changes to Compze.Threading will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.30.0
+
+- `IAwaitableMonitor.New` and `IAwaitableThreadShared.New` have overloads taking a `TimeProvider`. Advancing a test clock
+  releases synchronous and asynchronous condition waits at their timeout, including after updates that leave the condition
+  false. Taking and restoring locks still use real time so a stalled clock cannot hide a deadlock.
+
 ## 0.29.0
 
 - **Breaking: its bux classes are marked BX, not CE:** BX marks a bux, our word for beautifying, simplifying extensions for

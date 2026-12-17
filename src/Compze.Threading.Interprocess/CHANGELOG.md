@@ -4,6 +4,13 @@ All notable changes to Compze.Threading.Interprocess will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.30.0-alpha
+
+- `IAwaitableMutex.Global`, `IAwaitableProcessShared.Global` and `IInterprocessObject.NewGlobal` have overloads taking
+  a `TimeProvider` for this instance's condition waits. Other processes can still signal a change while the clock is
+  stopped. Lock timeouts and abandoned mutex checks still use real time.
+- Requires Compze.Threading 0.30.0 exactly.
+
 ## 0.29.0-alpha
 
 - **Released with Compze.Threading 0.29.0,** which marks its bux classes BX. Nothing changed in Compze.Threading.Interprocess's
