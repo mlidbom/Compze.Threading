@@ -31,9 +31,16 @@ public partial interface IInterprocessObject
    /// but not its signal. So the files a program gives its objects must be a fixed set, never named after what comes and goes, such as the ids of<br/>
    /// jobs, or their signals pile up.</remarks>
    ///<remarks>Its <see cref="IAwaitableProcessShared{TShared}.Mutex"/> is the <see cref="IAwaitableMutex"/> whose identity is <c>{file}.signal</c>: see<br/>
-   /// <see cref="IAwaitableMutex.Global"/> for what makes two spellings one file, and who can share it.</remarks>
+   /// <see cref="IAwaitableMutex.Global(FileInfo, LockTimeout?, WaitTimeout?, Action)"/> for what makes two spellings one file, and who can share it.</remarks>
    ///<remarks>An earlier version of Compze.Threading.Interprocess locks the file by another mutex, so the two versions refuse each other's files, with<br/>
    /// an <see cref="InterprocessObjectDeserializationException"/> from this version. Give the object a file that no earlier version opens.</remarks>
    public static IInterprocessObject<T> NewGlobal<T>(FileInfo file, IInterprocessObjectSerializer<T> serializer, Func<T> createDefault, int maxBytes, LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null) where T : class
-      => new Implementation<T>(file, maxBytes, serializer, createDefault, lockTimeout, waitTimeout);
+      => NewGlobal(file, serializer, createDefault, maxBytes, TimeProvider.System, lockTimeout, waitTimeout);
+
+   ///<summary>Opens the shared object in <paramref name="file"/>, timing this instance's condition waits with <paramref name="clock"/>.<br/>
+   /// Taking and restoring locks and detecting abandonment use real time.</summary>
+   ///<inheritdoc cref="NewGlobal{T}(FileInfo, IInterprocessObjectSerializer{T}, Func{T}, int, LockTimeout?, WaitTimeout?)" path="/remarks"/>
+   [System.Runtime.CompilerServices.OverloadResolutionPriority(-1)] // A positional null or default still selects the original lock timeout overload.
+   public static IInterprocessObject<T> NewGlobal<T>(FileInfo file, IInterprocessObjectSerializer<T> serializer, Func<T> createDefault, int maxBytes, TimeProvider clock, LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null) where T : class
+      => new Implementation<T>(file, maxBytes, serializer, createDefault, clock, lockTimeout, waitTimeout);
 }

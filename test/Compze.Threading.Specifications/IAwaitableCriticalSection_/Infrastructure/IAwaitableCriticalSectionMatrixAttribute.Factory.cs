@@ -21,12 +21,12 @@ partial class IAwaitableCriticalSectionMatrixAttribute
       public IAwaitableCriticalSection Create(WaitTimeout waitTimeout) => Create(null, waitTimeout);
       public IAwaitableCriticalSection Create(LockTimeout lockTimeout) => Create(lockTimeout, null);
 
-      public IAwaitableCriticalSection Create(LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null)
+      public IAwaitableCriticalSection Create(LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null, TimeProvider? clock = null)
       {
          return CurrentImplementation switch
          {
-            Implementation.Monitor    => IAwaitableMonitor.New(lockTimeout, waitTimeout),
-            Implementation.AwaitableMutex => OpenAwaitableMutex(UniqueFile(), lockTimeout, waitTimeout),
+            Implementation.Monitor    => IAwaitableMonitor.New(clock ?? TimeProvider.System, lockTimeout, waitTimeout),
+            Implementation.AwaitableMutex => OpenAwaitableMutex(UniqueFile(), lockTimeout, waitTimeout, clock),
             _ => throw new UnreachableException($"{CurrentImplementation} is not an {nameof(Implementation)}.")
          };
       }
@@ -34,8 +34,8 @@ partial class IAwaitableCriticalSectionMatrixAttribute
       ///<summary>Another instance of the same mutex as <paramref name="mutex"/>, opened the way another process would open it: over the same file.</summary>
       public IAwaitableMutex CreateAnotherInstanceOf(IAwaitableMutex mutex) => OpenAwaitableMutex(_filesOfTheMutexes[mutex], mutex.LockTimeout, mutex.WaitTimeout);
 
-      IAwaitableMutex OpenAwaitableMutex(FileInfo file, LockTimeout? lockTimeout, WaitTimeout? waitTimeout) =>
-         IAwaitableMutex.Global(file, lockTimeout, waitTimeout)
+      IAwaitableMutex OpenAwaitableMutex(FileInfo file, LockTimeout? lockTimeout, WaitTimeout? waitTimeout, TimeProvider? clock = null) =>
+         IAwaitableMutex.Global(file, clock ?? TimeProvider.System, lockTimeout, waitTimeout)
                         ._tap(_disposables.Add)
                         ._tap(it => _filesOfTheMutexes.Add(it, file));
 

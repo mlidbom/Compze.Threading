@@ -9,7 +9,7 @@ public partial interface IAwaitableMonitor
    {
       bool TryEnterWhen(Func<bool> condition, WaitTimeout waitTimeout, LockTimeout lockTimeout, CancellationToken cancellationToken)
       {
-         var wait = StartedWait.Begin(waitTimeout);
+         using var wait = new ConditionWait(waitTimeout, _clock, cancellationToken);
          Enter(lockTimeout, cancellationToken);
          while(true)
          {
@@ -30,7 +30,8 @@ public partial interface IAwaitableMonitor
             evaluationLock.Dispose();
             if(nextUpdate == null) return false;
             var callerLocks = SuspendCallerLocks();
-            try { nextUpdate.WaitUntilCompletedOrCancelled(wait.TimeRemaining, cancellationToken); }
+            try { nextUpdate.WaitUntilCompletedOrCancelled(wait.RealTime.TimeRemaining, wait.WakeOnCancellationOrExpiry); }
+            catch(OperationCanceledException wake) when(wait.WasWoken(wake)) {} // Restore the caller's locks before reporting cancellation or rechecking on expiry.
             catch(Exception failure)
             {
                callerLocks?.Restore(this, lockTimeout, failure is ThreadInterruptedException, cancellationToken);

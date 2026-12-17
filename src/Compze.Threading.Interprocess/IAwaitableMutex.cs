@@ -26,5 +26,11 @@ public partial interface IAwaitableMutex : IAwaitableCriticalSection, IDisposabl
    ///<remarks>The signal's file is kept for good: nothing deletes it. So the files a program makes its mutexes over must be a fixed set, never named<br/>
    /// after what comes and goes, such as the ids of jobs, or they pile up. For locks so named there is <see cref="IProcessLockFamily"/>.</remarks>
    public static IAwaitableMutex Global(FileInfo file, LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null, Action? onAbandonedMutex = null) =>
-      new AwaitableMutex(file, lockTimeout, waitTimeout, onAbandonedMutex);
+      Global(file, TimeProvider.System, lockTimeout, waitTimeout, onAbandonedMutex);
+
+   ///<summary>Opens the same mutex as <see cref="Global(FileInfo, LockTimeout?, WaitTimeout?, Action)"/>, timing this instance's<br/>
+   /// condition waits with <paramref name="clock"/>. Taking and restoring locks and detecting abandonment use real time.</summary>
+   [System.Runtime.CompilerServices.OverloadResolutionPriority(-1)] // A positional null or default still selects the original lock timeout overload.
+   public static IAwaitableMutex Global(FileInfo file, TimeProvider clock, LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null, Action? onAbandonedMutex = null) =>
+      new AwaitableMutex(file, clock, lockTimeout, waitTimeout, onAbandonedMutex);
 }

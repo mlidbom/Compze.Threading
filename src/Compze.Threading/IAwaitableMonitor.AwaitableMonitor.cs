@@ -45,6 +45,7 @@ public partial interface IAwaitableMonitor
 
       public void SetTimeToWaitForStackTrace(WaitTimeout timeToWaitForStackTrace) => _stackTraceFetchTimeout = timeToWaitForStackTrace;
 
+      readonly TimeProvider _clock;
       readonly ThinMonitorWrapper _monitor = new();
 
       ReadLock _readLock;
@@ -59,8 +60,10 @@ public partial interface IAwaitableMonitor
       ///<summary>Waiters snapshot this task under the monitor. The next update completes it and wakes everyone waiting for that change.</summary>
       TaskCompletionSource? _nextUpdate;
 
-      public AwaitableMonitor(LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null)
+      public AwaitableMonitor(TimeProvider clock, LockTimeout? lockTimeout, WaitTimeout? waitTimeout)
       {
+         ArgumentNullException.ThrowIfNull(clock);
+         _clock = clock;
          LockTimeout = lockTimeout ?? LockTimeout.Default;
          WaitTimeout = waitTimeout ?? WaitTimeout.Default;
          _readLock = new ReadLock(this);

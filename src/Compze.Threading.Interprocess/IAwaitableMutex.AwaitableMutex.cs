@@ -18,11 +18,14 @@ public partial interface IAwaitableMutex
       /// power cost of a long wait — keep it long; abandonment is a rare crash scenario.</summary>
       static readonly TimeSpan AbandonedMutexCheckInterval = TimeSpan.FromSeconds(1);
 
+      readonly TimeProvider _clock;
       readonly IMutex _mutex;
       readonly InterprocessSignal _signal;
 
-      internal AwaitableMutex(FileInfo file, LockTimeout? lockTimeout, WaitTimeout? waitTimeout, Action? onAbandonedMutex)
+      internal AwaitableMutex(FileInfo file, TimeProvider clock, LockTimeout? lockTimeout, WaitTimeout? waitTimeout, Action? onAbandonedMutex)
       {
+         ArgumentNullException.ThrowIfNull(clock);
+         _clock = clock;
          _signal = new InterprocessSignal(file);
 
          // Wrap the user's callback so abandoned-mutex detection also raises the signal,
@@ -72,10 +75,9 @@ public partial interface IAwaitableMutex
 
       IDisposable? TryTakeLockWhen(Func<bool> condition, WaitTimeout? waitTimeout, LockTimeout? lockTimeout, bool isUpdate, CancellationToken cancellationToken)
       {
-         var effectiveWaitTimeout = waitTimeout ?? WaitTimeout;
          var effectiveLockTimeout = lockTimeout ?? LockTimeout;
 
-         var wait = StartedWait.Begin(effectiveWaitTimeout);
+         using var wait = new ConditionWait(waitTimeout ?? WaitTimeout, _clock, cancellationToken);
 
          ILock? mutexLock = _mutex.TakeLock(cancellationToken, effectiveLockTimeout);
          try
@@ -99,8 +101,9 @@ public partial interface IAwaitableMutex
                var interrupted = false;
                try
                {
-                  AwaitTheSignalProbingForAnAbandonedMutex(baseline, wait, cancellationToken);
+                  AwaitTheSignalProbingForAnAbandonedMutex(baseline, wait.RealTime, wait.WakeOnCancellationOrExpiry);
                }
+               catch(OperationCanceledException wake) when(wait.WasWoken(wake)) {} // Restore the caller's locks before reporting cancellation or rechecking on expiry.
                catch(ThreadInterruptedException)
                {
                   interrupted = true;
@@ -150,9 +153,8 @@ public partial interface IAwaitableMutex
       {
          State.Assert(!_mutex.IsHeldByTheCurrentThread, () => "A thread holding this mutex can't start an async condition wait on it: the wait could not release the lock while it waits, as a synchronous wait does, because it may resume on another thread.");
 
-         var effectiveWaitTimeout = waitTimeout ?? WaitTimeout;
          var effectiveLockTimeout = lockTimeout ?? LockTimeout;
-         var wait = StartedWait.Begin(effectiveWaitTimeout);
+         using var wait = new ConditionWait(waitTimeout ?? WaitTimeout, _clock, cancellationToken);
 
          while(true)
          {
@@ -179,7 +181,8 @@ public partial interface IAwaitableMutex
                mutexLock.Dispose();
             }
 
-            await AwaitTheSignalProbingForAnAbandonedMutexAsync(signalBaseline, wait, cancellationToken).caf();
+            try { await AwaitTheSignalProbingForAnAbandonedMutexAsync(signalBaseline, wait.RealTime, wait.WakeOnCancellationOrExpiry).caf(); }
+            catch(OperationCanceledException wake) when(wait.WasWoken(wake)) { cancellationToken.ThrowIfCancellationRequested(); }
          }
       }
 

@@ -11,12 +11,12 @@ public partial interface IInterprocessObject
       readonly IInterprocessObjectSerializer<TObject> _serializer;
       readonly Func<IAwaitableMutex> _openMutex;
 
-      public Implementation(FileInfo file, int maxBytes, IInterprocessObjectSerializer<TObject> serializer, Func<TObject> createDefault, LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null)
+      public Implementation(FileInfo file, int maxBytes, IInterprocessObjectSerializer<TObject> serializer, Func<TObject> createDefault, TimeProvider clock, LockTimeout? lockTimeout, WaitTimeout? waitTimeout)
       {
          _serializer = serializer;
          _file = new InterprocessObjectFile(file, maxBytes);
          var signalFile = new FileInfo($"{file.FullName}.signal");
-         _openMutex = () => IAwaitableMutex.Global(signalFile, lockTimeout, waitTimeout);
+         _openMutex = () => IAwaitableMutex.Global(signalFile, clock, lockTimeout, waitTimeout);
          Mutex = _openMutex();
 
          try
