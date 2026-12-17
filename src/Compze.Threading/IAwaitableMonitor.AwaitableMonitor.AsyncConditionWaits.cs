@@ -23,7 +23,7 @@ public partial interface IAwaitableMonitor
       {
          State.Assert(!_monitor.IsHeldByTheCurrentThread, () => "A thread holding this monitor can't start an async condition wait on it: the wait could not release the lock while it waits, as a synchronous wait does, because it may resume on another thread.");
 
-         using var wait = new ConditionWait(waitTimeout ?? WaitTimeout, _clock, cancellationToken);
+         using var wait = new ConditionWait(waitTimeout ?? WaitTimeout, Clock, cancellationToken);
 
          while(true)
          {

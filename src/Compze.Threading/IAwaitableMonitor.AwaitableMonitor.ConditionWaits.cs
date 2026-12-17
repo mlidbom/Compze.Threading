@@ -9,7 +9,7 @@ public partial interface IAwaitableMonitor
    {
       bool TryEnterWhen(Func<bool> condition, WaitTimeout waitTimeout, LockTimeout lockTimeout, CancellationToken cancellationToken)
       {
-         using var wait = new ConditionWait(waitTimeout, _clock, cancellationToken);
+         using var wait = new ConditionWait(waitTimeout, Clock, cancellationToken);
          Enter(lockTimeout, cancellationToken);
          while(true)
          {
