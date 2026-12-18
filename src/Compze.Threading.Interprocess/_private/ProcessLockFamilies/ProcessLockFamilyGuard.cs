@@ -5,8 +5,8 @@ namespace Compze.Threading.Interprocess._private.ProcessLockFamilies;
 
 ///<summary>The guard of an <see cref="IProcessLockFamily"/>: the file <c>family.guard</c> in its folder, which the family never deletes. Whatever<br/>
 /// opens a lock's files holds the guard shared meanwhile, and a deletion of a lock's files holds it exclusively, as the holder of that lock. So no<br/>
-/// one has a lock's file open, nor is opening it, while it is deleted: on Unix, one who had would hold a lock on a deleted file while another<br/>
-/// creates the file anew and takes the same lock.</summary>
+/// new waiter can join during deletion. Windows refuses to delete a file open for tickets. Linux checks for outstanding tickets<br/>
+/// under this guard before unlinking the file, so a queue cannot split across two files.</summary>
 ///<remarks>Held shared, the guard is opened for reading, sharing reading: shared holds never keep each other out. Held exclusively, it is opened<br/>
 /// sharing nothing, which fails while anyone has it open, and keeps everyone out meanwhile. On Windows that is the file's sharing; on Unix, .NET<br/>
 /// takes a <c>flock</c> as it opens a file, exclusive when it shares nothing, and shared otherwise.</remarks>

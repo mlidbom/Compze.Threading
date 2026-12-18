@@ -14,10 +14,10 @@ abstract class ProcessLockTakenByTries : IProcessLock
    public IProcessLockHold? TryTake(string purpose, WaitTimeout waitTimeout, CancellationToken cancellationToken = default)
    {
       ProcessLockArguments.AssertIsAPurpose(purpose, Kind);
-      var wait = ProcessLockWait.Begin(waitTimeout, cancellationToken);
+      using var wait = ProcessLockWait.Begin(waitTimeout, cancellationToken);
       do
       {
-         var hold = TryHold(HoldersDescription.OfThisProcessHoldingItFor(purpose), cancellationToken);
+         var hold = TryHold(purpose, wait);
          if(hold != null) return hold;
       } while(wait.PausedUntilTheNextTry());
 
@@ -27,10 +27,10 @@ abstract class ProcessLockTakenByTries : IProcessLock
    public async Task<IProcessLockHold?> TryTakeAsync(string purpose, WaitTimeout waitTimeout, CancellationToken cancellationToken = default)
    {
       ProcessLockArguments.AssertIsAPurpose(purpose, Kind);
-      var wait = ProcessLockWait.Begin(waitTimeout, cancellationToken);
+      using var wait = ProcessLockWait.Begin(waitTimeout, cancellationToken);
       do
       {
-         var hold = TryHold(HoldersDescription.OfThisProcessHoldingItFor(purpose), cancellationToken);
+         var hold = TryHold(purpose, wait);
          if(hold != null) return hold;
       } while(await wait.PausedUntilTheNextTryAsync().caf());
 
@@ -45,13 +45,11 @@ abstract class ProcessLockTakenByTries : IProcessLock
 
    public abstract string? LastHoldersDescription();
 
-   ///<summary>One try to take the lock, at once: the hold, with <paramref name="holdersDescription"/> written where those who wait read it, or null<br/>
-   /// if another holder holds the lock. <paramref name="cancellationToken"/> cancels what the try itself may wait for, if anything.</summary>
-   protected abstract IProcessLockHold? TryHold(string holdersDescription, CancellationToken cancellationToken);
+   protected abstract IProcessLockHold? TryHold(string purpose, ProcessLockWait wait);
 
    ///<summary>The lock, as a take that gives up names it, such as <c>the process lock C:\locks\hub.lock</c>.</summary>
    protected abstract string WhatItIs { get; }
 
    TimeoutException GaveUpWaiting(string purpose, WaitTimeout waitTimeout) =>
-      new($"Gave up after {waitTimeout} waiting to take {WhatItIs} for {purpose}. It is held {LastHoldersDescription() ?? "by a holder that hasn't yet written what for"}.");
+      new($"Gave up after {waitTimeout} waiting to take {WhatItIs} for {purpose}. Last holder: {LastHoldersDescription() ?? "no description yet"}.");
 }

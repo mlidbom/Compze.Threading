@@ -16,7 +16,7 @@ public partial interface IProcessLock
 
       public override string? LastHoldersDescription() => _lockFile.LastHoldersDescription();
 
-      protected override IProcessLockHold? TryHold(string holdersDescription, CancellationToken cancellationToken) => _lockFile.TryHold(holdersDescription);
+      protected override IProcessLockHold? TryHold(string purpose, ProcessLockWait wait) => _lockFile.TryHold(purpose, wait);
 
       protected override string WhatItIs => $"the process lock {_lockFile.LockFilePath}";
    }

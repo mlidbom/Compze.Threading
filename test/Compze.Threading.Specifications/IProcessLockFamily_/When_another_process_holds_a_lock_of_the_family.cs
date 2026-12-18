@@ -11,14 +11,14 @@ namespace Compze.Threading.Specifications.IProcessLockFamily_;
 
 public class When_another_process_holds_a_lock_of_the_family : ProcessLockFamilySpecification
 {
-   AnotherProcessHoldingTheLock? _otherProcess;
+   AnotherProcessTakingTheLock? _otherProcess;
 
-   AnotherProcessHoldingTheLock OtherProcess => _otherProcess!;
+   AnotherProcessTakingTheLock OtherProcess => _otherProcess!;
 
    protected override async Task InitializeAsyncInternal()
    {
       await base.InitializeAsyncInternal();
-      _otherProcess = await AnotherProcessHoldingTheLock.StartAsync(typeof(ProcessLockFamilyScenariosForAChildProcess),
+      _otherProcess = await AnotherProcessTakingTheLock.StartAsync(typeof(ProcessLockFamilyScenariosForAChildProcess),
                                                                     nameof(ProcessLockFamilyScenariosForAChildProcess.take_the_lock_and_hold_it_until_killed),
                                                                     ScenarioVariables(LockName),
                                                                     Patience);

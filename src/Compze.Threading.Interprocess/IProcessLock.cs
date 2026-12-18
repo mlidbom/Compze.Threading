@@ -8,10 +8,13 @@ namespace Compze.Threading.Interprocess;
 /// dispose it, so async code can hold it across awaits, and an xUnit fixture can take it as it is created and release it as it is disposed.<br/>
 /// When the holder's process dies, the operating system releases the lock, so a process that crashed or was killed never leaves it held.<br/>
 /// Waiting to take it is limited by a <see cref="WaitTimeout"/>, not a <see cref="LockTimeout"/>: a holder may rightly hold it for minutes, so a<br/>
-/// long wait is no sign of a deadlock. Whoever gives up waiting is told what the lock is held for, by which process, and since when.</remarks>
-///<remarks>The lock is its file, which a holder keeps open in a way that keeps every other holder out. A wait<br/>
-/// tries to open it every 50 milliseconds, so the lock isn't fair: whoever tries first after a release takes it. Nor is it reentrant: a second<br/>
-/// take waits for the first hold like any other, even in the same process, on the same thread.<br/>
+/// long wait is no sign of a deadlock. The lock is not reentrant. A second take waits even on the same thread.</remarks>
+///<remarks>On Windows and Linux waiters take the lock in the order they join the queue, across processes and within one process.<br/>
+/// Each gets a numbered ticket. Only the first in line tries to take the lock, at most 50 milliseconds between tries.<br/>
+/// A timeout, cancellation or process exit gives up that place. Even a take with <see cref="WaitTimeout.Zero"/> respects the queue.<br/>
+/// All participants must use a version with ordered waits for the order to be guaranteed. Each ticket locks one byte beyond<br/>
+/// the end of the file. On Linux the file system must support open file description locks.</remarks>
+///<remarks>The lock is its file, which a holder keeps open in a way that keeps every other holder out.<br/>
 /// On Windows the holder opens the file for reading and locks one byte beyond its contents. Earlier Windows versions held the file open for<br/>
 /// writing. The two versions exclude each other in either order.<br/>
 /// On Unix .NET locks the file with <c>flock</c>. Taking the lock there checks that the file keeps a second holder out and throws if it<br/>
@@ -39,13 +42,13 @@ public partial interface IProcessLock
    ///<remarks>The operating system locks the file itself, so any path to it is the same lock: two spellings of one path, and a link to it too.</remarks>
    public static IProcessLock New(FileInfo file) => new ProcessLock(file);
 
-   ///<summary>Takes the lock for <paramref name="purpose"/> as soon as no other holder holds it, and returns the hold, whose disposal releases it:<br/>
-   /// or returns null if another holder still holds it when <paramref name="waitTimeout"/> has passed. <see cref="WaitTimeout.Zero"/> gives an<br/>
+   ///<summary>Takes the lock for <paramref name="purpose"/> in turn and returns the hold, whose disposal releases it.<br/>
+   /// Returns null if the lock is still unavailable when <paramref name="waitTimeout"/> has passed. <see cref="WaitTimeout.Zero"/> gives an<br/>
    /// immediate answer. <paramref name="purpose"/> says what the lock is to be held for, to those who wait for it meanwhile.</summary>
    IProcessLockHold? TryTake(string purpose, WaitTimeout waitTimeout, CancellationToken cancellationToken = default);
 
-   ///<summary>As <see cref="TryTake"/>, but throws a <see cref="TimeoutException"/> saying what the lock is held for, by which process, and since<br/>
-   /// when, if another holder still holds it when <paramref name="waitTimeout"/> has passed.</summary>
+   ///<summary>As <see cref="TryTake"/>, but throws a <see cref="TimeoutException"/> on timeout, including the<br/>
+   /// <see cref="LastHoldersDescription"/> when available.</summary>
    IProcessLockHold Take(string purpose, WaitTimeout waitTimeout, CancellationToken cancellationToken = default);
 
    ///<summary>As <see cref="TryTake"/>, holding no thread while it waits.</summary>
@@ -59,7 +62,8 @@ public partial interface IProcessLock
    /// words a <see cref="Take"/> that gives up says it in. Null if no holder has written it yet, as when one took the lock this instant.<br/>
    /// For whoever is refused the lock, to say who holds it in words of its own.</summary>
    ///<remarks>A holder's release leaves what it wrote, so beside a free lock this describes the holder that released it last: read it when<br/>
-   /// a take is refused, which means the lock is held. A lock of an <see cref="IProcessLockFamily"/> is the exception: its release deletes what<br/>
+   /// a take is refused. An earlier waiter may be next even if the last holder has released the lock. A lock of an<br/>
+   /// <see cref="IProcessLockFamily"/> is the exception: its release deletes what<br/>
    /// its holder wrote, so of a free lock this is usually null.</remarks>
    string? LastHoldersDescription();
 }

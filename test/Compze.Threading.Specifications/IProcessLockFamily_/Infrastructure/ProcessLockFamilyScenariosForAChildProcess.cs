@@ -24,7 +24,7 @@ public class ProcessLockFamilyScenariosForAChildProcess
    [XF(Explicit = true)] public async Task take_the_lock_and_hold_it_until_killed()
    {
       using var hold = await TheLock().TakeAsync(ChildProcessPurpose, WaitTimeout.Seconds(30), TestContext.Current.CancellationToken);
-      await AnotherProcessHoldingTheLock.SayItHoldsTheLockAsync(TestContext.Current.CancellationToken);
+      await AnotherProcessTakingTheLock.SignalReadyAsync(TestContext.Current.CancellationToken);
       await Task.Delay(TimeSpan.FromMinutes(5), TestContext.Current.CancellationToken);
    }
 

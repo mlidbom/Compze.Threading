@@ -1,4 +1,5 @@
 using Compze.Contracts;
+using Compze.Threading.Interprocess._private.ProcessLocks.Queue;
 
 namespace Compze.Threading.Interprocess._private.ProcessLocks;
 
@@ -27,8 +28,13 @@ sealed class UnixProcessLockFile : ProcessLockFile
 
    protected override void DeleteTheHoldersDescription() => File.Delete(HolderDescriptionFilePath);
 
-   ///<summary>Deletes the lock file: Unix deletes a file whoever has it open.</summary>
-   protected override void DeleteTheFreeLockFile() => File.Delete(LockFilePath);
+   ///<summary>Unix can unlink an open file. Leave the queue on that file intact until the last waiter has gone.<br/>
+   /// The family holds its guard exclusively, so nobody can join between this check and deletion.</summary>
+   protected override void DeleteTheFreeLockFile()
+   {
+      if(OperatingSystem.IsLinux() && ProcessLockTicket.HasWaitersOnLinux(LockFilePath)) return;
+      File.Delete(LockFilePath);
+   }
 
    internal override string? LastHoldersDescription() =>
       File.Exists(HolderDescriptionFilePath) ? File.ReadAllText(HolderDescriptionFilePath) : null;

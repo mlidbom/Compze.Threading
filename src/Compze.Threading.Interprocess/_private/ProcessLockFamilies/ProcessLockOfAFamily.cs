@@ -4,7 +4,7 @@ namespace Compze.Threading.Interprocess._private.ProcessLockFamilies;
 
 ///<summary>The <see cref="IProcessLock"/> of one lock name of an <see cref="IProcessLockFamily"/>. A try to take it holds the family's guard shared<br/>
 /// while it opens the lock's file, and closes the file again before it lets go of the guard if another holder holds the lock: outside the guard,<br/>
-/// only the lock's holder has its file open.</summary>
+/// only the holder and waiters with tickets keep it open.</summary>
 sealed class ProcessLockOfAFamily : ProcessLockTakenByTries
 {
    readonly ProcessLockFamilyFolder _family;
@@ -23,12 +23,12 @@ sealed class ProcessLockOfAFamily : ProcessLockTakenByTries
       using(_family.Guard.HoldShared(CancellationToken.None)) return _lockFile.LastHoldersDescription();
    }
 
-   protected override IProcessLockHold? TryHold(string holdersDescription, CancellationToken cancellationToken)
+   protected override IProcessLockHold? TryHold(string purpose, ProcessLockWait wait)
    {
       _family.SweepOnceInThisProcess();
-      using(_family.Guard.HoldShared(cancellationToken))
+      using(_family.Guard.HoldShared(wait.CancellationToken))
       {
-         var lockFileHold = _lockFile.TryHold(holdersDescription);
+         var lockFileHold = _lockFile.TryHold(purpose, wait);
          return lockFileHold == null ? null : new ProcessLockOfAFamilyHold(_lockFile, lockFileHold, _family.Guard);
       }
    }

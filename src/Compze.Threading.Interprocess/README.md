@@ -55,10 +55,16 @@ using(await sandboxTurn.TakeAsync("running the sandbox specifications", WaitTime
 }
 ```
 
-The wait is a `WaitTimeout`, not a `LockTimeout`: a holder may rightly hold it for minutes, so a long wait is no sign
-of a deadlock. A `Take` that gives up says what the lock is held for, by which process, and since when;
-`TryTake(purpose, WaitTimeout.Zero)` answers at once. The lock is its file, which its holder keeps open, and a wait
-tries it every 50 milliseconds: it isn't fair, nor reentrant.
+On Windows and Linux, waiters take the lock in the order they join the queue, across processes and within a
+single process. A waiter that times out, cancels or dies leaves the queue. Even
+`IProcessLock.TryTake(purpose, WaitTimeout.Zero)` answers immediately without passing an earlier waiter.
+The lock is not reentrant. A holder can keep it for minutes, so each caller sets its own `Threading.WaitTimeout`.
+On timeout, `IProcessLock.Take` and `IProcessLock.TakeAsync` report the last holder's description when available.
+
+Each waiter locks one numbered byte beyond the end of the file. Only the first in line tries to take the lock,
+checking every 50 milliseconds. Linux requires a file system that supports open file description locks in addition
+to `flock`. Upgrade all participants to 0.32.0-alpha or later for ordered waits. Earlier versions still exclude
+other holders but can pass the queue.
 
 On Windows an ordinary reader can keep the lock file open while the holder changes. Ownership comes from an OS
 byte-range lock. Read `LastHoldersDescription()` for diagnostics. It reads `{file}.holder` and understands the
@@ -79,17 +85,19 @@ using(await jobLocks.LockNamed($"job {jobId}").TakeAsync("running the job", Wait
 }
 ```
 
-`LockNamed` returns an ordinary `IProcessLock`, taken, released and described as any other. A lock name is any string
+`IProcessLockFamily.LockNamed` returns an ordinary `Interprocess.IProcessLock`, with a separate queue for each lock.
+A lock name is any string
 that isn't blank, compared ordinally, so "A" and "a" are two locks on every operating system: the lock's file is named
 after a hash of the name. Different names never wait for each other, so `TryTake(purpose, WaitTimeout.Zero)` of a free
 name always holds it.
 
 The folder must exist, and is the family's alone: nothing else may create, delete or open files in it. A release
-deletes the lock's files, unless another lock of the family is being taken at that instant, and each process's first
+keeps the lock file while waiters remain. Otherwise it deletes the lock's files unless another lock of the family
+is being taken at that instant. Each process's first
 take in the folder deletes those of every free lock, which such releases and holders that died left. So once every
 lock is released, the folder soon keeps only the family's guard, `family.guard`. Whatever opens a lock's files holds the
-guard shared, and a deletion holds it exclusively, as the holder of that lock: so no one has a lock's file open while it
-is deleted, which on Unix would let a second holder in. A deletion holds the guard for a fraction of a millisecond, and
+guard shared. A deletion holds it exclusively, so nobody can join the queue or take the lock during deletion.
+A deletion holds the guard for a fraction of a millisecond, and
 never waits for it.
 
 ### `IProcessShared<T>` / `IAwaitableProcessShared<T>`

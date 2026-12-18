@@ -16,9 +16,10 @@ abstract class ProcessLockFile
    internal string LockFilePath { get; }
    protected string HolderDescriptionFilePath { get; }
 
-   ///<summary>Opens the file as its holder, and writes <paramref name="holderDescription"/> where those who wait read it: or returns null if another<br/>
-   /// holder has it open.</summary>
-   internal IProcessLockHold? TryHold(string holderDescription) => TryHoldDescribingItsHolderBy(holderDescription);
+   ///<summary>Only the first waiter tries to become the holder. A family holds its guard shared while we join the queue<br/>
+   /// and while we open the file as a holder, so both operations always see the same file.</summary>
+   internal IProcessLockHold? TryHold(string purpose, ProcessLockWait wait) =>
+      wait.IsFirstInLine(LockFilePath) ? TryHoldDescribingItsHolderBy(HoldersDescription.OfThisProcessHoldingItFor(purpose)) : null;
 
    ///<summary>As <see cref="TryHold"/>, but writes no description: for a holder that takes the lock only to delete its files, as an<br/>
    /// <see cref="IProcessLockFamily"/>'s first-use-sweep does, and leaves no description behind.</summary>

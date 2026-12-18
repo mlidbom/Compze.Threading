@@ -8,14 +8,14 @@ namespace Compze.Threading.Specifications.IProcessLock_;
 
 public class When_another_process_holds_the_lock : ProcessLockSpecification
 {
-   AnotherProcessHoldingTheLock? _otherProcess;
+   AnotherProcessTakingTheLock? _otherProcess;
 
-   AnotherProcessHoldingTheLock OtherProcess => _otherProcess!;
+   AnotherProcessTakingTheLock OtherProcess => _otherProcess!;
 
    protected override async Task InitializeAsyncInternal()
    {
       await base.InitializeAsyncInternal();
-      _otherProcess = await AnotherProcessHoldingTheLock.StartAsync(LockFile, Patience);
+      _otherProcess = await AnotherProcessTakingTheLock.StartAsync(LockFile, Patience);
    }
 
    protected override async Task DisposeAsyncInternal()
