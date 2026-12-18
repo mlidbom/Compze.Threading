@@ -117,11 +117,24 @@ while another thread still holds the critical section. If restoring outer locks 
 those locks. Unwind the old scopes before using the protected state again. Disposing them leaves fresh acquisitions alone.
 A lost update scope still wakes waiters on changes it made. A lost read scope wakes none.
 
+Use `IAwaitableCriticalSection.Await` or `IAwaitableCriticalSection.AwaitAsync` when you only need to know that a condition
+has been met. Both throw `Exceptions.AwaitingConditionTimeoutException` if the wait times out. If a timeout is an expected
+outcome, `IAwaitableCriticalSection.TryAwait` and `IAwaitableCriticalSection.TryAwaitAsync` return `false` instead.
+
+```csharp
+_monitor.Await(() => _ready, waitTimeout: WaitTimeout.Seconds(5));
+await _monitor.AwaitAsync(() => _ready, cancellationToken, waitTimeout: WaitTimeout.Seconds(5));
+```
+
+The condition can change again before the caller resumes. Use `IAwaitableCriticalSection.ReadWhen` or
+`IAwaitableCriticalSection.UpdateWhen` to act on the state under the same lock that protected the check.
+
 #### Async condition waits hold no thread while they wait
 
-`TryAwaitAsync`, `ReadWhenAsync`, `UpdateWhenAsync` and `TryUpdateWhenAsync` are the condition waits for async code. While the
-condition is false nothing waits but a task, which the next update-lock release completes, so no thread is parked: a synchronous
-wait on a thread-pool thread holds that thread for as long as it waits, and enough of them starve the pool.
+`IAwaitableCriticalSection.AwaitAsync`, `IAwaitableCriticalSection.TryAwaitAsync`, `IAwaitableCriticalSection.ReadWhenAsync`,
+`IAwaitableCriticalSection.UpdateWhenAsync` and `IAwaitableCriticalSection.TryUpdateWhenAsync` all work this way. Releasing
+an update lock lets the wait check the condition again. While the condition is false, the task stays pending without
+occupying a thread. Synchronous waits on thread-pool threads can starve the pool.
 
 ```csharp
 public async Task<AType> AwaitValueAsync() => await _monitor.ReadWhenAsync(() => _aField != null, () => _aField);

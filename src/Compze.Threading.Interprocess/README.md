@@ -34,8 +34,11 @@ using(mutex.TakeUpdateLockWhen(() => ResourceIsReady()))
 }
 ```
 
-The async condition waits — `TryAwaitAsync`, `ReadWhenAsync`, `UpdateWhenAsync`, `TryUpdateWhenAsync` — work across processes
-too, and hold no thread while they wait: between polls of the signal (see how a wait polls, below) nothing waits but a timer.
+`IAwaitableCriticalSection.Await` and `IAwaitableCriticalSection.AwaitAsync` work across processes too. Both throw
+`Exceptions.AwaitingConditionTimeoutException` on timeout. Like `IAwaitableCriticalSection.TryAwaitAsync`,
+`IAwaitableCriticalSection.ReadWhenAsync`, `IAwaitableCriticalSection.UpdateWhenAsync` and
+`IAwaitableCriticalSection.TryUpdateWhenAsync`, `IAwaitableCriticalSection.AwaitAsync` holds no thread while it waits.
+Between polls of the signal (see how a wait polls, below) only a timer waits.
 
 ### `IProcessLock` — a lock between processes that any thread can release
 

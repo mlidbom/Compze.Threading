@@ -282,6 +282,33 @@ public class IAwaitableCriticalSection_specification : UniversalTestBase
       }
    }
 
+   public class Await : IAwaitableCriticalSection_specification
+   {
+      [IAwaitableCriticalSectionMatrix] public void returns_when_an_update_makes_the_condition_true()
+      {
+         var criticalSection = _factory.Create(WaitTimeout.Seconds(10));
+         var firstCheck = IThreadGate.NewOpen(WaitTimeout.Seconds(10), "firstCheck");
+         var ready = false;
+
+         _runner.Start(() =>
+         {
+            firstCheck.Await(it => it.Passed > 0);
+            criticalSection.Update(() => ready = true);
+         });
+
+         criticalSection.Await(() =>
+         {
+            if(!ready) firstCheck.AwaitPassThrough();
+            return ready;
+         });
+         criticalSection.Read(() => ready).Must().BeTrue();
+      }
+
+      [IAwaitableCriticalSectionMatrix] public void throws_AwaitingConditionTimeoutException_when_the_condition_stays_false() =>
+         Invoking(() => _factory.Create(WaitTimeout.Zero).Await(() => false))
+           .Must().Throw<AwaitingConditionTimeoutException>();
+   }
+
    public class TryAwait : IAwaitableCriticalSection_specification
    {
       [IAwaitableCriticalSectionMatrix] public void Returns_true_when_condition_is_immediately_true()
