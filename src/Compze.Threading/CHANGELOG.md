@@ -4,6 +4,13 @@ All notable changes to Compze.Threading will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.31.0
+
+- `IAwaitableCriticalSection.Await` and `IAwaitableCriticalSection.AwaitAsync` wait for a condition and throw
+  `Exceptions.AwaitingConditionTimeoutException` if the wait times out. They accept the same cancellation token and
+  timeout overrides as `IAwaitableCriticalSection.TryAwait` and `IAwaitableCriticalSection.TryAwaitAsync`.
+- If you use Compze.Threading.Interprocess, upgrade it to 0.31.0-alpha alongside Compze.Threading 0.31.0.
+
 ## 0.30.0
 
 - `IAwaitableMonitor.New` and `IAwaitableThreadShared.New` have overloads taking a `TimeProvider`. Advancing a test clock

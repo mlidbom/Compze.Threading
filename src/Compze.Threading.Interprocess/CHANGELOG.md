@@ -4,6 +4,12 @@ All notable changes to Compze.Threading.Interprocess will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.31.0-alpha
+
+- `Interprocess.IAwaitableMutex` inherits `IAwaitableCriticalSection.Await` and `IAwaitableCriticalSection.AwaitAsync`.
+  Both throw `Exceptions.AwaitingConditionTimeoutException` if the condition wait times out.
+- Requires exactly Compze.Threading 0.31.0. Upgrade both packages together.
+
 ## 0.30.0-alpha
 
 - `IAwaitableMutex.Global`, `IAwaitableProcessShared.Global` and `IInterprocessObject.NewGlobal` have overloads taking
