@@ -4,6 +4,15 @@ All notable changes to Compze.Threading.Interprocess will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.32.0-alpha
+
+- On Windows and Linux, `Interprocess.IProcessLock` serves waiters in the order they join the queue, even across
+  processes. Each lock in an `Interprocess.IProcessLockFamily` has its own queue. A zero-timeout call cannot jump
+  the queue. A timeout, cancellation or process exit gives up the waiter's place.
+- Upgrade all participants for ordered waits. Earlier versions can still take the lock ahead of a waiter.
+  Linux requires a file system supporting open file description locks as well as `flock`.
+- Requires exactly Compze.Threading 0.31.0.
+
 ## 0.31.0-alpha
 
 - `Interprocess.IAwaitableMutex` inherits `IAwaitableCriticalSection.Await` and `IAwaitableCriticalSection.AwaitAsync`.
