@@ -43,8 +43,7 @@ each whose tag, `<package>/v<version>`, GitHub doesn't have. `threading-head` de
    requires main at the SHA and a passed CI run of it, packs and checks the release, and publishes it to the shared
    feed. Once the shared feed serves the release, it creates each package's GitHub release and tag.
 5. **Follow it:** `C-Release` returns once the shared feed serves the release; then tell `threading-head`. When following
-   is interrupted, `C-Wait-ForReleaseToFinishPublishing` takes it up again. Nothing waits for the `nuget-org` job: it
-   fails until nuget.org, which has locked Magnus's account since 2026-12-10, trusts this repository's publishing. A
-   failed one can be rerun later with `gh run rerun <id> --failed`.
+   is interrupted, `C-Wait-ForReleaseToFinishPublishing` takes it up again. Nothing waits for nuget.org: it has locked
+   Magnus's account since 2026-12-10, so the `nuget-org` job is paused (Magnus, 2026-12-19), and a run doesn't try it.
 
 `C-Pack` packs every package at a trial version, for a consumer to try a build before its release.

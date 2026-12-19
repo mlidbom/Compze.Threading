@@ -2,7 +2,7 @@
 # whose CI run passed. Run by hand, by C-Release: gh workflow run publish.yml --ref main -f commit=<full SHA>.
 # Each package's version is the one its project file states, and a package whose release tag, <package>/v<version>, exists
 # is left out. The rest go to the shared feed and to nuget.org, and once the shared feed serves them, each gets its GitHub
-# release, with its tag and that version's section of its changelog. Nothing waits for nuget.org.
+# release, with its tag and that version's section of its changelog. Nothing waits for nuget.org, whose job is paused: see it.
 name: Publish
 
 on:
@@ -132,6 +132,9 @@ jobs:
 
   nuget-org:
     needs: pack
+    # Paused (Magnus, 2026-12-19): nuget.org has locked the account since 2026-12-10, so the job doesn't run. To resume
+    # once it is unlocked, delete this if:, and publish there the releases made meanwhile, which the GitHub releases list.
+    if: false
     runs-on: ubuntu-latest
     permissions:
       id-token: write  # lets the nuget.org Trusted Publishing step request the GitHub OIDC token that nuget.org exchanges for a short-lived API key
@@ -148,7 +151,7 @@ jobs:
 
       # nuget.org Trusted Publishing: a policy on nuget.org (owner MagnusLidbom) trusts repository mlidbom/Compze.Threading,
       # workflow file publish.yml. Not yet: Magnus adds that policy once nuget.org unlocks his account, locked since
-      # 2026-12-10. Until then this job fails, and the shared feed serves the release regardless. Renaming this file or the
+      # 2026-12-10. Until then this job is paused, and the shared feed serves the release regardless. Renaming this file or the
       # repository stops publishing until that policy is updated. The key expires after one hour, so this step stays
       # immediately before the push.
       - name: Get a short-lived nuget.org API key (Trusted Publishing)
