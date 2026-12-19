@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: adb93aea-57f6-47ac-aa23-e90a9f865b15
-  modified: 2026-12-19T15:04:01.845Z
+  modified: 2026-12-19T18:30:53.502Z
 ---
 
 Beyond compze-owner-rep and dbpool-head, whom the role names, these heads asked on 2026-12-19 to be told:
@@ -15,6 +15,8 @@ Beyond compze-owner-rep and dbpool-head, whom the role names, these heads asked 
 - **ti-head, Compze.TypeIdentifiers:** Compze.TypeIdentifiers and Compze.TypeIdentifiers.Sql.Common use
   Compze.Threading; its specifications use Compze.Threading.Testing. Tell it before a breaking release of either, and
   wait until its move is ready: TypeIdentifiers releases before Compze, which uses it.
+- **internals-head, Compze.Internals:** Compze.Internals.Logging, Compze.Internals.Logging.Serilog and
+  Compze.Internals.Sql.Common use Compze.Threading. I offered it the same notice on 2026-12-19, unless it says otherwise.
 
 Both are also told when the shared feed serves a release of a package they use.
 

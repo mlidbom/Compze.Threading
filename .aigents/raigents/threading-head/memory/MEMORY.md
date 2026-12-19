@@ -1,3 +1,3 @@
 - [Loynks needs notice before a Threading minor](loynks-needs-notice-before-a-threading-minor.md) — only Compze.Threading minors, with breaking changes; not patches nor the other packages
-- [Heads told before a breaking Threading release](heads-told-before-a-breaking-threading-release.md) — di-head and ti-head, beside compze-owner-rep and dbpool-head; TypeIdentifiers moves before Compze
+- [Heads told before a breaking Threading release](heads-told-before-a-breaking-threading-release.md) — di-head, ti-head and internals-head, beside compze-owner-rep and dbpool-head; TypeIdentifiers moves before Compze
 - [Threading and Interprocess go 1.0 soon](threading-and-interprocess-go-1-0-soon.md) — no unsure interface before it; async locks stay in SystemBX; no 1.0 work until asked
