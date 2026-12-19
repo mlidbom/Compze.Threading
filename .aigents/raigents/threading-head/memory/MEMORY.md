@@ -1,0 +1,1 @@
+- [Loynks needs notice before a Threading minor](loynks-needs-notice-before-a-threading-minor.md) — only Compze.Threading minors, with breaking changes; not patches nor the other packages
