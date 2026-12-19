@@ -1,2 +1,2 @@
 - [Loynks needs notice before a Threading minor](loynks-needs-notice-before-a-threading-minor.md) — only Compze.Threading minors, with breaking changes; not patches nor the other packages
-- [DI needs notice before a breaking Threading release](di-needs-notice-before-a-breaking-threading-release.md) — di-head, as compze-owner-rep and dbpool-head
+- [Heads told before a breaking Threading release](heads-told-before-a-breaking-threading-release.md) — di-head and ti-head, beside compze-owner-rep and dbpool-head; TypeIdentifiers moves before Compze
