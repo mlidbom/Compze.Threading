@@ -21,3 +21,4 @@ nCrunchTemp*
 /.claude/scheduled_tasks.lock
 
 __pycache__/
+BenchmarkDotNet.Artifacts/
