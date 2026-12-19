@@ -1,9 +1,9 @@
-using Compze.Utilities.Tests.Infrastructure.SystemBX.LinqBX;
+using Compze.Threading.Tests.Infrastructure.SystemBX.LinqBX;
 using Compze.Threading.Interprocess.ResourceAccess;
 using Compze.Threading.ResourceAccess;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.xUnitMatrix;
-using Compze.Utilities.Tests.Infrastructure.FileSystem;
+using Compze.Threading.Tests.Infrastructure.FileSystem;
 using Compze.Underscore;
 using System.Diagnostics;
 

@@ -2,10 +2,10 @@ using Compze.Threading.Specifications.IInterprocessObject_.TestInfrastructure;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Compze.Must;
-using Compze.Utilities.Tests.Infrastructure;
+using Compze.Threading.Tests.Infrastructure;
 using Compze.Threading.Interprocess.ResourceAccess;
 using Compze.xUnitBDD;
-using Compze.Utilities.Tests.Infrastructure.FileSystem;
+using Compze.Threading.Tests.Infrastructure.FileSystem;
 
 namespace Compze.Threading.Specifications.IInterprocessObject_;
 

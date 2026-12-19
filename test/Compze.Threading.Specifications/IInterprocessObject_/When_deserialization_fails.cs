@@ -2,7 +2,7 @@ using Compze.Must;
 using Compze.Threading.Interprocess.ResourceAccess;
 using Compze.Threading.Specifications.IInterprocessObject_.TestInfrastructure;
 using Compze.xUnitBDD;
-using Compze.Utilities.Tests.Infrastructure.FileSystem;
+using Compze.Threading.Tests.Infrastructure.FileSystem;
 
 namespace Compze.Threading.Specifications.IInterprocessObject_;
 

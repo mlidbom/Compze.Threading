@@ -1,6 +1,6 @@
 using Compze.Must;
 using Compze.Threading.Specifications.IProcessLockFamily_.Infrastructure;
-using Compze.Utilities.Tests.Infrastructure.XUnit;
+using Compze.Threading.Tests.Infrastructure.XUnit;
 using Compze.xUnitBDD;
 
 namespace Compze.Threading.Specifications.IProcessLockFamily_;

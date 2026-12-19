@@ -1,4 +1,4 @@
-using Compze.Utilities.Tests.Infrastructure;
+using Compze.Threading.Tests.Infrastructure;
 using System.Diagnostics;
 using Compze.Must;
 using Compze.Threading.Specifications.IAwaitableShared_.Infrastructure;

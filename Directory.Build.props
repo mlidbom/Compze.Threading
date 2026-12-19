@@ -1,0 +1,51 @@
+<Project>
+  <!-- Which release family each package belongs to, and each family's version. -->
+  <Import Project="$(MSBuildThisFileDirectory)ReleaseFamilies.props" />
+  <!-- Every project targets .NET 11, unless its own project file says otherwise, as Compze.Threading.Analyzers does, which
+       targets netstandard2.0. And every project compiles with the newest C# its compiler has,
+       which is the same everywhere because global.json pins the SDK. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <PropertyGroup>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <RunAnalyzersDuringLiveAnalysis>False</RunAnalyzersDuringLiveAnalysis>
+    <NuGetAuditMode>all</NuGetAuditMode>
+  </PropertyGroup>
+  <!-- The threading analyzers, in every project. Among them, VSTHRD002 flags a synchronous wait on a task (.Wait(), .Result,
+       GetAwaiter().GetResult()) wherever it is: no rule of AnalysisLevel latest-all does, as CA1849 flags one only inside a
+       method that returns a task. Such a wait needs a free thread-pool thread, and stalls while the pool is busy. Private
+       assets, so that no package depends on it. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+  </ItemGroup>
+  <!-- Local builds don't write the source-root maps that Microsoft.CodeCoverage puts beside each test assembly,
+       .msCoverageSourceRootsMapping_<assembly>, which only a coverage report reads. Set here, before the package's targets are
+       imported: they read it as they are imported. -->
+  <PropertyGroup Condition="'$(CI)' != 'true' And '$(DisableMsCoverageReferencedPathMaps)' == ''">
+    <DisableMsCoverageReferencedPathMaps>true</DisableMsCoverageReferencedPathMaps>
+  </PropertyGroup>
+  <!-- NuGet package metadata for the packages. -->
+  <PropertyGroup Condition="'$(IsTestProject)' != 'true' AND '$(IsPackable)' != 'false'">
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <Authors>Lidbom Solutions AB</Authors>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/mlidbom/Compze.Threading</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/mlidbom/Compze.Threading.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Copyright>Copyright (c) Lidbom Solutions AB. All rights reserved.</Copyright>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>compze-icon.png</PackageIcon>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsTestProject)' != 'true' AND '$(IsPackable)' != 'false'">
+    <None Include="$(MSBuildProjectDirectory)/README.md" Pack="true" PackagePath="" />
+    <None Include="$(MSBuildThisFileDirectory)compze-icon.png" Pack="true" PackagePath="" />
+  </ItemGroup>
+</Project>

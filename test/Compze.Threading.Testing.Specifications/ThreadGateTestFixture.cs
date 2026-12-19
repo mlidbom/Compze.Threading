@@ -1,5 +1,5 @@
 using Compze.Threading.Tasks;
-using Compze.Utilities.Tests.Infrastructure.SystemBX.LinqBX;
+using Compze.Threading.Tests.Infrastructure.SystemBX.LinqBX;
 
 namespace Compze.Threading.Testing.Specifications;
 

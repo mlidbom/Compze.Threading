@@ -1,7 +1,7 @@
-using Compze.Utilities.Tests.Infrastructure.SystemBX;
+using Compze.Threading.Tests.Infrastructure.SystemBX;
 using Compze.Must;
 
-using Compze.Utilities.Tests.Infrastructure;
+using Compze.Threading.Tests.Infrastructure;
 using Compze.Threading.Exceptions;
 using Compze.Threading.ResourceAccess;
 using Compze.Threading.Specifications.IAwaitableShared_.Infrastructure;

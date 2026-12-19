@@ -1,6 +1,6 @@
 using Compze.Threading.Interprocess;
 using Compze.xUnitMatrix;
-using Compze.Utilities.Tests.Infrastructure.FileSystem;
+using Compze.Threading.Tests.Infrastructure.FileSystem;
 using Compze.Underscore;
 using System.Diagnostics;
 

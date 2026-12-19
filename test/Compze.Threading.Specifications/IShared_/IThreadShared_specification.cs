@@ -1,6 +1,6 @@
 using Compze.Must;
 
-using Compze.Utilities.Tests.Infrastructure;
+using Compze.Threading.Tests.Infrastructure;
 using Compze.Threading.ResourceAccess;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.xUnitBDD;

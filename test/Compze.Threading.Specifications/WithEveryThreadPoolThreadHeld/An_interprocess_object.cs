@@ -1,12 +1,12 @@
 using Compze.Must;
-using Compze.Utilities.Tests.Infrastructure.Threading;
+using Compze.Threading.Tests.Infrastructure.Threading;
 using Compze.Threading.Specifications.TestInfrastructure;
-using Compze.Utilities.Tests.Infrastructure;
+using Compze.Threading.Tests.Infrastructure;
 using Compze.Threading.Interprocess.ResourceAccess;
 using Compze.Threading.Specifications.IInterprocessObject_.TestInfrastructure;
 using Xunit;
 using Compze.xUnitBDD;
-using Compze.Utilities.Tests.Infrastructure.FileSystem;
+using Compze.Threading.Tests.Infrastructure.FileSystem;
 
 namespace Compze.Threading.Specifications.WithEveryThreadPoolThreadHeld;
 

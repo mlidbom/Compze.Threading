@@ -1,7 +1,7 @@
-using Compze.Utilities.Tests.Infrastructure.SystemBX;
+using Compze.Threading.Tests.Infrastructure.SystemBX;
 using Compze.Must;
 
-using Compze.Utilities.Tests.Infrastructure;
+using Compze.Threading.Tests.Infrastructure;
 using Compze.Threading.Specifications.ICriticalSection_.Infrastructure;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.Threading.Testing;

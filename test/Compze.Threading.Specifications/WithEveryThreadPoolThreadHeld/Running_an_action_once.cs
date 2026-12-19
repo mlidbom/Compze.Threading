@@ -1,8 +1,8 @@
 using Compze.Threading.Tasks;
-using Compze.Utilities.Tests.Infrastructure.SystemBX.ThreadingBX.TasksBX;
+using Compze.Threading.Tests.Infrastructure.SystemBX.ThreadingBX.TasksBX;
 using Compze.Must;
 using Compze.Threading.Testing;
-using Compze.Utilities.Tests.Infrastructure.Threading;
+using Compze.Threading.Tests.Infrastructure.Threading;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.xUnitBDD;
 using Xunit;

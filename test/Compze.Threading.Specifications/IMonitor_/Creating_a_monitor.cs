@@ -1,5 +1,5 @@
 using Compze.Must;
-using Compze.Utilities.Tests.Infrastructure.Diagnostics;
+using Compze.Threading.Tests.Infrastructure.Diagnostics;
 using Compze.xUnitBDD;
 using Microsoft.Extensions.Time.Testing;
 

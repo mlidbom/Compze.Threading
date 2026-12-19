@@ -1,6 +1,6 @@
 using Compze.Must;
-using Compze.Utilities.Tests.Infrastructure;
-using Compze.Utilities.Tests.Infrastructure.FileSystem;
+using Compze.Threading.Tests.Infrastructure;
+using Compze.Threading.Tests.Infrastructure.FileSystem;
 using Compze.Threading.Interprocess.ResourceAccess;
 using Compze.Threading.Specifications.IInterprocessObject_.TestInfrastructure;
 using JetBrains.Annotations;

@@ -1,4 +1,4 @@
-using Compze.Utilities.Tests.Infrastructure.SystemBX;
+using Compze.Threading.Tests.Infrastructure.SystemBX;
 using Compze.Threading.Testing;
 using Compze.Must;
 

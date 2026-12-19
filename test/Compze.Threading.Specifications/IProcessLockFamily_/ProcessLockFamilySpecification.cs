@@ -1,6 +1,6 @@
 using Compze.Threading.Interprocess;
-using Compze.Utilities.Tests.Infrastructure;
-using Compze.Utilities.Tests.Infrastructure.FileSystem;
+using Compze.Threading.Tests.Infrastructure;
+using Compze.Threading.Tests.Infrastructure.FileSystem;
 
 namespace Compze.Threading.Specifications.IProcessLockFamily_;
 

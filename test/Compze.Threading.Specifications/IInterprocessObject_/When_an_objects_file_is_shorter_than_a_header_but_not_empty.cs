@@ -1,8 +1,8 @@
 using Compze.Must;
 using Compze.Threading.Interprocess.ResourceAccess;
 using Compze.Threading.Specifications.IInterprocessObject_.TestInfrastructure;
-using Compze.Utilities.Tests.Infrastructure;
-using Compze.Utilities.Tests.Infrastructure.FileSystem;
+using Compze.Threading.Tests.Infrastructure;
+using Compze.Threading.Tests.Infrastructure.FileSystem;
 using Compze.xUnitBDD;
 using static Compze.Must.MustActions;
 

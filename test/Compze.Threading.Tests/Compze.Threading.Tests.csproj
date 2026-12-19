@@ -14,14 +14,14 @@
     <PackageReference Include="xunit.v3.mtp-off" Version="4.0.3" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Compze.Contracts\Compze.Contracts.csproj" />
-    <ProjectReference Include="..\..\src\Compze.xUnitBDD\Compze.xUnitBDD.csproj" />
+    <PackageReference Include="Compze.Contracts" Version="0.8.0" />
+    <PackageReference Include="Compze.xUnitBDD" Version="0.17.0-beta" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Compze.Must\Compze.Must.csproj" />
+    <PackageReference Include="Compze.Must" Version="0.20.0" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Compze.Utilities.Tests.Infrastructure\Compze.Utilities.Tests.Infrastructure.csproj" />
+    <ProjectReference Include="..\Compze.Threading.Tests.Infrastructure\Compze.Threading.Tests.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Compze.Threading.Testing\Compze.Threading.Testing.csproj" />
     <ProjectReference Include="..\..\src\Compze.Threading\Compze.Threading.csproj" />
   </ItemGroup>

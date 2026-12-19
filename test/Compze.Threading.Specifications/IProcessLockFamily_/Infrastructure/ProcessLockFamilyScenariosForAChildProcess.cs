@@ -2,7 +2,7 @@ using Compze.Contracts.Exceptions;
 using Compze.Must;
 using Compze.Threading.Interprocess;
 using Compze.Threading.Specifications.IProcessLock_.Infrastructure;
-using Compze.Utilities.Tests.Infrastructure.XUnit;
+using Compze.Threading.Tests.Infrastructure.XUnit;
 using Compze.xUnitBDD;
 using Xunit;
 using static Compze.Must.MustActions;

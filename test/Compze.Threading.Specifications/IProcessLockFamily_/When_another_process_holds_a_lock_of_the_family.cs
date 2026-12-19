@@ -3,7 +3,7 @@ using Compze.Must;
 using Compze.Threading.Interprocess;
 using Compze.Threading.Specifications.IProcessLock_.Infrastructure;
 using Compze.Threading.Specifications.IProcessLockFamily_.Infrastructure;
-using Compze.Utilities.Tests.Infrastructure.XUnit;
+using Compze.Threading.Tests.Infrastructure.XUnit;
 using Compze.xUnitBDD;
 using static Compze.Must.MustActions;
 

@@ -1,5 +1,5 @@
 using Compze.Threading.Tasks;
-using Compze.Utilities.Tests.Infrastructure;
+using Compze.Threading.Tests.Infrastructure;
 using System.Diagnostics;
 using Compze.Contracts.Exceptions;
 using Compze.Must;

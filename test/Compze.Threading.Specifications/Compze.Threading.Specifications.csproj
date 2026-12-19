@@ -16,14 +16,14 @@
     <PackageReference Include="JetBrains.Annotations.Sources" Version="2025.2.4" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Compze.xUnitBDD\Compze.xUnitBDD.csproj" />
-    <ProjectReference Include="..\..\src\Compze.xUnitMatrix\Compze.xUnitMatrix.csproj" />
+    <PackageReference Include="Compze.xUnitBDD" Version="0.17.0-beta" />
+    <PackageReference Include="Compze.xUnitMatrix" Version="0.17.0-beta" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Compze.Must\Compze.Must.csproj" />
+    <PackageReference Include="Compze.Must" Version="0.20.0" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Compze.Utilities.Tests.Infrastructure\Compze.Utilities.Tests.Infrastructure.csproj" />
+    <ProjectReference Include="..\Compze.Threading.Tests.Infrastructure\Compze.Threading.Tests.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Compze.Threading.Interprocess\Compze.Threading.Interprocess.csproj" />
     <ProjectReference Include="..\..\src\Compze.Threading.Testing\Compze.Threading.Testing.csproj" />
     <ProjectReference Include="..\..\src\Compze.Threading\Compze.Threading.csproj" />

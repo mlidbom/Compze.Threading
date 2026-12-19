@@ -1,6 +1,6 @@
-using Compze.Utilities.Tests.Infrastructure;
-using Compze.Utilities.Tests.Infrastructure.SystemBX;
-using Compze.Utilities.Tests.Infrastructure.SystemBX.LinqBX;
+using Compze.Threading.Tests.Infrastructure;
+using Compze.Threading.Tests.Infrastructure.SystemBX;
+using Compze.Threading.Tests.Infrastructure.SystemBX.LinqBX;
 using Compze.Must;
 
 using Compze.Threading.Exceptions;

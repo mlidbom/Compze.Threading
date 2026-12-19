@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The specification harness of this repository's packages: the base class of tests that set up and tear down, the fixture
+       that holds every thread-pool thread, explicit tests in child processes, dumps of the test process, temporary directories,
+       timing assertions, and the conveniences of Compze.Internals.SystemCE that the specifications use. Copied from Compze's
+       Compze.Tests.Infrastructure, Compze.Internals.Testing and Compze.Internals.SystemCE, so that the specifications build with
+       nothing of Compze's. Not a test project itself: test/Directory.Build.props marks every project under test/ as one. -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="JetBrains.Annotations.Sources" Version="2025.2.4" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Diagnostics.NETCore.Client" Version="0.2.661903" />
+    <PackageReference Include="Microsoft.Diagnostics.Runtime" Version="4.2.751201" />
+    <PackageReference Include="xunit.v3.extensibility.core" Version="4.0.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Compze.Contracts" Version="0.8.0" />
+    <PackageReference Include="Compze.Underscore" Version="0.8.0" />
+    <PackageReference Include="Compze.Unit" Version="0.8.0" />
+    <ProjectReference Include="..\..\src\Compze.Threading\Compze.Threading.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Threading.Interprocess\Compze.Threading.Interprocess.csproj" />
+  </ItemGroup>
+</Project>

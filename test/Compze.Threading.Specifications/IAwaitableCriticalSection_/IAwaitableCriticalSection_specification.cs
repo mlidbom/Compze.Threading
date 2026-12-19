@@ -1,8 +1,8 @@
 using Compze.Threading.Tasks;
-using Compze.Utilities.Tests.Infrastructure.SystemBX;
+using Compze.Threading.Tests.Infrastructure.SystemBX;
 using Compze.Must;
 
-using Compze.Utilities.Tests.Infrastructure;
+using Compze.Threading.Tests.Infrastructure;
 using Compze.Threading.Exceptions;
 using Compze.Threading.Specifications.IAwaitableCriticalSection_.Infrastructure;
 using Compze.Threading.Specifications.TestInfrastructure;

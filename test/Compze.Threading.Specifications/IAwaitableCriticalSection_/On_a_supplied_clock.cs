@@ -2,7 +2,7 @@ using Compze.Must;
 using Compze.Threading.Interprocess.ResourceAccess;
 using Compze.Threading.ResourceAccess;
 using Compze.Threading.Specifications.IAwaitableCriticalSection_.Infrastructure;
-using Compze.Utilities.Tests.Infrastructure.FileSystem;
+using Compze.Threading.Tests.Infrastructure.FileSystem;
 using Compze.xUnitBDD;
 using Microsoft.Extensions.Time.Testing;
 using Xunit;

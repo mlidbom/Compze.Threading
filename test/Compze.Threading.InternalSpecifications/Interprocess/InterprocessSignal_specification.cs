@@ -1,8 +1,8 @@
 using System.Diagnostics;
-using Compze.Utilities.Tests.Infrastructure.SystemBX;
+using Compze.Threading.Tests.Infrastructure.SystemBX;
 using Compze.Must;
 
-using Compze.Utilities.Tests.Infrastructure;
+using Compze.Threading.Tests.Infrastructure;
 using Compze.Threading.InternalSpecifications.TestInfrastructure;
 using Compze.Threading.Testing;
 using Compze.xUnitBDD;
@@ -10,7 +10,7 @@ using Xunit;
 using static Compze.Must.MustActions;
 using Compze.Threading._internal;
 using Compze.Threading.Interprocess._private;
-using Compze.Utilities.Tests.Infrastructure.FileSystem;
+using Compze.Threading.Tests.Infrastructure.FileSystem;
 
 namespace Compze.Threading.InternalSpecifications.Interprocess;
 

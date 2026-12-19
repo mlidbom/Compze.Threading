@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using Compze.Must;
-using Compze.Utilities.Tests.Infrastructure;
+using Compze.Threading.Tests.Infrastructure;
 using Compze.Threading.Exceptions;
 using Compze.Threading.Interprocess.ResourceAccess;
 using Compze.Threading.ResourceAccess;
@@ -9,7 +9,7 @@ using Compze.Threading.Specifications.IInterprocessObject_.TestInfrastructure;
 using Xunit;
 using static Compze.Must.MustActions;
 using Compze.xUnitBDD;
-using Compze.Utilities.Tests.Infrastructure.FileSystem;
+using Compze.Threading.Tests.Infrastructure.FileSystem;
 
 namespace Compze.Threading.Specifications.IInterprocessObject_;
 

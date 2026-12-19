@@ -1,7 +1,7 @@
 using Compze.Threading.Tasks;
 using System.Collections.Concurrent;
 using Compze.Must;
-using Compze.Utilities.Tests.Infrastructure;
+using Compze.Threading.Tests.Infrastructure;
 using Compze.Threading.Specifications.IAwaitableCriticalSection_.Infrastructure;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Xunit;

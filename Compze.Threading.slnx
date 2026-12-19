@@ -1,0 +1,29 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <File Path="ReleaseFamilies.props" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/Compze.Threading/">
+    <Project Path="src/Compze.Threading/Compze.Threading.csproj" />
+    <Project Path="src/Compze.Threading.Analyzers/Compze.Threading.Analyzers.csproj" />
+    <Project Path="test/Compze.Threading.Benchmarks/Compze.Threading.Benchmarks.csproj" />
+    <Project Path="test/Compze.Threading.Specifications/Compze.Threading.Specifications.csproj" />
+    <Project Path="test/Compze.Threading.InternalSpecifications/Compze.Threading.InternalSpecifications.csproj" />
+    <Project Path="test/Compze.Threading.Tests/Compze.Threading.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Compze.Threading.Interprocess/">
+    <Project Path="src/Compze.Threading.Interprocess/Compze.Threading.Interprocess.csproj" />
+  </Folder>
+  <Folder Name="/Compze.Threading.Testing/">
+    <Project Path="src/Compze.Threading.Testing/Compze.Threading.Testing.csproj" />
+    <Project Path="test/Compze.Threading.Testing.Specifications/Compze.Threading.Testing.Specifications.csproj" />
+  </Folder>
+  <Folder Name="/Code policies/">
+    <Project Path="test/Compze.Threading.Tests.CodePolicies/Compze.Threading.Tests.CodePolicies.csproj" />
+  </Folder>
+  <Folder Name="/Test infrastructure/">
+    <Project Path="test/Compze.Threading.Tests.Infrastructure/Compze.Threading.Tests.Infrastructure.csproj" />
+  </Folder>
+</Solution>

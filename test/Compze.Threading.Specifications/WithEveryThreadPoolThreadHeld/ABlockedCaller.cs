@@ -1,5 +1,5 @@
 using Compze.Threading.Tasks;
-using Compze.Utilities.Tests.Infrastructure.SystemBX.ThreadingBX.TasksBX;
+using Compze.Threading.Tests.Infrastructure.SystemBX.ThreadingBX.TasksBX;
 using Compze.Must;
 
 namespace Compze.Threading.Specifications.WithEveryThreadPoolThreadHeld;
