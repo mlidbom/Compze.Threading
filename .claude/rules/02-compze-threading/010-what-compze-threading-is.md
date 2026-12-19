@@ -8,14 +8,14 @@ consume it as packages.
 > **Pre-1.0:** no compatibility constraints beyond what a release's changelog says. Optimize for the best long-term
 > design. Code must still build with zero warnings, and every specification must still pass.
 
-## Release families
+## Packages
 
-A family's packages are released together, at one version, under one tag, `<family>/v<version>`. Each family has its
-own version and cadence. `ReleaseFamilies.props` says which packages each holds, and each family's version.
+Each package has its own version, in its project file, and its own cadence: a release publishes it when its version is
+raised, under the tag `<package>/v<version>`.
 
 - **Compze.Threading:** synchronization within a process. Its package includes the Compze.Threading.Analyzers assembly.
 - **Compze.Threading.Interprocess:** synchronization across processes. It uses Compze.Threading internals and requires
-  the exact Compze.Threading version it was built against.
+  the exact Compze.Threading version it was built against, so each release of Compze.Threading releases it too.
 - **Compze.Threading.Testing:** tools for testing concurrent code, built on Compze.Threading's public API.
 
 ## Layout
