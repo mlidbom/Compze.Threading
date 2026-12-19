@@ -4,8 +4,9 @@
        it changes, on its own cadence, whatever the others do.
 
        To release a family: raise its version below, add that version's section to the CHANGELOG.md of each of its packages,
-       and push the tag on a commit whose CI run passed. Keep this file's shape: one ReleaseFamily line per family, naming
-       its packages, and one Version line per family. -->
+       and push the tag on a commit whose CI run passed: C-Prepare-Release does the first two. .github/scripts/check_the_release.py
+       and the C-* commands read this file, so keep its shape: one ReleaseFamily line per family, naming its packages, and
+       one Version line per family. -->
   <PropertyGroup>
     <ReleaseFamily Condition="'$(MSBuildProjectName)' == 'Compze.Threading'">Compze.Threading</ReleaseFamily>
     <ReleaseFamily Condition="'$(MSBuildProjectName)' == 'Compze.Threading.Interprocess'">Compze.Threading.Interprocess</ReleaseFamily>

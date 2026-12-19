@@ -4,6 +4,7 @@
 
 $script:RepositoryRoot = Split-Path -Parent $PSScriptRoot
 $script:SolutionPath = Join-Path $script:RepositoryRoot 'Compze.Threading.slnx'
+$script:GitHubRepository = 'mlidbom/Compze.Threading'
 
 # How many MSBuild nodes the commands' builds and cleans use unless given -MaxCpuCount: 8, or one for each logical processor
 # on a machine with fewer. dotnet's own default, one for each logical processor, builds no faster on a machine with more,
