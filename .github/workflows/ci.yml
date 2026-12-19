@@ -1,0 +1,67 @@
+# Builds Compze.Threading.slnx and runs every specification: on Linux in the Release configuration, and on Windows in Debug,
+# as Compze.Utilities' CI ran them before they moved here. Runs on pushes to main and pull requests; a push to another branch
+# starts none: gh workflow run ci.yml --ref <branch> does. A push to main that changes only .aigents, the raigents' roles and
+# memories, starts none either.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['.aigents/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "true"
+  # Performance specifications run as stress tests, their time limits not asserted, as in Compze's CI: a shared runner's timings say
+  # little. COMPZE_MACHINE_SLOWNESS multiplies the limits, should stress-test-only be turned off.
+  COMPZE_PERFORMANCE_TESTS_STRESS_TEST_ONLY: "true"
+  COMPZE_MACHINE_SLOWNESS: "5.0"
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.configuration }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            configuration: Release
+          - os: windows-latest
+            configuration: Debug
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Build
+        run: dotnet build Compze.Threading.slnx --configuration ${{ matrix.configuration }}
+
+      - name: Test
+        run: >-
+          dotnet test Compze.Threading.slnx --configuration ${{ matrix.configuration }} --no-build --results-directory TestResults
+          --logger trx --blame-hang --blame-hang-timeout 10min --blame-hang-dump-type full
+
+      - name: Upload the test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.os }}-${{ matrix.configuration }}
+          path: TestResults/**
+          if-no-files-found: ignore
+          retention-days: 7
