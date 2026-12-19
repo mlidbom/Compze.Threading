@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: adb93aea-57f6-47ac-aa23-e90a9f865b15
-  modified: 2026-12-19T18:31:38.816Z
+  modified: 2026-12-19T21:40:36.404Z
 ---
 
 Beyond compze-owner-rep and dbpool-head, whom the role names, these heads asked on 2026-12-19 to be told:
@@ -15,11 +15,12 @@ Beyond compze-owner-rep and dbpool-head, whom the role names, these heads asked 
 - **ti-head, Compze.TypeIdentifiers:** Compze.TypeIdentifiers and Compze.TypeIdentifiers.Sql.Common use
   Compze.Threading; its specifications use Compze.Threading.Testing. Tell it before a breaking release of either, and
   wait until its move is ready: TypeIdentifiers releases before Compze, which uses it.
-- **internals-head, Compze.Internals:** Compze.Internals.Logging, Compze.Internals.Logging.Serilog and
+- **infra-head, Compze.Infrastructure** (the fproj Compze.Internals, and its head internals-head, until the evening of
+  2026-12-19; package ids unchanged): Compze.Internals.Logging, Compze.Internals.Logging.Serilog and
   Compze.Internals.Sql.Common use Compze.Threading; Compze.Sql.InternalSpecifications uses Compze.Threading.Testing. It
   asked on 2026-12-19 for notice before a breaking release of either, and when the shared feed serves one.
 
-Both are also told when the shared feed serves a release of a package they use.
+All are also told when the shared feed serves a release of a package they use.
 
 **Why:** each must prepare its move onto a breaking release, as Compze and DbPool do, and TypeIdentifiers must move
 before Compze can.
