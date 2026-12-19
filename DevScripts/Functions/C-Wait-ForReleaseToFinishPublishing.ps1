@@ -1,11 +1,11 @@
 function C-Wait-ForReleaseToFinishPublishing {
     <#
     .SYNOPSIS
-    Waits for a family's tag release to reach the shared feed and create its GitHub release
+    Waits for a release to reach the shared feed and create its GitHub releases
 
     .DESCRIPTION
-    Follows the Publish run, .github/workflows/publish.yml, of a release tag. Returns as soon as its shared-feed and
-    github-release jobs have succeeded: consumers can then restore the release from the shared feed. Nothing waits for the
+    Follows a Publish run, .github/workflows/publish.yml, which C-Release starts. Returns as soon as its shared-feed and
+    github-releases jobs have succeeded: consumers can then restore the release from the shared feed. Nothing waits for the
     nuget-org job, which fails until nuget.org trusts this repository's publishing.
 
     Throws with the run's URL when a job it waits on fails or is skipped, or after 15 minutes.
@@ -14,7 +14,7 @@ function C-Wait-ForReleaseToFinishPublishing {
     which *> captures, never to the output stream.
 
     .PARAMETER RunId
-    The Publish run to follow. By default the latest tag release's.
+    The Publish run to follow. By default the latest.
 
     .EXAMPLE
     C-Wait-ForReleaseToFinishPublishing
@@ -28,30 +28,30 @@ function C-Wait-ForReleaseToFinishPublishing {
     $elapsed = [System.Diagnostics.Stopwatch]::StartNew()
 
     function Get-PublishRun {
-        $run = Invoke-GitHubRead 'run', 'view', $RunId, '--repo', $script:GitHubRepository, '--json', 'workflowName,url,status,jobs,headBranch,createdAt' | ConvertFrom-Json
+        $run = Invoke-GitHubRead 'run', 'view', $RunId, '--repo', $script:GitHubRepository, '--json', 'workflowName,url,status,jobs,headSha,createdAt' | ConvertFrom-Json
         if ($run.workflowName -cne 'Publish') { throw "$($run.url) is a '$($run.workflowName)' run. Expected Publish." }
         $run
     }
 
     try {
-        $whichRun = if ($RunId) { '' } else { ', the latest tag release' }
+        $whichRun = if ($RunId) { '' } else { ', the latest' }
         if (-not $RunId) {
-            $latest = Invoke-GitHubRead 'run', 'list', '--repo', $script:GitHubRepository, '--workflow', 'publish.yml', '--event', 'push', '--limit', '1', '--json', 'databaseId' | ConvertFrom-Json
-            if (-not $latest) { throw "No tag release in $script:GitHubRepository." }
+            $latest = Invoke-GitHubRead 'run', 'list', '--repo', $script:GitHubRepository, '--workflow', 'publish.yml', '--event', 'workflow_dispatch', '--limit', '1', '--json', 'databaseId' | ConvertFrom-Json
+            if (-not $latest) { throw "No release in $script:GitHubRepository." }
             $RunId = $latest[0].databaseId
         }
 
         $run = Get-PublishRun
-        Write-Host "Following the Publish run of $($run.headBranch), created $(([DateTimeOffset]$run.createdAt).ToLocalTime().ToString('yyyy-MM-dd HH:mm'))${whichRun}: $($run.url)"
+        Write-Host "Following the Publish run of commit $($run.headSha), created $(([DateTimeOffset]$run.createdAt).ToLocalTime().ToString('yyyy-MM-dd HH:mm'))${whichRun}: $($run.url)"
         while ($true) {
             foreach ($job in $run.jobs) {
-                if ($job.name -cin 'ci-passed', 'pack', 'shared-feed / publish', 'github-release' -and
+                if ($job.name -cin 'approved-commit', 'pack', 'shared-feed / publish', 'github-releases' -and
                     $job.status -eq 'completed' -and $job.conclusion -ne 'success') {
                     throw "$($job.name) ended with '$($job.conclusion)' in $($run.url)."
                 }
             }
             $succeeded = @($run.jobs | Where-Object conclusion -EQ 'success' | ForEach-Object name)
-            $pending = @('shared-feed / publish', 'github-release' | Where-Object { $_ -cnotin $succeeded })
+            $pending = @('shared-feed / publish', 'github-releases' | Where-Object { $_ -cnotin $succeeded })
             if (-not $pending) { return }
             if ($run.status -eq 'completed') { throw "$($run.url) completed without success for $($pending -join ', ')." }
             if ($elapsed.Elapsed.TotalMinutes -ge 15) { throw "Timed out after 15 minutes waiting for $($pending -join ', ') in $($run.url)." }

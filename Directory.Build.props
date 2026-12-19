@@ -1,6 +1,4 @@
 <Project>
-  <!-- Which release family each package belongs to, and each family's version. -->
-  <Import Project="$(MSBuildThisFileDirectory)ReleaseFamilies.props" />
   <!-- Every project targets .NET 11, unless its own project file says otherwise, as Compze.Threading.Analyzers does, which
        targets netstandard2.0. And every project compiles with the newest C# its compiler has,
        which is the same everywhere because global.json pins the SDK. -->

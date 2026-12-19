@@ -41,7 +41,7 @@ function C-Verify-ReleaseCommit {
         if (-not $Branch) { $Branch = git -C $script:RepositoryRoot symbolic-ref --short HEAD }
         $pushedRef = git ls-remote --exit-code "https://github.com/$script:GitHubRepository.git" "refs/heads/$Branch"
         $commit = ($pushedRef -split "`t")[0]
-        $RunId = Start-CiRun -Branch $Branch -Commit $commit
+        $RunId = Start-WorkflowRun -Workflow ci.yml -Branch $Branch -Commit $commit
     }
     $url = "https://github.com/$script:GitHubRepository/actions/runs/$RunId"
     Write-Host "Verifying release commit $commit, by CI run $url"

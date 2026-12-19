@@ -1,21 +1,24 @@
-# Publishes a release of one release family when its tag, <family>/v<version>, is pushed on a commit whose CI run passed:
-# the family's packages to the shared feed and to nuget.org, and a GitHub release with that version's sections of its
-# packages' changelogs once the shared feed serves them. ReleaseFamilies.props says which packages each family holds and
-# its version. Nothing waits for nuget.org.
+# Releases each package whose version no release has published yet, from the commit on main that threading-head approved,
+# whose CI run passed. Run by hand, by C-Release: gh workflow run publish.yml --ref main -f commit=<full SHA>.
+# Each package's version is the one its project file states, and a package whose release tag, <package>/v<version>, exists
+# is left out. The rest go to the shared feed and to nuget.org, and once the shared feed serves them, each gets its GitHub
+# release, with its tag and that version's section of its changelog. Nothing waits for nuget.org.
 name: Publish
 
 on:
-  push:
-    tags: ['Compze.*/v*']
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The full SHA of the commit on main approved for release
+        type: string
+        required: true
 
 permissions:
   contents: read
 
-# A group per tag, not one for all: GitHub keeps one run of a group pending and cancels the pending one a third run replaces,
-# so the tags of several families pushed at once would cancel each other's releases. The shared feed's update takes
-# concurrent publishers, and nuget.org does.
+# One release at a time: a run started while another runs waits for it, and then finds what that one released tagged.
 concurrency:
-  group: publish-${{ github.ref }}
+  group: publish
   cancel-in-progress: false
 
 env:
@@ -23,31 +26,37 @@ env:
   DOTNET_NOLOGO: "true"
 
 jobs:
-  # The release's go is given on a commit whose CI run passed: this checks that one did, rather than running every
-  # specification again.
-  ci-passed:
+  # The go is given on a commit whose CI run passed: this checks that one did, rather than running every specification again.
+  approved-commit:
     runs-on: ubuntu-latest
     permissions:
       actions: read
     steps:
-      - name: Require a passed CI run of the tagged commit
+      - name: Require main at the approved commit
+        env:
+          APPROVED_COMMIT: ${{ inputs.commit }}
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ] || [ "$GITHUB_SHA" != "$APPROVED_COMMIT" ]; then
+            echo "::error::A release runs on main at the approved commit, $APPROVED_COMMIT. This run is on $GITHUB_REF at $GITHUB_SHA."
+            exit 1
+          fi
+
+      - name: Require a passed CI run of the commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # All of the commit's runs, filtered here: GitHub's status filter can leave out a passed workflow_dispatch run.
           passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --json conclusion --jq '[.[] | select(.conclusion == "success")] | length')
           if [ "$passed" -eq 0 ]; then
-            echo "::error::No CI run of $GITHUB_SHA has passed: run ci.yml on it, then push the tag again."
+            echo "::error::No CI run of $GITHUB_SHA has passed: run ci.yml on it, then start the release again."
             exit 1
           fi
 
   pack:
-    needs: ci-passed
+    needs: approved-commit
     runs-on: ubuntu-latest
     outputs:
-      family: ${{ steps.release.outputs.family }}
-      version: ${{ steps.release.outputs.version }}
-      artifact: ${{ steps.release.outputs.artifact }}
+      artifact: release-${{ github.sha }}
     steps:
       - uses: actions/checkout@v7
 
@@ -55,45 +64,26 @@ jobs:
         with:
           dotnet-version: '11.0.x'
 
-      - name: The family and version the tag names
-        id: release
-        run: |
-          family="${GITHUB_REF_NAME%%/v*}"
-          version="${GITHUB_REF_NAME#*/v}"
-          echo "family=$family" >> "$GITHUB_OUTPUT"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "artifact=packages-$family-$version" >> "$GITHUB_OUTPUT"
+      - name: Pack every package
+        run: dotnet pack Compze.Threading.slnx --configuration Release --output packed
 
-      - name: Pack the family's packages
-        run: |
-          packages=$(python3 .github/scripts/check_the_release.py packages "$GITHUB_REF_NAME")
-          for package in $packages; do
-            dotnet pack "src/$package/$package.csproj" --configuration Release --output artifacts
-          done
-
-      # Each package at the tag's version; exact versions where a package uses another's internals; every dependency on
-      # another family at a version a feed serves; and the version's changelog sections, which become the release notes.
-      - name: Check the packages and take the release notes
-        run: python3 .github/scripts/check_the_release.py check "$GITHUB_REF_NAME" artifacts artifacts/release-notes.md
+      # Takes the packages whose versions no release has published, checks them, and writes their release notes.
+      - name: Check the release, and lay it out
+        run: python3 .github/scripts/check_the_release.py packed release
 
       # The packages alone, at the artifact's root, as the shared feed's workflows take them; the symbol packages and the
-      # release notes in an artifact of their own, for nuget.org and the GitHub release.
-      - name: Separate the packages from the rest
-        run: |
-          mkdir packages
-          mv artifacts/*.nupkg packages/
-
+      # release notes in an artifact of their own, for nuget.org and the GitHub releases.
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ steps.release.outputs.artifact }}
-          path: packages/
+          name: release-${{ github.sha }}
+          path: release/packages/
           if-no-files-found: error
           compression-level: 0
 
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ steps.release.outputs.artifact }}-symbols-and-notes
-          path: artifacts/
+          name: release-${{ github.sha }}-symbols-and-notes
+          path: release/symbols-and-notes/
           if-no-files-found: error
           compression-level: 0
 
@@ -106,8 +96,9 @@ jobs:
     secrets:
       deploy-key: ${{ secrets.NUGET_FEED_DEPLOY_KEY }}
 
-  # Once the shared feed serves the release, consumers can restore it: the GitHub release says so then, not after nuget.org.
-  github-release:
+  # Once the shared feed serves the release, consumers can restore it: the GitHub releases say so then, not after nuget.org.
+  # Each tags its package's version, so the next release leaves it out.
+  github-releases:
     needs: [pack, shared-feed]
     runs-on: ubuntu-latest
     permissions:
@@ -122,14 +113,22 @@ jobs:
           name: ${{ needs.pack.outputs.artifact }}-symbols-and-notes
           path: release
 
-      - name: Create the GitHub release
+      # A rerun of this job after a failure leaves out the releases the failed run created.
+      - name: Create each package's GitHub release, and its tag
+        working-directory: release
         env:
           GH_TOKEN: ${{ github.token }}
-          FAMILY: ${{ needs.pack.outputs.family }}
-          VERSION: ${{ needs.pack.outputs.version }}
         run: |
-          prerelease=$([[ "$VERSION" == *-* ]] && echo --prerelease || true)
-          gh release create "$GITHUB_REF_NAME" release/*.nupkg --repo "$GITHUB_REPOSITORY" --title "$FAMILY $VERSION" --notes-file release/release-notes.md --latest=false $prerelease
+          jq -c '.[]' release.json | while read -r github_release; do
+            tag=$(jq -r .tag <<< "$github_release")
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+              echo "$tag was created earlier."
+              continue
+            fi
+            prerelease=$(jq -r 'if .prerelease then "--prerelease" else "" end' <<< "$github_release")
+            mapfile -t files < <(jq -r '.files[]' <<< "$github_release")
+            gh release create "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$(jq -r .title <<< "$github_release")" --notes-file "$(jq -r .notes <<< "$github_release")" --latest=false $prerelease
+          done
 
   nuget-org:
     needs: pack
@@ -149,8 +148,9 @@ jobs:
 
       # nuget.org Trusted Publishing: a policy on nuget.org (owner MagnusLidbom) trusts repository mlidbom/Compze.Threading,
       # workflow file publish.yml. Not yet: Magnus adds that policy once nuget.org unlocks his account, locked since
-      # 2026-12-10. Until then this job fails, and the shared feed serves the release regardless. Renaming this file or the repository stops publishing until that policy is updated. The key
-      # expires after one hour, so this step stays immediately before the push.
+      # 2026-12-10. Until then this job fails, and the shared feed serves the release regardless. Renaming this file or the
+      # repository stops publishing until that policy is updated. The key expires after one hour, so this step stays
+      # immediately before the push.
       - name: Get a short-lived nuget.org API key (Trusted Publishing)
         id: nuget-login
         uses: NuGet/login@v1

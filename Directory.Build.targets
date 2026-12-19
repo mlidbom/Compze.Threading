@@ -21,11 +21,6 @@
     <Version Condition="$(Version.Contains('-'))">$(Version).$(CompzeLocalPackSuffix)</Version>
     <Version Condition="!$(Version.Contains('-'))">$(Version)-$(CompzeLocalPackSuffix)</Version>
   </PropertyGroup>
-  <!-- A package belongs to a release family, which gives it its version: ReleaseFamilies.props. -->
-  <Target Name="CompzeRequireAReleaseFamily" BeforeTargets="Build;Pack"
-          Condition="'$(IsPackable)' != 'false' And '$(IsTestProject)' != 'true' And '$(ReleaseFamily)' == ''">
-    <Error Text="$(MSBuildProjectName) is packable and in no release family: name it in ReleaseFamilies.props, or set IsPackable to false." />
-  </Target>
   <!-- Exact versions of the packages whose internals a package uses. Internals carry no compatibility promise, so a package that
        uses another's internals requires the exact version it was built against, [x.y.z], and NuGet warns (NU1608) or refuses
        (NU1107) a pairing that no commit built. Its other dependencies keep their minimum versions. A package uses the internals
