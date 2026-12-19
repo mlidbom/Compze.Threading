@@ -38,9 +38,10 @@ jobs:
           - os: windows-latest
             configuration: Debug
 
+    # Through the C-* commands, as a build and a test run on a developer's machine go: CI checks what they check.
     defaults:
       run:
-        shell: bash
+        shell: pwsh
 
     steps:
       - uses: actions/checkout@v7
@@ -50,12 +51,15 @@ jobs:
           dotnet-version: '11.0.x'
 
       - name: Build
-        run: dotnet build Compze.Threading.slnx --configuration ${{ matrix.configuration }}
+        run: |
+          ./load-development-commands.ps1
+          C-Build -Configuration ${{ matrix.configuration }}
 
+      # A test hung for 10 minutes is dumped and ended, so that the run fails with a dump of where it hung.
       - name: Test
-        run: >-
-          dotnet test Compze.Threading.slnx --configuration ${{ matrix.configuration }} --no-build --results-directory TestResults
-          --logger trx --blame-hang --blame-hang-timeout 10min --blame-hang-dump-type full
+        run: |
+          ./load-development-commands.ps1
+          C-Test -NoBuild -Configuration ${{ matrix.configuration }} -DumpHungTestsAfterMinutes 10 -KeepResultsIn TestResults
 
       - name: Upload the test results
         if: failure()

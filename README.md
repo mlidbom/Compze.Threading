@@ -20,12 +20,17 @@ The packages are on nuget.org. Their releases up to December 2026 were made from
 
 ## Building
 
-```shell
-dotnet build Compze.Threading.slnx
-dotnet test Compze.Threading.slnx
+The development commands, the C-* commands, build and test the repository, as CI does. In PowerShell 7, at the root of a
+checkout:
+
+```powershell
+. ./load-development-commands.ps1   # imports this checkout's C-* commands
+C-Build                             # builds, and counts the warnings in every project
+C-Test                              # builds, runs every specification, and names each that failed
+C-Get-Commands                      # lists the commands; Get-Help <command> -Full says all of each
 ```
 
-The .NET SDK that `global.json` names is required.
+They are in `DevScripts/`. The .NET SDK that `global.json` names is required.
 
 ## License
 
