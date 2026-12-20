@@ -79,13 +79,13 @@ lock's files once it is released:
 
 ```csharp
 var jobLocks = IProcessLockFamily.New(new DirectoryInfo(Path.Combine(directory.FullName, "job-locks")));
-using(await jobLocks.LockNamed($"job {jobId}").TakeAsync("running the job", WaitTimeout.Infinite, cancellationToken))
+using(await jobLocks.CreateLock($"job {jobId}").TakeAsync("running the job", WaitTimeout.Infinite, cancellationToken))
 {
     // Every other process taking the lock of this name, of a family over the same folder, waits until the hold is disposed.
 }
 ```
 
-`IProcessLockFamily.LockNamed` returns an ordinary `Interprocess.IProcessLock`, with a separate queue for each lock.
+`IProcessLockFamily.CreateLock` returns an ordinary `Interprocess.IProcessLock`, with a separate queue for each lock.
 A lock name is any string
 that isn't blank, compared ordinally, so "A" and "a" are two locks on every operating system: the lock's file is named
 after a hash of the name. Different names never wait for each other, so `TryTake(purpose, WaitTimeout.Zero)` of a free

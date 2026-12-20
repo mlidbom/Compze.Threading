@@ -20,7 +20,7 @@ public class When_a_plain_Windows_reader_has_the_file_of_a_held_lock_of_the_fami
 
    public When_a_plain_Windows_reader_has_the_file_of_a_held_lock_of_the_family_open()
    {
-      _hold = Holding(Family.LockNamed(LockName).Take(Purpose, WaitTimeout.Zero))!;
+      _hold = Holding(Family.CreateLock(LockName).Take(Purpose, WaitTimeout.Zero))!;
       _reader = File.OpenRead(FamilyFolder.GetFiles().Single(it => it.Extension == ".lock").FullName);
    }
 
@@ -31,7 +31,7 @@ public class When_a_plain_Windows_reader_has_the_file_of_a_held_lock_of_the_fami
    }
 
    ///<summary>Has another process take the lock named <paramref name="lockName"/> of the family and release it: its first take sweeps the folder.</summary>
-   async Task AnotherProcessTakesAndReleasesTheLockNamed(string lockName) =>
+   async Task TakeAndReleaseLockInAnotherProcessAsync(string lockName) =>
       (await ExplicitTestInAChildProcess.RunAsync(typeof(ProcessLockFamilyScenariosForAChildProcess),
                                                   nameof(ProcessLockFamilyScenariosForAChildProcess.take_the_lock_and_release_it),
                                                   Patience,
@@ -51,15 +51,15 @@ public class When_a_plain_Windows_reader_has_the_file_of_a_held_lock_of_the_fami
 
       [XF(Skip = OnlyWindowsLetsAReaderOpenAHeldLocksFile, SkipType = typeof(When_a_plain_Windows_reader_has_the_file_of_a_held_lock_of_the_family_open), SkipUnless = nameof(OnWindows))]
       public void a_TryTake_with_a_WaitTimeout_of_zero_of_the_lock_name_returns_a_hold() =>
-         Holding(AnotherInstanceOfTheFamily().LockNamed(LockName).TryTake(Purpose, WaitTimeout.Zero)).Must().NotBeNull();
+         Holding(AnotherInstanceOfTheFamily().CreateLock(LockName).TryTake(Purpose, WaitTimeout.Zero)).Must().NotBeNull();
 
       [XF(Skip = OnlyWindowsLetsAReaderOpenAHeldLocksFile, SkipType = typeof(When_a_plain_Windows_reader_has_the_file_of_a_held_lock_of_the_family_open), SkipUnless = nameof(OnWindows))]
       public Task another_process_whose_first_take_sweeps_the_folder_takes_and_releases_another_lock_of_the_family() =>
-         AnotherProcessTakesAndReleasesTheLockNamed("another lock name");
+         TakeAndReleaseLockInAnotherProcessAsync("another lock name");
 
       [XF(Skip = OnlyWindowsLetsAReaderOpenAHeldLocksFile, SkipType = typeof(When_a_plain_Windows_reader_has_the_file_of_a_held_lock_of_the_family_open), SkipUnless = nameof(OnWindows))]
       public Task another_process_whose_first_take_sweeps_the_folder_takes_and_releases_the_lock() =>
-         AnotherProcessTakesAndReleasesTheLockNamed(LockName);
+         TakeAndReleaseLockInAnotherProcessAsync(LockName);
 
       public class and_the_reader_closes_the_file : and_the_lock_is_released
       {
@@ -70,7 +70,7 @@ public class When_a_plain_Windows_reader_has_the_file_of_a_held_lock_of_the_fami
             protected override async Task InitializeAsyncInternal()
             {
                await base.InitializeAsyncInternal();
-               await AnotherProcessTakesAndReleasesTheLockNamed("another lock name");
+               await TakeAndReleaseLockInAnotherProcessAsync("another lock name");
             }
 
             [XF(Skip = OnlyWindowsLetsAReaderOpenAHeldLocksFile, SkipType = typeof(When_a_plain_Windows_reader_has_the_file_of_a_held_lock_of_the_family_open), SkipUnless = nameof(OnWindows))]
@@ -79,7 +79,7 @@ public class When_a_plain_Windows_reader_has_the_file_of_a_held_lock_of_the_fami
 
          public class and_the_lock_is_taken_and_released_again : and_the_reader_closes_the_file
          {
-            public and_the_lock_is_taken_and_released_again() => Family.LockNamed(LockName).Take(Purpose, WaitTimeout.Zero).Dispose();
+            public and_the_lock_is_taken_and_released_again() => Family.CreateLock(LockName).Take(Purpose, WaitTimeout.Zero).Dispose();
 
             [XF(Skip = OnlyWindowsLetsAReaderOpenAHeldLocksFile, SkipType = typeof(When_a_plain_Windows_reader_has_the_file_of_a_held_lock_of_the_family_open), SkipUnless = nameof(OnWindows))]
             public void the_folder_keeps_only_the_familys_guard() => FilesInTheFamilysFolder().Must().SequenceEqual(["family.guard"]);

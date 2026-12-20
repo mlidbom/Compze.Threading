@@ -15,7 +15,7 @@ public partial interface IProcessLockFamily
          _folder = new ProcessLockFamilyFolder(folder);
       }
 
-      public IProcessLock LockNamed(string lockName)
+      public IProcessLock CreateLock(string lockName)
       {
          ProcessLockArguments.AssertIsALockName(lockName);
          return new ProcessLockOfAFamily(_folder, lockName);

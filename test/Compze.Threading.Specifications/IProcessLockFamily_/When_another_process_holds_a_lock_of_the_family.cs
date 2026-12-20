@@ -37,17 +37,17 @@ public class When_another_process_holds_a_lock_of_the_family : ProcessLockFamily
    };
 
    [XF] public void a_TryTake_with_a_WaitTimeout_of_zero_of_the_lock_name_returns_null() =>
-      Holding(Family.LockNamed(LockName).TryTake(Purpose, WaitTimeout.Zero)).Must().BeNull();
+      Holding(Family.CreateLock(LockName).TryTake(Purpose, WaitTimeout.Zero)).Must().BeNull();
 
    [XF] public void a_TryTake_with_a_WaitTimeout_of_zero_of_another_lock_name_returns_a_hold() =>
-      Holding(Family.LockNamed("another lock name").TryTake(Purpose, WaitTimeout.Zero)).Must().NotBeNull();
+      Holding(Family.CreateLock("another lock name").TryTake(Purpose, WaitTimeout.Zero)).Must().NotBeNull();
 
    [XF] public void a_Take_that_gives_up_says_what_the_other_process_holds_it_for() =>
-      Invoking(() => Holding(Family.LockNamed(LockName).Take(Purpose, WaitTimeout.Milliseconds(100)))).Must().Throw<TimeoutException>()
+      Invoking(() => Holding(Family.CreateLock(LockName).Take(Purpose, WaitTimeout.Milliseconds(100)))).Must().Throw<TimeoutException>()
                                                                                                       .Which.Message.Must().Contain(ProcessLockFamilyScenariosForAChildProcess.ChildProcessPurpose);
 
    [XF] public void a_Take_that_gives_up_names_the_other_process() =>
-      Invoking(() => Holding(Family.LockNamed(LockName).Take(Purpose, WaitTimeout.Milliseconds(100)))).Must().Throw<TimeoutException>()
+      Invoking(() => Holding(Family.CreateLock(LockName).Take(Purpose, WaitTimeout.Milliseconds(100)))).Must().Throw<TimeoutException>()
                                                                                                       .Which.Message.Must().Contain($"process {OtherProcess.ProcessId} (");
 
    public class and_the_other_process_is_killed : When_another_process_holds_a_lock_of_the_family
@@ -59,7 +59,7 @@ public class When_another_process_holds_a_lock_of_the_family : ProcessLockFamily
       }
 
       //Windows can finish releasing a killed process's lock after the process has exited.
-      [XF] public void a_TryTake_of_the_lock_name_returns_a_hold() => Holding(Family.LockNamed(LockName).TryTake(Purpose, WaitTimeout.Seconds(10))).Must().NotBeNull();
+      [XF] public void a_TryTake_of_the_lock_name_returns_a_hold() => Holding(Family.CreateLock(LockName).TryTake(Purpose, WaitTimeout.Seconds(10))).Must().NotBeNull();
 
       public class and_another_process_takes_and_releases_another_lock_of_the_family : and_the_other_process_is_killed
       {

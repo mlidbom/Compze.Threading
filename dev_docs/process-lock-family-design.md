@@ -5,7 +5,7 @@ Compze.Threading 0.23.0-alpha: 0.22.0-alpha went out first, with the `caf()` CA2
 
 ## The headline
 
-- **One new public interface, `IProcessLockFamily`:** a factory over a folder, and `LockNamed(name)`, which returns an
+- **One new public interface, `IProcessLockFamily`:** a factory over a folder, and `IProcessLockFamily.CreateLock(lockName)`, which returns an
   ordinary `IProcessLock`. A consumer takes and releases that lock as any other, and never sees a file.
 - **Safe deletion by one rule the family keeps:** a name's files are opened only while holding the family's
   *guard* shared, and deleted only while holding it exclusively, by whoever holds that name's lock. The guard is a file
@@ -42,24 +42,23 @@ public partial interface IProcessLockFamily
 {
    //review-naming: IProcessLockFamily, for the process locks named within one folder.
    //review-naming: IProcessLockFamily.New, the factory, as IProcessLock.New is named.
-   //review-naming: LockNamed and its parameter lockName, for one lock of the family.
 
    public static IProcessLockFamily New(DirectoryInfo folder) => ...;
 
-   IProcessLock LockNamed(string lockName);
+   IProcessLock CreateLock(string lockName);
 }
 ```
 
 ```csharp
 var runnerLocks = IProcessLockFamily.New(folder);
-using var hold = await runnerLocks.LockNamed($"{endpointId}-{storeId:N}")
+using var hold = await runnerLocks.CreateLock($"{endpointId}-{storeId:N}")
                                   .TakeAsync("running at-least-once tommands", WaitTimeout.Infinite, cancellationToken);
 ```
 
 - **What a family is:** the process locks named within one folder. Every family made over the same folder, in any
   process on the machine, is the same family: one lock name is one lock.
 - **What a consumer gets:** `IProcessLock`, unchanged, with its four takes and `IProcessLock.FindLastHolderDescription`. Nothing new to
-  learn but the factory and `LockNamed`.
+  learn but the factory and `IProcessLockFamily.CreateLock`.
 - **A lock name is any string that isn't blank,** compared ordinally, so "A" and "a" are two locks on every operating
   system. The family names the lock's file after a hash of the name (the first 16 bytes of its SHA-256, in hex), so no
   rule of a file system's names reaches the API. That is how Compze's database process locks
@@ -288,7 +287,7 @@ its folder, its id, and the machine's id. That is about 30 lines; whether it kee
     processes now take their runner locks in Magnus's folder.
 - **Its id, created once without a domain lock:** under the family's lock named `lock domain id`, read the file, or
   write it, as a temporary file moved into place.
-- **The runner lock:** `LockNamed($"{endpointId}-{storeId:N}")`, taken with `WaitTimeout.Infinite`, and its
+- **The runner lock:** `IProcessLockFamily.CreateLock($"{endpointId}-{storeId:N}")`, taken with `WaitTimeout.Infinite`, and its
   `IProcessLockHold` kept in `HeldByThisProcess`, as `RunnerLock` is now, so that a failed stop's hold is never let go by
   the finalizer.
 
@@ -364,9 +363,8 @@ Magnus's go, 2026-12-09, on topic `0bc908de8f97441fb8dc6e5dcde48732`, on increme
 2. **Deletion on release and at first use.**
 3. **Waking on release:** "later if ever" (section 6).
 4. **Tessaging's upgrade:** a new lock domain, with the temporary migration shim of section 9.
-5. **The snames,** marked `review-naming:` for his later pass: `IProcessLockFamily` (or `IProcessLocks.InFolder`,
-   mirroring `IDatabaseProcessLocks`), `New`, `LockNamed` and `lockName`. The topics called a lock name a "key": the
-   design follows `IDatabaseProcessLocks`' "lock name" instead.
+5. **The factory.** `IProcessLockFamily.New` creates the family. On 2026-12-20 Magnus chose
+   `IProcessLockFamily.CreateLock(lockName)` for creating a lock object without taking the lock.
 
 ## Considered and not chosen
 

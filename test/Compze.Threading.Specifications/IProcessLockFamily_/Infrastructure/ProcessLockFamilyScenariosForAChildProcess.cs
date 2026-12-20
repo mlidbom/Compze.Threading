@@ -40,7 +40,7 @@ public class ProcessLockFamilyScenariosForAChildProcess
    [XF(Explicit = true)] public void taking_the_lock_throws_a_StateAssertionFailedException() =>
       Invoking(() => TheLock().TryTake("a specification that a family whose lock files keep no one out is refused", WaitTimeout.Zero)).Must().Throw<StateAssertionFailedException>();
 
-   static IProcessLock TheLock() => TheFamily().LockNamed(Variable(LockNameVariable));
+   static IProcessLock TheLock() => TheFamily().CreateLock(Variable(LockNameVariable));
 
    static IProcessLockFamily TheFamily() => IProcessLockFamily.New(new DirectoryInfo(Variable(FolderVariable)));
 

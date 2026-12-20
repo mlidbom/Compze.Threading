@@ -1,6 +1,6 @@
 namespace Compze.Threading.Interprocess;
 
-///<summary>The process locks named within one folder: <see cref="LockNamed"/> returns the <see cref="IProcessLock"/> of a lock name, taken and<br/>
+///<summary>The process locks named within one folder: <see cref="CreateLock"/> returns the <see cref="IProcessLock"/> of a lock name, taken and<br/>
 /// released as any other. Every family made over the same folder, in any process on the machine, is the same family: one lock name is one lock.<br/>
 /// For locks named after what comes and goes, such as one per job or per tenant: the family deletes a lock's files once it is released, which<br/>
 /// <see cref="IProcessLock.New"/> can't, as each of its locks is a file kept for good.</summary>
@@ -31,7 +31,6 @@ public partial interface IProcessLockFamily
 {
    //review-naming: IProcessLockFamily, for the process locks named within one folder.
    //review-naming: IProcessLockFamily.New, the factory, as IProcessLock.New is named.
-   //review-naming: LockNamed and its parameter lockName, for one lock of the family.
 
    ///<summary>The family of the process locks named within <paramref name="folder"/>, which must exist: every family made over that folder, in any<br/>
    /// process on the machine, is the same family.</summary>
@@ -41,5 +40,5 @@ public partial interface IProcessLockFamily
    /// made over the same folder, is the same lock.</summary>
    ///<remarks>A take of it that gives up, and its <see cref="IProcessLock.FindLastHolderDescription"/>, describe its last holder as for any<br/>
    /// <see cref="IProcessLock"/>. Its release deletes the description with the lock's file, so of a free lock that description is usually null.</remarks>
-   IProcessLock LockNamed(string lockName);
+   IProcessLock CreateLock(string lockName);
 }

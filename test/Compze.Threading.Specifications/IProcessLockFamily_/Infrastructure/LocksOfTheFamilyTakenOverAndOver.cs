@@ -31,7 +31,7 @@ static class LocksOfTheFamilyTakenOverAndOver
       for(var take = 0; take < TakesPerThread; take++)
       {
          var lockName = LockNames[(thread + take) % LockNames.Length];
-         using var hold = await family.LockNamed(lockName).TakeAsync("a specification that takes and releases locks of the family over and over", WaitTimeout.Seconds(60), cancellationToken);
+         using var hold = await family.CreateLock(lockName).TakeAsync("a specification that takes and releases locks of the family over and over", WaitTimeout.Seconds(60), cancellationToken);
          holderCounts.Update(it => it.OneMoreHolderOf(lockName));
          await Task.Delay(take % 2, cancellationToken);
          holderCounts.Update(it => it.OneHolderLessOf(lockName));

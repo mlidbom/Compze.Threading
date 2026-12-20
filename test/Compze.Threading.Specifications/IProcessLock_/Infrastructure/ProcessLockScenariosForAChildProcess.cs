@@ -50,7 +50,7 @@ public class ProcessLockScenariosForAChildProcess
 
    static IProcessLock TheLock() =>
       Environment.GetEnvironmentVariable(ProcessLockFamilyScenariosForAChildProcess.FolderVariable) is {} folder
-         ? IProcessLockFamily.New(new DirectoryInfo(folder)).LockNamed(Variable(ProcessLockFamilyScenariosForAChildProcess.LockNameVariable))
+         ? IProcessLockFamily.New(new DirectoryInfo(folder)).CreateLock(Variable(ProcessLockFamilyScenariosForAChildProcess.LockNameVariable))
          : IProcessLock.New(new FileInfo(Variable(LockFileVariable)));
 
    static string Variable(string name) => Environment.GetEnvironmentVariable(name)

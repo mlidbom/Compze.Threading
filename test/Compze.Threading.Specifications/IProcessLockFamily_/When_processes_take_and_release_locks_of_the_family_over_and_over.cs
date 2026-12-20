@@ -48,7 +48,7 @@ public class When_processes_take_and_release_locks_of_the_family_over_and_over :
 
    void TakeAndReleaseAFreeLockNameUntilEveryProcessHasExited(IReadOnlyList<ExplicitTestInAChildProcess> processes)
    {
-      var freeLock = Family.LockNamed("a lock name no other process takes");
+      var freeLock = Family.CreateLock("a lock name no other process takes");
       var waited = Stopwatch.StartNew();
       while(!processes.All(it => it.HasExited) && waited.Elapsed < Patience)
       {

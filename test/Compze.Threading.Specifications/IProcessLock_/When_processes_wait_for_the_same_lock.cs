@@ -20,7 +20,7 @@ public class When_processes_wait_for_the_same_lock : ProcessLockSpecification
    {
       var folder = LockDirectory.CreateSubdirectory("family");
       const string lockName = "one job";
-      await AssertOrderAsync(IProcessLockFamily.New(folder).LockNamed(lockName), new Dictionary<string, string>
+      await AssertOrderAsync(IProcessLockFamily.New(folder).CreateLock(lockName), new Dictionary<string, string>
       {
          [ProcessLockFamilyScenariosForAChildProcess.FolderVariable] = folder.FullName,
          [ProcessLockFamilyScenariosForAChildProcess.LockNameVariable] = lockName
