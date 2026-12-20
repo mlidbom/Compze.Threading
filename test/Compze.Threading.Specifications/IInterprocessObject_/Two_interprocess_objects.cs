@@ -89,7 +89,7 @@ public abstract class Two_interprocess_objects : UniversalTestBase
       [XF] public void an_update_of_the_first_is_read_through_the_second() => TheSecondsNameAfterAnUpdateOfTheFirst().Must().Be("Updated through the first");
 
       [XF] public void the_second_is_not_updated_while_another_thread_holds_the_first() =>
-         Invoking(UpdatingTheSecondWhileAnotherThreadHoldsTheFirst()).Must().Throw<TakeLockTimeoutException>();
+         Invoking(UpdatingTheSecondWhileAnotherThreadHoldsTheFirst()).Must().Throw<LockTimeoutException>();
    }
 
    public class over_one_path_spelled_in_capitals : Two_interprocess_objects
@@ -98,6 +98,6 @@ public abstract class Two_interprocess_objects : UniversalTestBase
 
       [XF(Skip = "Only Windows' file systems ignore case.", SkipType = typeof(Two_interprocess_objects), SkipUnless = nameof(OnWindows))]
       public void on_Windows_the_second_is_not_updated_while_another_thread_holds_the_first() =>
-         Invoking(UpdatingTheSecondWhileAnotherThreadHoldsTheFirst()).Must().Throw<TakeLockTimeoutException>();
+         Invoking(UpdatingTheSecondWhileAnotherThreadHoldsTheFirst()).Must().Throw<LockTimeoutException>();
    }
 }

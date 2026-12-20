@@ -1,3 +1,5 @@
+using Compze.Threading.Exceptions;
+
 namespace Compze.Threading;
 
 ///<summary>
@@ -35,18 +37,18 @@ namespace Compze.Threading;
 ///</remarks>
 ///<remarks>A cancelled synchronous condition wait returns ownership to the state the caller entered with. A caller that held no lock<br/>
 /// can receive cancellation while another thread still holds the critical section. A caller that held locks regains exactly those levels first.<br/>
-/// Restoration uses the wait's lock acquisition timeout. If restoration times out, <see cref="Exceptions.TakeLockTimeoutException"/> identifies<br/>
+/// Restoration uses the wait's lock acquisition timeout. If restoration times out, <see cref="LockTimeoutException"/> identifies<br/>
 /// the wait. If restoration is interrupted, <see cref="ThreadInterruptedException"/> propagates. In either case the caller has lost its locks.<br/>
 /// Unwind the old scopes before using the protected state again. Disposing them leaves subsequent acquisitions alone.<br/>
 /// A lost update scope still notifies condition waiters when disposed. A lost read scope wakes none.</remarks>
 public partial interface IAwaitableCriticalSection : ICriticalSectionInfo
 {
 #pragma warning disable CA1068 // Passing cancellation token around is standard practice in modern .NET while the timeout overrides are very rarely used. We don't want to force the common case to use named parameters.
-   ///<summary>Acquires a read lock, blocking until available or <paramref name="timeout"/> expires. Throws <exception cref="Exceptions.TakeLockTimeoutException"/> on timeout. Uses <see cref="ICriticalSectionInfo.LockTimeout"/> if <paramref name="timeout"/> is null.<br/>
+   ///<summary>Acquires a read lock, blocking until available or <paramref name="timeout"/> expires. Throws <exception cref="LockTimeoutException"/> on timeout. Uses <see cref="ICriticalSectionInfo.LockTimeout"/> if <paramref name="timeout"/> is null.<br/>
    /// Code holding it must not change the state this critical section protects: releasing a read lock wakes no wait. <see cref="IAwaitableCriticalSection"/> tells why.</summary>
    IReadLock TakeReadLock(CancellationToken cancellationToken = default, LockTimeout? timeout = null);
 
-   ///<summary>Acquires an update lock, blocking until available or <paramref name="timeout"/> expires. Throws <exception cref="Exceptions.TakeLockTimeoutException"/> on timeout. Uses <see cref="ICriticalSectionInfo.LockTimeout"/> if <paramref name="timeout"/> is null.<br/>
+   ///<summary>Acquires an update lock, blocking until available or <paramref name="timeout"/> expires. Throws <exception cref="LockTimeoutException"/> on timeout. Uses <see cref="ICriticalSectionInfo.LockTimeout"/> if <paramref name="timeout"/> is null.<br/>
    /// Releasing it wakes the waits for a condition, so they evaluate their conditions again.</summary>
    IUpdateLock TakeUpdateLock(CancellationToken cancellationToken = default, LockTimeout? timeout = null);
 

@@ -55,7 +55,7 @@ public partial interface IAwaitableMonitor
 
       WaitTimeout _stackTraceFetchTimeout;
 
-      ImmutableArray<TakeMonitorLockTimeoutException> _timeoutExceptionsOnOtherThreads = [];
+      ImmutableArray<MonitorLockTimeoutException> _timeoutExceptionsOnOtherThreads = [];
 
       ///<summary>Waiters snapshot this task under the monitor. The next update completes it and wakes everyone waiting for that change.</summary>
       TaskCompletionSource? _nextUpdate;
@@ -88,7 +88,7 @@ public partial interface IAwaitableMonitor
 
       Exception RegisterTimeoutException(LockTimeout timedOutAfter, string operation = "")
       {
-         var exception = new TakeMonitorLockTimeoutException(timedOutAfter, _stackTraceFetchTimeout, operation);
+         var exception = new MonitorLockTimeoutException(timedOutAfter, _stackTraceFetchTimeout, operation);
          ImmutableInterlocked.Update(ref _timeoutExceptionsOnOtherThreads, static (registered, newlyRegistered) => registered.Add(newlyRegistered), exception);
          return exception;
       }

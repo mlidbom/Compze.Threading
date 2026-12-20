@@ -78,7 +78,7 @@ public abstract class Two_awaitable_mutexes : UniversalTestBase
       public over_one_path_spelled_with_a_parent_folder_segment() => OpenOver(InTheDirectory("mutex"), InTheDirectory("elsewhere", "..", "mutex"));
 
       [XF] public void the_second_is_not_taken_while_another_thread_holds_the_first() =>
-         Invoking(TakingTheSecondWhileAnotherThreadHoldsTheFirst()).Must().Throw<TakeLockTimeoutException>();
+         Invoking(TakingTheSecondWhileAnotherThreadHoldsTheFirst()).Must().Throw<LockTimeoutException>();
    }
 
    public class over_one_path_spelled_relative_to_the_current_directory : Two_awaitable_mutexes
@@ -87,7 +87,7 @@ public abstract class Two_awaitable_mutexes : UniversalTestBase
          OpenOver(InTheDirectory("mutex"), Path.GetRelativePath(Environment.CurrentDirectory, InTheDirectory("mutex")));
 
       [XF] public void the_second_is_not_taken_while_another_thread_holds_the_first() =>
-         Invoking(TakingTheSecondWhileAnotherThreadHoldsTheFirst()).Must().Throw<TakeLockTimeoutException>();
+         Invoking(TakingTheSecondWhileAnotherThreadHoldsTheFirst()).Must().Throw<LockTimeoutException>();
    }
 
    public class over_one_path_spelled_in_capitals : Two_awaitable_mutexes
@@ -96,6 +96,6 @@ public abstract class Two_awaitable_mutexes : UniversalTestBase
 
       [XF(Skip = "Only Windows' file systems ignore case.", SkipType = typeof(Two_awaitable_mutexes), SkipUnless = nameof(OnWindows))]
       public void on_Windows_the_second_is_not_taken_while_another_thread_holds_the_first() =>
-         Invoking(TakingTheSecondWhileAnotherThreadHoldsTheFirst()).Must().Throw<TakeLockTimeoutException>();
+         Invoking(TakingTheSecondWhileAnotherThreadHoldsTheFirst()).Must().Throw<LockTimeoutException>();
    }
 }

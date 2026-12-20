@@ -127,7 +127,7 @@ public partial class IAwaitableCriticalSection_Cancellation_specification
          using var probe = criticalSection.TakeReadLock(timeout: LockTimeout.Zero);
          acquired = true;
       }
-      catch(TakeLockTimeoutException) { acquired = false; }
+      catch(LockTimeoutException) { acquired = false; }
       acquired.Must().Be(expected);
    }
 }

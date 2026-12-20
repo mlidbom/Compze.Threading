@@ -24,7 +24,7 @@ measurement's noise (`Compze.Tests.Benchmarks`, BenchmarkDotNet in process, .NET
 
 - The Compze primitives' lock timeout is kept: a thread that waits longer than `LockTimeout.Default` for another
   thread's factory throws a `TimeoutException`, so a deadlock fails loud instead of hanging.
-- The blocking thread's stack trace, which `TakeLockTimeoutException` adds to its message, is lost: that needs the
+- The blocking thread's stack trace, which `Exceptions.LockTimeoutException` adds to its message, is lost: that needs the
   holder to record its stack trace when it releases the lock, which is the machinery that costs the memory.
 - `LazyBX` is public, so code outside it could lock on an instance and share its lock. The documentation of `LazyBX`
   says not to. The alternative, a private lock object, is the allocation this exception exists to avoid.

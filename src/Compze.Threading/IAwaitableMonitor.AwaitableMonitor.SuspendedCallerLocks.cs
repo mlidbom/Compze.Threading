@@ -15,7 +15,7 @@ public partial interface IAwaitableMonitor
             try
             {
                if(!monitor._monitor.TryTakeLock(timeout, CancellationToken.None))
-                  throw monitor.RegisterTimeoutException(timeout, TakeLockTimeoutException.WhileRestoringCallerLocks(interrupted || waitCancellation.IsCancellationRequested));
+                  throw monitor.RegisterTimeoutException(timeout, LockTimeoutException.WhileRestoringCallerLocks(interrupted || waitCancellation.IsCancellationRequested));
             }
             catch
             {

@@ -157,11 +157,11 @@ public class ICriticalSection_specification : UniversalTestBase
 
    public class An_exception_is_thrown_by_TakeLock_if_lock_is_not_acquired_within_timeout : ICriticalSection_specification
    {
-      [ICriticalSectionMatrix] public void Exception_is_TakeLockTimeoutException()
+      [ICriticalSectionMatrix] public void Exception_is_LockTimeoutException()
       {
          var criticalSection = _factory.Create(LockTimeout.Milliseconds(10));
          using var lockHeldByAnotherThread = new LockHeldByAnotherThreadWhileWeTimeOutTryingToTakeIt((ILockInternals)criticalSection, () => criticalSection.TakeLock());
-         lockHeldByAnotherThread.TheAcquisitionTimeoutException.Must().BeAssignableTo<TakeLockTimeoutException>();
+         lockHeldByAnotherThread.TheAcquisitionTimeoutException.Must().BeAssignableTo<LockTimeoutException>();
       }
 
       [ICriticalSectionMatrix] public void When_the_holder_disposes_the_lock_within_the_stack_trace_fetch_timeout_the_exception_message_contains_the_holders_disposal_stack_trace()

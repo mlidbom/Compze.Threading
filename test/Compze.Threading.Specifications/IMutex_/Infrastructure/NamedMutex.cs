@@ -28,7 +28,7 @@ sealed class NamedMutex : IDisposable
       _tryTakeLockAtOnce = () =>
       {
          try { return mutex.TakeUpdateLock(timeout: LockTimeout.Zero); }
-         catch(TakeLockTimeoutException) { return null; }
+         catch(LockTimeoutException) { return null; }
       };
    }
 

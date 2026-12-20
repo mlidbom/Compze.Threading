@@ -154,7 +154,7 @@ public partial interface IMutex
          {
             for(var level = 0; level < depth; level++)
                if(TryTakeLock(timeout, CancellationToken.None) == null)
-                  throw RegisterTimeoutException(timeout, TakeLockTimeoutException.WhileRestoringCallerLocks(interrupted || waitCancellation.IsCancellationRequested));
+                  throw RegisterTimeoutException(timeout, LockTimeoutException.WhileRestoringCallerLocks(interrupted || waitCancellation.IsCancellationRequested));
          }
          catch
          {
@@ -167,11 +167,11 @@ public partial interface IMutex
 
       public bool IsHeldByTheCurrentThread => _ownership.Value!.Depth > 0;
 
-      IReadOnlyList<TakeMutexLockTimeoutException> _timeOutExceptionsOnOtherThreads = new List<TakeMutexLockTimeoutException>();
+      IReadOnlyList<MutexLockTimeoutException> _timeOutExceptionsOnOtherThreads = new List<MutexLockTimeoutException>();
 
       Exception RegisterTimeoutException(LockTimeout timeout, string operation = "") => _timeoutMonitor.Locked(() =>
       {
-         var exception = new TakeMutexLockTimeoutException(timeout, _stackTraceFetchTimeout, operation);
+         var exception = new MutexLockTimeoutException(timeout, _stackTraceFetchTimeout, operation);
          Interlocked.Exchange(ref _timeOutExceptionsOnOtherThreads, [.._timeOutExceptionsOnOtherThreads, exception]);
          return exception;
       });

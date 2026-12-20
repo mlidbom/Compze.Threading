@@ -78,16 +78,16 @@ public class IAwaitableShared_specification : UniversalTestBase
    static void AssertAllAccessMethodsFail(IAwaitableShared<SharedTestValue> shared)
    {
       Invoking(() => shared.Read(_ => 0, timeout: LockTimeout.Milliseconds(10)))
-        .Must().Throw<TakeLockTimeoutException>();
+        .Must().Throw<LockTimeoutException>();
 
       Invoking(() => shared.Read(_ => {}, timeout: LockTimeout.Milliseconds(10)))
-        .Must().Throw<TakeLockTimeoutException>();
+        .Must().Throw<LockTimeoutException>();
 
       Invoking(() => shared.Update(_ => 0, timeout: LockTimeout.Milliseconds(10)))
-        .Must().Throw<TakeLockTimeoutException>();
+        .Must().Throw<LockTimeoutException>();
 
       Invoking(() => shared.Update(_ => {}, timeout: LockTimeout.Milliseconds(10)))
-        .Must().Throw<TakeLockTimeoutException>();
+        .Must().Throw<LockTimeoutException>();
    }
 
    static void AssertAllAccessMethodsSucceed(IAwaitableShared<SharedTestValue> shared)

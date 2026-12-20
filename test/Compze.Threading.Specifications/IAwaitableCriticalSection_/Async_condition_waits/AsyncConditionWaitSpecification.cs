@@ -41,7 +41,7 @@ public abstract class AsyncConditionWaitSpecification : UniversalTestBase
             CriticalSection.TakeUpdateLock(timeout: LockTimeout.Milliseconds(50)).Dispose();
             lockTaken = true;
          }
-         catch(TakeLockTimeoutException) {}
+         catch(LockTimeoutException) {}
       }
    }
 

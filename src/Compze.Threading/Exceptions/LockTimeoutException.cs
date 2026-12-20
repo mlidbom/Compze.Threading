@@ -3,14 +3,14 @@ using System.Diagnostics;
 namespace Compze.Threading.Exceptions;
 
 ///<summary>Thrown when a lock acquisition attempt times out. Includes the blocking thread's stack trace when available, to help diagnose deadlocks.</summary>
-public class TakeLockTimeoutException : Exception
+public class LockTimeoutException : Exception
 {
    readonly IAwaitableMonitor _monitor = IAwaitableMonitor.New();
-   readonly WaitTimeout _timeToWaitForOwningThreadStacktrace;
-   string? _blockingThreadStacktrace;
+   readonly WaitTimeout _stackTraceFetchTimeout;
+   string? _blockingThreadStackTrace;
 
-   internal TakeLockTimeoutException(string message, WaitTimeout stackTraceFetchTimeout) : base(message) =>
-      _timeToWaitForOwningThreadStacktrace = stackTraceFetchTimeout;
+   internal LockTimeoutException(string message, WaitTimeout stackTraceFetchTimeout) : base(message) =>
+      _stackTraceFetchTimeout = stackTraceFetchTimeout;
 
    internal static string WhileRestoringCallerLocks(bool waitWasCancelled) =>
       waitWasCancelled ? " while restoring the caller's lock levels after a cancelled condition wait"
@@ -27,20 +27,20 @@ public class TakeLockTimeoutException : Exception
          //   with Compze.Tests.Benchmarks' MonitorBenchmarks: a monitor grew from 152 to 168 bytes, and taking and releasing a read
          //   lock went from 13.6 to 17.7 ns, an update lock from 21.5 to 25.7 ns. Magnus's bar was no added memory and no notable
          //   slowdown, so it isn't done.
-         if(!_monitor.TryAwait(() => _blockingThreadStacktrace != null, waitTimeout: _timeToWaitForOwningThreadStacktrace))
+         if(!_monitor.TryAwait(() => _blockingThreadStackTrace != null, waitTimeout: _stackTraceFetchTimeout))
          {
-            _blockingThreadStacktrace = $"Failed to get blocking thread stack trace. Timed out after: {_timeToWaitForOwningThreadStacktrace}";
+            _blockingThreadStackTrace = $"Failed to get blocking thread stack trace. Timed out after: {_stackTraceFetchTimeout}";
          }
 
          return $"""
                  {base.Message}
                  ----- Blocking thread lock disposal stack trace-----
-                 {_blockingThreadStacktrace}
+                 {_blockingThreadStackTrace}
 
                  """;
       }
    }
 
    internal void SetBlockingThreadsDisposeStackTrace(StackTrace blockingThreadStackTrace) =>
-      _monitor.Update(() => _blockingThreadStacktrace = blockingThreadStackTrace.ToString());
+      _monitor.Update(() => _blockingThreadStackTrace = blockingThreadStackTrace.ToString());
 }

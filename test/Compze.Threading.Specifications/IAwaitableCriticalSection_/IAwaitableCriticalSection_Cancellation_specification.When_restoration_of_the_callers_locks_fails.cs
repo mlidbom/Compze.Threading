@@ -17,7 +17,7 @@ public partial class IAwaitableCriticalSection_Cancellation_specification
       [IAwaitableCriticalSectionCancellationMatrix] public async Task a_restoration_timeout_reports_what_was_being_restored_and_both_threads_stacks()
       {
          var failure = await InterruptOrTimeOutTheRestoration(interrupt: false);
-         Assert.IsAssignableFrom<TakeLockTimeoutException>(failure);
+         Assert.IsAssignableFrom<LockTimeoutException>(failure);
          failure.Message.Must().Contain("restoring the caller's lock levels after a cancelled condition wait");
          failure.Message.Must().Contain(nameof(HoldTheLockUntilRestorationFails));
          failure.StackTrace.Must().NotBeNull().Contain(nameof(WaitWithTwoOuterLocks));

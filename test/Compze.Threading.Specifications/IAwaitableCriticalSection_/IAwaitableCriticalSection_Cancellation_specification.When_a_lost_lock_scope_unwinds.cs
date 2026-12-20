@@ -67,7 +67,7 @@ public partial class IAwaitableCriticalSection_Cancellation_specification
                   }, cancellation.Token, waitTimeout: WaitTimeout.Seconds(30), lockTimeout: LockTimeout.Milliseconds(300));
                }
             }
-            catch(TakeLockTimeoutException)
+            catch(LockTimeoutException)
             {
                scopeUnwound.AwaitPassThrough();
                return;

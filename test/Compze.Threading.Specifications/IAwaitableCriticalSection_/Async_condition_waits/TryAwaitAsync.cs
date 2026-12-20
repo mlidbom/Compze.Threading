@@ -243,7 +243,7 @@ public class TryAwaitAsync : AsyncConditionWaitSpecification
          await base.DisposeAsyncInternal();
       }
 
-      [IAwaitableCriticalSectionMatrix] public async Task the_wait_fails_with_a_TakeLockTimeoutException() =>
-         await InvokingAsync(() => _wait).Must().ThrowAsync<TakeLockTimeoutException>();
+      [IAwaitableCriticalSectionMatrix] public async Task the_wait_fails_with_a_LockTimeoutException() =>
+         await InvokingAsync(() => _wait).Must().ThrowAsync<LockTimeoutException>();
    }
 }

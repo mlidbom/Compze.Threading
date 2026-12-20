@@ -204,10 +204,10 @@ public class When_replacing_an_interprocess_objects_value_if_it_is_unreadable : 
          base.DisposeInternal();
       }
 
-      [XF] public void a_replacement_given_a_short_lock_timeout_throws_a_TakeLockTimeoutException_once_that_timeout_expires()
+      [XF] public void a_replacement_given_a_short_lock_timeout_throws_a_LockTimeoutException_once_that_timeout_expires()
       {
          var replacing = Stopwatch.StartNew();
-         Invoking(() => _replacer.ReplaceIfUnreadable(new SharedObject { Name = "Replacement" }, timeout: LockTimeout.Milliseconds(50))).Must().Throw<TakeLockTimeoutException>();
+         Invoking(() => _replacer.ReplaceIfUnreadable(new SharedObject { Name = "Replacement" }, timeout: LockTimeout.Milliseconds(50))).Must().Throw<LockTimeoutException>();
          replacing.Elapsed.Must().BeLessThan(LockTimeout.Default.Value / 4);
       }
 
