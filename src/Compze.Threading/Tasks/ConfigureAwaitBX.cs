@@ -18,7 +18,7 @@ namespace Compze.Threading.Tasks;
 /// <c>ConfigureAwaitOptions.ForceYielding</c> doesn't help: it acts only on a task already completed when it is awaited.
 /// </para>
 /// <para>
-/// How: caf returns one of the awaitables of this namespace, such as <see cref="TaskAwaitableResumingOnTheThreadPool"/>. A task already<br/>
+/// How: caf returns one of the awaitables of this namespace, such as <see cref="ThreadPoolResumingTaskAwaitable"/>. A task already<br/>
 /// completed goes on synchronously, on the thread the await is on. Otherwise the continuation is registered through<br/>
 /// <c>ConfigureAwait(false)</c>, wrapped: when the task completes, the continuation runs inline if the completing thread is a thread-pool<br/>
 /// thread, and is queued to the thread pool if it isn't. Under runtime async the runtime awaits caf's awaitable as any custom awaiter,<br/>
@@ -52,44 +52,44 @@ public static class ConfigureAwaitBX
    extension(Task @this)
    {
       ///<summary>Awaited, resumes on the thread pool without capturing the <see cref="SynchronizationContext"/>: see <see cref="ConfigureAwaitBX"/>.</summary>
-      public TaskAwaitableResumingOnTheThreadPool caf() => new(@this);
+      public ThreadPoolResumingTaskAwaitable caf() => new(@this);
 
       ///<summary>Awaited, resumes on the thread pool without capturing the <see cref="SynchronizationContext"/>, the await configured by<br/>
       /// <paramref name="options"/> as the BCL's <see cref="Task.ConfigureAwait(ConfigureAwaitOptions)"/> configures one: such as by<br/>
       /// <see cref="ConfigureAwaitOptions.SuppressThrowing"/>, by which a failed or canceled task ends the await without throwing. Any<br/>
       /// option but <see cref="ConfigureAwaitOptions.ContinueOnCapturedContext"/>, which would contradict resuming on the thread pool,<br/>
       /// and throws an <see cref="ArgumentException"/>. See <see cref="ConfigureAwaitBX"/>.</summary>
-      public TaskAwaitableResumingOnTheThreadPool caf(ConfigureAwaitOptions options) => new(@this, options);
+      public ThreadPoolResumingTaskAwaitable caf(ConfigureAwaitOptions options) => new(@this, options);
    }
 
    extension<TResult>(Task<TResult> @this)
    {
       ///<summary>Awaited, resumes on the thread pool without capturing the <see cref="SynchronizationContext"/>: see <see cref="ConfigureAwaitBX"/>.</summary>
-      public TaskAwaitableResumingOnTheThreadPool<TResult> caf() => new(@this);
+      public ThreadPoolResumingTaskAwaitable<TResult> caf() => new(@this);
    }
 
    ///<summary>Awaited, resumes on the thread pool without capturing the <see cref="SynchronizationContext"/>: see <see cref="ConfigureAwaitBX"/>.</summary>
-   public static ValueTaskAwaitableResumingOnTheThreadPool caf(this ValueTask @this)
+   public static ThreadPoolResumingValueTaskAwaitable caf(this ValueTask @this)
    {
       //rationale:violation-approved:Magnus-2026-11-28: the old extension method syntax, not an extension block as Compze's C# conventions
       //   ask: CA2012, which checks that a ValueTask is consumed, doesn't count a ValueTask as passed on when it is the receiver of an
       //   extension block's method. As an extension block, this and the overload below drew 136 CA2012 warnings, one for each await such
       //   as await connection.DisposeAsync().caf() (.NET SDK 11.0.100, 2026-11-28).
-      return new ValueTaskAwaitableResumingOnTheThreadPool(@this);
+      return new ThreadPoolResumingValueTaskAwaitable(@this);
    }
 
    ///<summary>Awaited, resumes on the thread pool without capturing the <see cref="SynchronizationContext"/>: see <see cref="ConfigureAwaitBX"/>.</summary>
-   public static ValueTaskAwaitableResumingOnTheThreadPool<TResult> caf<TResult>(this ValueTask<TResult> @this)
+   public static ThreadPoolResumingValueTaskAwaitable<TResult> caf<TResult>(this ValueTask<TResult> @this)
    {
       //rationale:violation-approved:Magnus-2026-11-28: the old extension method syntax: see the overload for ValueTask above.
-      return new ValueTaskAwaitableResumingOnTheThreadPool<TResult>(@this);
+      return new ThreadPoolResumingValueTaskAwaitable<TResult>(@this);
    }
 
    extension(IAsyncDisposable @this)
    {
       ///<summary>For <c>await using</c>: the await of the disposal resumes on the thread pool without capturing the<br/>
       /// <see cref="SynchronizationContext"/>: see <see cref="ConfigureAwaitBX"/>.</summary>
-      public AsyncDisposableResumingOnTheThreadPool caf() => new(@this);
+      public ThreadPoolResumingAsyncDisposable caf() => new(@this);
    }
 
    extension<T>(IAsyncEnumerable<T> @this)
@@ -97,7 +97,7 @@ public static class ConfigureAwaitBX
       ///<summary>For <c>await foreach</c>: each step of the loop, and the disposal of its enumerator at the end, resumes on the thread<br/>
       /// pool without capturing the <see cref="SynchronizationContext"/>: see <see cref="ConfigureAwaitBX"/>. With a cancellation token,<br/>
       /// <c>source.WithCancellation(token).caf()</c>.</summary>
-      public AsyncEnumerableResumingOnTheThreadPool<T> caf() => new(@this);
+      public ThreadPoolResumingAsyncEnumerable<T> caf() => new(@this);
    }
 
    extension<T>(ConfiguredCancelableAsyncEnumerable<T> @this)
@@ -105,6 +105,6 @@ public static class ConfigureAwaitBX
       ///<summary>For <c>await foreach</c> with a cancellation token, as <c>source.WithCancellation(token).caf()</c>: each step of the loop,<br/>
       /// and the disposal of its enumerator at the end, resumes on the thread pool without capturing the<br/>
       /// <see cref="SynchronizationContext"/>, whatever <c>ConfigureAwait</c> configured: see <see cref="ConfigureAwaitBX"/>.</summary>
-      public AsyncEnumerableResumingOnTheThreadPool<T> caf() => new(@this);
+      public ThreadPoolResumingAsyncEnumerable<T> caf() => new(@this);
    }
 }

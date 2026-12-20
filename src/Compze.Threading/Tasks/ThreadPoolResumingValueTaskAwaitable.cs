@@ -4,23 +4,23 @@ using Compze.Threading.Tasks._private;
 namespace Compze.Threading.Tasks;
 
 ///<summary>What <c>await valueTask.caf()</c> awaits for a <see cref="ValueTask"/>, in place of the BCL's<br/>
-/// <see cref="ConfiguredValueTaskAwaitable"/>: the await resumes on the thread pool, as <see cref="TaskAwaitableResumingOnTheThreadPool"/><br/>
+/// <see cref="ConfiguredValueTaskAwaitable"/>: the await resumes on the thread pool, as <see cref="ThreadPoolResumingTaskAwaitable"/><br/>
 /// describes. It is its own awaiter: the code the compiler generates for the await calls its<br/>
 /// members, and no other code needs to.</summary>
 #pragma warning disable CA1815 // An awaitable, used only by the code the compiler generates for an await, is never compared: the BCL's configured awaitables have no equality either.
-public readonly struct ValueTaskAwaitableResumingOnTheThreadPool : ICriticalNotifyCompletion
+public readonly struct ThreadPoolResumingValueTaskAwaitable : ICriticalNotifyCompletion
 #pragma warning restore CA1815
 {
    readonly ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter _awaiter;
 
-   internal ValueTaskAwaitableResumingOnTheThreadPool(ValueTask valueTask) => _awaiter = valueTask.ConfigureAwait(continueOnCapturedContext: false).GetAwaiter();
+   internal ThreadPoolResumingValueTaskAwaitable(ValueTask valueTask) => _awaiter = valueTask.ConfigureAwait(continueOnCapturedContext: false).GetAwaiter();
 
    ///<summary>Of a value task that the BCL configured by <c>ConfigureAwait(false)</c> and exposes only so: the disposal of an<br/>
-   /// <see cref="AsyncEnumeratorResumingOnTheThreadPool{T}"/>, whose <see cref="ConfiguredCancelableAsyncEnumerable{T}"/> is configured so.</summary>
-   internal ValueTaskAwaitableResumingOnTheThreadPool(ConfiguredValueTaskAwaitable notContinuingOnTheCapturedContext) => _awaiter = notContinuingOnTheCapturedContext.GetAwaiter();
+   /// <see cref="ThreadPoolResumingAsyncEnumerator{T}"/>, whose <see cref="ConfiguredCancelableAsyncEnumerable{T}"/> is configured so.</summary>
+   internal ThreadPoolResumingValueTaskAwaitable(ConfiguredValueTaskAwaitable notContinuingOnTheCapturedContext) => _awaiter = notContinuingOnTheCapturedContext.GetAwaiter();
 
    ///<summary>This awaitable, which is its own awaiter.</summary>
-   public ValueTaskAwaitableResumingOnTheThreadPool GetAwaiter() => this;
+   public ThreadPoolResumingValueTaskAwaitable GetAwaiter() => this;
 
    ///<summary>Whether the value task has completed, so that the await goes on synchronously, on the thread it is on.</summary>
    public bool IsCompleted => _awaiter.IsCompleted;
@@ -42,22 +42,22 @@ public readonly struct ValueTaskAwaitableResumingOnTheThreadPool : ICriticalNoti
 
 ///<summary>What <c>await valueTask.caf()</c> awaits for a <see cref="ValueTask{TResult}"/>, in place of the BCL's<br/>
 /// <see cref="ConfiguredValueTaskAwaitable{TResult}"/>: the await resumes on the thread pool, as<br/>
-/// <see cref="TaskAwaitableResumingOnTheThreadPool"/> describes. It is its own awaiter: the code the compiler generates for the await calls its<br/>
+/// <see cref="ThreadPoolResumingTaskAwaitable"/> describes. It is its own awaiter: the code the compiler generates for the await calls its<br/>
 /// members, and no other code needs to.</summary>
 #pragma warning disable CA1815 // An awaitable, used only by the code the compiler generates for an await, is never compared: the BCL's configured awaitables have no equality either.
-public readonly struct ValueTaskAwaitableResumingOnTheThreadPool<TResult> : ICriticalNotifyCompletion
+public readonly struct ThreadPoolResumingValueTaskAwaitable<TResult> : ICriticalNotifyCompletion
 #pragma warning restore CA1815
 {
    readonly ConfiguredValueTaskAwaitable<TResult>.ConfiguredValueTaskAwaiter _awaiter;
 
-   internal ValueTaskAwaitableResumingOnTheThreadPool(ValueTask<TResult> valueTask) => _awaiter = valueTask.ConfigureAwait(continueOnCapturedContext: false).GetAwaiter();
+   internal ThreadPoolResumingValueTaskAwaitable(ValueTask<TResult> valueTask) => _awaiter = valueTask.ConfigureAwait(continueOnCapturedContext: false).GetAwaiter();
 
    ///<summary>Of a value task that the BCL configured by <c>ConfigureAwait(false)</c> and exposes only so: a step of an<br/>
-   /// <see cref="AsyncEnumeratorResumingOnTheThreadPool{T}"/>, whose <see cref="ConfiguredCancelableAsyncEnumerable{T}"/> is configured so.</summary>
-   internal ValueTaskAwaitableResumingOnTheThreadPool(ConfiguredValueTaskAwaitable<TResult> notContinuingOnTheCapturedContext) => _awaiter = notContinuingOnTheCapturedContext.GetAwaiter();
+   /// <see cref="ThreadPoolResumingAsyncEnumerator{T}"/>, whose <see cref="ConfiguredCancelableAsyncEnumerable{T}"/> is configured so.</summary>
+   internal ThreadPoolResumingValueTaskAwaitable(ConfiguredValueTaskAwaitable<TResult> notContinuingOnTheCapturedContext) => _awaiter = notContinuingOnTheCapturedContext.GetAwaiter();
 
    ///<summary>This awaitable, which is its own awaiter.</summary>
-   public ValueTaskAwaitableResumingOnTheThreadPool<TResult> GetAwaiter() => this;
+   public ThreadPoolResumingValueTaskAwaitable<TResult> GetAwaiter() => this;
 
    ///<summary>Whether the value task has completed, so that the await goes on synchronously, on the thread it is on.</summary>
    public bool IsCompleted => _awaiter.IsCompleted;

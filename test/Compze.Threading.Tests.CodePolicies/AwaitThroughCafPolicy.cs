@@ -89,11 +89,11 @@ public static partial class AwaitThroughCafPolicy
    /// constructed.</summary>
    static readonly IReadOnlySet<Type> CafsAwaitables = new HashSet<Type>
    {
-      typeof(TaskAwaitableResumingOnTheThreadPool),
-      typeof(TaskAwaitableResumingOnTheThreadPool<>),
-      typeof(ValueTaskAwaitableResumingOnTheThreadPool),
-      typeof(ValueTaskAwaitableResumingOnTheThreadPool<>),
-      typeof(AsyncEnumerableResumingOnTheThreadPool<>)
+      typeof(ThreadPoolResumingTaskAwaitable),
+      typeof(ThreadPoolResumingTaskAwaitable<>),
+      typeof(ThreadPoolResumingValueTaskAwaitable),
+      typeof(ThreadPoolResumingValueTaskAwaitable<>),
+      typeof(ThreadPoolResumingAsyncEnumerable<>)
    };
 
    ///<summary>The types whose ConfigureAwait methods caf replaces, each of them: the tasks', the one of what <c>WithCancellation</c><br/>

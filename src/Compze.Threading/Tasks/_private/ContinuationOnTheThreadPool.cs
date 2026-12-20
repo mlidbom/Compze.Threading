@@ -2,7 +2,7 @@ namespace Compze.Threading.Tasks._private;
 
 ///<summary>Wraps an await's continuation so that it runs on the thread pool: inline when the thread that completes the awaited<br/>
 /// task is a thread-pool thread, queued to the thread pool when it isn't. The awaitables that <c>caf()</c> returns, such as<br/>
-/// <see cref="TaskAwaitableResumingOnTheThreadPool"/>, register their continuations through it.</summary>
+/// <see cref="ThreadPoolResumingTaskAwaitable"/>, register their continuations through it.</summary>
 static class ContinuationOnTheThreadPool
 {
    static readonly Action<Action> Run = continuation => continuation();

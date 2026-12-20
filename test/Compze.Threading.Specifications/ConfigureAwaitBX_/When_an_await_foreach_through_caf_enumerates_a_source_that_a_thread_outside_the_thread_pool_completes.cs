@@ -27,14 +27,14 @@ public class When_an_await_foreach_through_caf_enumerates_a_source_that_a_thread
 
    static IAsyncEnumerable<int> Source => new SourceThatAThreadOutsideThePoolCompletes();
 
-   static async Task<IReadOnlyList<bool>> EachStepIsOnAThreadPoolThreadAsync(AsyncEnumerableResumingOnTheThreadPool<int> source)
+   static async Task<IReadOnlyList<bool>> EachStepIsOnAThreadPoolThreadAsync(ThreadPoolResumingAsyncEnumerable<int> source)
    {
       List<bool> eachStep = [];
       await foreach(var _ in source) eachStep.Add(Thread.CurrentThread.IsThreadPoolThread);
       return eachStep;
    }
 
-   static async Task<bool> IsOnAThreadPoolThreadAfterTheLoopAsync(AsyncEnumerableResumingOnTheThreadPool<int> source)
+   static async Task<bool> IsOnAThreadPoolThreadAfterTheLoopAsync(ThreadPoolResumingAsyncEnumerable<int> source)
    {
       await foreach(var _ in source) {}
       return Thread.CurrentThread.IsThreadPoolThread;

@@ -19,30 +19,30 @@ namespace Compze.Threading.Tasks;
 /// when a thread-pool thread completes the task, and is queued to the thread pool when another thread does.
 /// </para>
 /// <para>
-/// <see cref="TaskAwaitableResumingOnTheThreadPool{TResult}"/>, <see cref="ValueTaskAwaitableResumingOnTheThreadPool"/>,<br/>
-/// <see cref="ValueTaskAwaitableResumingOnTheThreadPool{TResult}"/>, <see cref="AsyncDisposableResumingOnTheThreadPool"/> and<br/>
-/// <see cref="AsyncEnumerableResumingOnTheThreadPool{T}"/> do the same for the other kinds of task, for <c>await using</c> and for<br/>
+/// <see cref="ThreadPoolResumingTaskAwaitable{TResult}"/>, <see cref="ThreadPoolResumingValueTaskAwaitable"/>,<br/>
+/// <see cref="ThreadPoolResumingValueTaskAwaitable{TResult}"/>, <see cref="ThreadPoolResumingAsyncDisposable"/> and<br/>
+/// <see cref="ThreadPoolResumingAsyncEnumerable{T}"/> do the same for the other kinds of task, for <c>await using</c> and for<br/>
 /// <c>await foreach</c>. <see cref="ConfigureAwaitBX"/>'s <c>caf()</c> returns them, and its documentation says what they cost an await.
 /// </para>
 ///</remarks>
 #pragma warning disable CA1815 // An awaitable, used only by the code the compiler generates for an await, is never compared: the BCL's configured awaitables have no equality either.
-public readonly struct TaskAwaitableResumingOnTheThreadPool : ICriticalNotifyCompletion
+public readonly struct ThreadPoolResumingTaskAwaitable : ICriticalNotifyCompletion
 #pragma warning restore CA1815
 {
    readonly ConfiguredTaskAwaitable.ConfiguredTaskAwaiter _awaiter;
 
-   internal TaskAwaitableResumingOnTheThreadPool(Task task) => _awaiter = task.ConfigureAwait(continueOnCapturedContext: false).GetAwaiter();
+   internal ThreadPoolResumingTaskAwaitable(Task task) => _awaiter = task.ConfigureAwait(continueOnCapturedContext: false).GetAwaiter();
 
    ///<summary>Configured as the BCL's <see cref="Task.ConfigureAwait(ConfigureAwaitOptions)"/> configures an await, by any options but<br/>
    /// <see cref="ConfigureAwaitOptions.ContinueOnCapturedContext"/>, which would contradict resuming on the thread pool.</summary>
-   internal TaskAwaitableResumingOnTheThreadPool(Task task, ConfigureAwaitOptions options)
+   internal ThreadPoolResumingTaskAwaitable(Task task, ConfigureAwaitOptions options)
    {
       Argument.Assert(!options.HasFlag(ConfigureAwaitOptions.ContinueOnCapturedContext));
       _awaiter = task.ConfigureAwait(options).GetAwaiter();
    }
 
    ///<summary>This awaitable, which is its own awaiter.</summary>
-   public TaskAwaitableResumingOnTheThreadPool GetAwaiter() => this;
+   public ThreadPoolResumingTaskAwaitable GetAwaiter() => this;
 
    ///<summary>Whether the task has completed, so that the await goes on synchronously, on the thread it is on.</summary>
    public bool IsCompleted => _awaiter.IsCompleted;
@@ -63,18 +63,18 @@ public readonly struct TaskAwaitableResumingOnTheThreadPool : ICriticalNotifyCom
 }
 
 ///<summary>What <c>await task.caf()</c> awaits for a <see cref="Task{TResult}"/>, in place of the BCL's<br/>
-/// <see cref="ConfiguredTaskAwaitable{TResult}"/>: the await resumes on the thread pool, as <see cref="TaskAwaitableResumingOnTheThreadPool"/><br/>
+/// <see cref="ConfiguredTaskAwaitable{TResult}"/>: the await resumes on the thread pool, as <see cref="ThreadPoolResumingTaskAwaitable"/><br/>
 /// describes. It is its own awaiter: the code the compiler generates for the await calls its members, and no other code needs to.</summary>
 #pragma warning disable CA1815 // An awaitable, used only by the code the compiler generates for an await, is never compared: the BCL's configured awaitables have no equality either.
-public readonly struct TaskAwaitableResumingOnTheThreadPool<TResult> : ICriticalNotifyCompletion
+public readonly struct ThreadPoolResumingTaskAwaitable<TResult> : ICriticalNotifyCompletion
 #pragma warning restore CA1815
 {
    readonly ConfiguredTaskAwaitable<TResult>.ConfiguredTaskAwaiter _awaiter;
 
-   internal TaskAwaitableResumingOnTheThreadPool(Task<TResult> task) => _awaiter = task.ConfigureAwait(continueOnCapturedContext: false).GetAwaiter();
+   internal ThreadPoolResumingTaskAwaitable(Task<TResult> task) => _awaiter = task.ConfigureAwait(continueOnCapturedContext: false).GetAwaiter();
 
    ///<summary>This awaitable, which is its own awaiter.</summary>
-   public TaskAwaitableResumingOnTheThreadPool<TResult> GetAwaiter() => this;
+   public ThreadPoolResumingTaskAwaitable<TResult> GetAwaiter() => this;
 
    ///<summary>Whether the task has completed, so that the await goes on synchronously, on the thread it is on.</summary>
    public bool IsCompleted => _awaiter.IsCompleted;
