@@ -11,6 +11,8 @@ but the compiled call refers to its return type. Upgrade dependencies that call 
 0.32.0. If you use Compze.Threading.Interprocess or Compze.Threading.Testing, upgrade them alongside this
 package to 0.33.0-alpha or 0.30.0-alpha respectively.
 
+- If you use Compze.Must, upgrade it to 0.21.0 or later before upgrading Compze.Threading.
+  With Compze.Must 0.20.0, `MustActions.ThrowAsync` fails at run time with a `System.TypeLoadException`.
 - Replace `IAwaitableMonitor.WithDefaultTimeout()` with `IAwaitableMonitor.New()`. Both use the same defaults.
 - Catch `Exceptions.LockTimeoutException` in place of `Exceptions.TakeLockTimeoutException` when taking a lock
   times out. For a condition wait, replace `Exceptions.AwaitingConditionTimeoutException` with
