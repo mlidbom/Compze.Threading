@@ -3,7 +3,7 @@ using Microsoft.Win32.SafeHandles;
 namespace Compze.Threading.Interprocess._private.ProcessLocks.Queue;
 
 ///<summary>A separate opening of a process lock file for one waiter. Its byte locks exclude even another opening in this<br/>
-/// process and last until explicitly unlocked or the handle closes.</summary>
+/// process and last until explicitly unlocked or every copy of the handle is closed.</summary>
 abstract class TicketFile : IDisposable
 {
    protected abstract SafeFileHandle Handle { get; }
