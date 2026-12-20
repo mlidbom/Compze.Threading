@@ -14,9 +14,9 @@ in-process counterparts wherever the abstraction is what matters.
 
 ### `IMutex` — a cross-process lock that diagnoses its own deadlocks
 
-A named system `Mutex` wrapped so it behaves like the rest of Compze.Threading: `Global` (visible across all
-login sessions) and `Local` (one session) variants, cancellation-token support, abandoned-mutex recovery, and
-the same timeout-and-dual-stack-trace deadlock diagnostics as the in-process `IMonitor`.
+`IMutex.NewGlobal` opens a system mutex across all login sessions. `IMutex.NewLocal` limits it to the current
+login session. Both support cancellation, abandoned-mutex recovery and the same deadlock diagnostics as
+the in-process `Threading.IMonitor`.
 
 ### `IAwaitableMutex` — `Monitor.Wait` semantics across processes
 
@@ -164,7 +164,9 @@ leaves, and a process lock its file. So the files a program opens them over must
 comes and goes, such as the ids of jobs, or they pile up. Locks so named belong in an `IProcessLockFamily`, whose folder
 is the identity of the family, and a lock name the identity of a lock within it.
 
-Only `IMutex` and `IProcessShared<T>`, which keep no files, are identified by a name, `Global` or `Local`.
+Only `Interprocess.IMutex` and `ResourceAccess.IProcessShared<T>` use a string identifier and keep no files.
+Use `IMutex.NewGlobal` or `IProcessShared.NewGlobal` across login sessions and `IMutex.NewLocal` or
+`IProcessShared.NewLocal` within one.
 
 Earlier versions named the mutex by a name the caller gave, so a process of an earlier version and one of this version
 never exclude each other: processes that share an awaitable mutex or an awaitable process-shared value move to this
