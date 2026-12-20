@@ -47,7 +47,7 @@ public partial interface IProcessLock
    IProcessLockHold? TryTake(string purpose, WaitTimeout waitTimeout, CancellationToken cancellationToken = default);
 
    ///<summary>As <see cref="TryTake"/>, but throws a <see cref="TimeoutException"/> on timeout, including the<br/>
-   /// <see cref="FindLastHolderDescription"/> when available.</summary>
+   /// description returned by <see cref="FindLastHolderDescription"/> when available.</summary>
    IProcessLockHold Take(string purpose, WaitTimeout waitTimeout, CancellationToken cancellationToken = default);
 
    ///<summary>As <see cref="TryTake"/>, holding no thread while it waits.</summary>

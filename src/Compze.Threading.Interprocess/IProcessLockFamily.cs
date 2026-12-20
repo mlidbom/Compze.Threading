@@ -36,8 +36,8 @@ public partial interface IProcessLockFamily
    /// process on the machine, is the same family.</summary>
    public static IProcessLockFamily New(DirectoryInfo folder) => new ProcessLockFamily(folder);
 
-   ///<summary>The lock named <paramref name="lockName"/>, any string that isn't blank: every <see cref="IProcessLock"/> of the same name, of a family<br/>
-   /// made over the same folder, is the same lock.</summary>
+   ///<summary>Creates an <see cref="IProcessLock"/> without taking the lock. Each call creates a new object.<br/>
+   /// The same <paramref name="lockName"/> in the same folder identifies the same lock. It must not be blank.</summary>
    ///<remarks>A take of it that gives up, and its <see cref="IProcessLock.FindLastHolderDescription"/>, describe its last holder as for any<br/>
    /// <see cref="IProcessLock"/>. Its release deletes the description with the lock's file, so of a free lock that description is usually null.</remarks>
    IProcessLock CreateLock(string lockName);
