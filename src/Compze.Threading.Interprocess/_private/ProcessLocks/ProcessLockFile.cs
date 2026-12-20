@@ -44,7 +44,7 @@ abstract class ProcessLockFile
    }
 
    ///<summary>What the last holder wrote of what it holds the lock for: null if no holder has written it yet.</summary>
-   internal abstract string? LastHoldersDescription();
+   internal abstract string? FindLastHolderDescription();
 
    ///<summary>Opens the file in the way that keeps every other holder out: or returns null if another holder has it open so.</summary>
    protected abstract FileStream? TryOpenAsItsHolder();

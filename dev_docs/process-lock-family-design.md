@@ -58,7 +58,7 @@ using var hold = await runnerLocks.LockNamed($"{endpointId}-{storeId:N}")
 
 - **What a family is:** the process locks named within one folder. Every family made over the same folder, in any
   process on the machine, is the same family: one lock name is one lock.
-- **What a consumer gets:** `IProcessLock`, unchanged, with its four takes and `LastHoldersDescription`. Nothing new to
+- **What a consumer gets:** `IProcessLock`, unchanged, with its four takes and `IProcessLock.FindLastHolderDescription`. Nothing new to
   learn but the factory and `LockNamed`.
 - **A lock name is any string that isn't blank,** compared ordinally, so "A" and "a" are two locks on every operating
   system. The family names the lock's file after a hash of the name (the first 16 bytes of its SHA-256, in hex), so no
@@ -73,7 +73,7 @@ using var hold = await runnerLocks.LockNamed($"{endpointId}-{storeId:N}")
   the two versions failing to exclude each other. That's the same promise `IProcessLock` keeps for its file.
 
 `IProcessLock`'s remark that "a holder's release leaves what it wrote" holds for `IProcessLock.New` only: a family's
-release deletes it, so `LastHoldersDescription` of a free lock of a family is null. Its doc says so.
+release deletes it, so `IProcessLock.FindLastHolderDescription` of a free lock of a family is null. Its doc says so.
 
 ## 3. The files, and the rule that makes deletion safe
 
@@ -340,7 +340,7 @@ as `IProcessLock_` has, run on Windows and on Linux in CI:
 - **A killed holder:** its lock is free at once, and its file is gone after another process's first take.
 - **No two holders, under deletion:** several processes, with several threads each, take and release a few names over and
   over, and an interprocess object counts each name's holders, which must never pass one.
-- **What a refused take says:** `Take`'s timeout and `LastHoldersDescription` name the lock and its holder.
+- **What a refused take says:** `Take`'s timeout and `IProcessLock.FindLastHolderDescription` name the lock and its holder.
 - **The arguments:** the folder must exist, and a lock name must not be blank.
 
 ## 11. Increments

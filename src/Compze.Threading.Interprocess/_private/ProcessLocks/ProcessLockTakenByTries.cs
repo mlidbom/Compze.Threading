@@ -43,7 +43,7 @@ abstract class ProcessLockTakenByTries : IProcessLock
    public async Task<IProcessLockHold> TakeAsync(string purpose, WaitTimeout waitTimeout, CancellationToken cancellationToken = default) =>
       await TryTakeAsync(purpose, waitTimeout, cancellationToken).caf() ?? throw GaveUpWaiting(purpose, waitTimeout);
 
-   public abstract string? LastHoldersDescription();
+   public abstract string? FindLastHolderDescription();
 
    protected abstract IProcessLockHold? TryHold(string purpose, ProcessLockWait wait);
 
@@ -51,5 +51,5 @@ abstract class ProcessLockTakenByTries : IProcessLock
    protected abstract string WhatItIs { get; }
 
    TimeoutException GaveUpWaiting(string purpose, WaitTimeout waitTimeout) =>
-      new($"Gave up after {waitTimeout} waiting to take {WhatItIs} for {purpose}. Last holder: {LastHoldersDescription() ?? "no description yet"}.");
+      new($"Gave up after {waitTimeout} waiting to take {WhatItIs} for {purpose}. Last holder: {FindLastHolderDescription() ?? "no description yet"}.");
 }

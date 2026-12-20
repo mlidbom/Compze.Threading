@@ -39,7 +39,7 @@ public partial interface IProcessLockFamily
 
    ///<summary>The lock named <paramref name="lockName"/>, any string that isn't blank: every <see cref="IProcessLock"/> of the same name, of a family<br/>
    /// made over the same folder, is the same lock.</summary>
-   ///<remarks>A take of it that gives up, and its <see cref="IProcessLock.LastHoldersDescription"/>, describe its last holder as for any<br/>
+   ///<remarks>A take of it that gives up, and its <see cref="IProcessLock.FindLastHolderDescription"/>, describe its last holder as for any<br/>
    /// <see cref="IProcessLock"/>. Its release deletes the description with the lock's file, so of a free lock that description is usually null.</remarks>
    IProcessLock LockNamed(string lockName);
 }

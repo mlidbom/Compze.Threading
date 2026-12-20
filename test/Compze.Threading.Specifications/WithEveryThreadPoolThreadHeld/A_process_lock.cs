@@ -31,9 +31,9 @@ public class A_process_lock : ProcessLockSpecification
       next.Must().NotBeNull();
    });
 
-   [XF] public void LastHoldersDescription_identifies_the_holder() => EveryThreadPoolThreadHeld.Run(() =>
+   [XF] public void FindLastHolderDescription_identifies_the_holder() => EveryThreadPoolThreadHeld.Run(() =>
    {
       using var hold = Lock.Take(Purpose, WaitTimeout.Zero);
-      Lock.LastHoldersDescription().Must().Contain(Purpose);
+      Lock.FindLastHolderDescription().Must().Contain(Purpose);
    });
 }

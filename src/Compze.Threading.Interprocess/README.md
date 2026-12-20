@@ -67,7 +67,7 @@ to `flock`. Upgrade all participants to 0.32.0-alpha or later for ordered waits.
 other holders but can pass the queue.
 
 On Windows an ordinary reader can keep the lock file open while the holder changes. Ownership comes from an OS
-byte-range lock. Read `LastHoldersDescription()` for diagnostics. It reads `{file}.holder` and understands the
+byte-range lock. Read `IProcessLock.FindLastHolderDescription()` for diagnostics. It reads `{file}.holder` and understands the
 description an earlier Windows version wrote in the lock file. Both versions exclude each other. An earlier
 version can report an outdated or missing description for a current holder.
 

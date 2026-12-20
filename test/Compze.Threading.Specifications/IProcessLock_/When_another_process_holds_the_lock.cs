@@ -52,7 +52,7 @@ public class When_another_process_holds_the_lock : ProcessLockSpecification
          using var hold = Lock.Take(Purpose, WaitTimeout.Seconds(10));
          reader.ReadByte().Must().Be(-1);
          AnotherInstanceOfTheLock().TryTake(Purpose, WaitTimeout.Zero).Must().BeNull();
-         Lock.LastHoldersDescription().Must().Contain($"process {Environment.ProcessId} (");
+         Lock.FindLastHolderDescription().Must().Contain($"process {Environment.ProcessId} (");
       }
    }
 

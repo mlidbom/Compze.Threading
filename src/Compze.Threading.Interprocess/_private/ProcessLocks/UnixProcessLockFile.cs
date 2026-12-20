@@ -36,7 +36,7 @@ sealed class UnixProcessLockFile : ProcessLockFile
       File.Delete(LockFilePath);
    }
 
-   internal override string? LastHoldersDescription() =>
+   internal override string? FindLastHolderDescription() =>
       File.Exists(HolderDescriptionFilePath) ? File.ReadAllText(HolderDescriptionFilePath) : null;
 
    ///<summary>Asserts that this holder, having opened the lock file, can't open it again. .NET locks nothing, and says nothing, when its file<br/>

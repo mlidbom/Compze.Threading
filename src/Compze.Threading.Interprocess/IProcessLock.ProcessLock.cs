@@ -14,7 +14,7 @@ public partial interface IProcessLock
          _lockFile = ProcessLockFile.Of(file);
       }
 
-      public override string? LastHoldersDescription() => _lockFile.LastHoldersDescription();
+      public override string? FindLastHolderDescription() => _lockFile.FindLastHolderDescription();
 
       protected override IProcessLockHold? TryHold(string purpose, ProcessLockWait wait) => _lockFile.TryHold(purpose, wait);
 

@@ -54,7 +54,7 @@ sealed class WindowsProcessLockFile : ProcessLockFile
       }
    }
 
-   internal override string? LastHoldersDescription()
+   internal override string? FindLastHolderDescription()
    {
       if(!File.Exists(LockFilePath)) return null;
 

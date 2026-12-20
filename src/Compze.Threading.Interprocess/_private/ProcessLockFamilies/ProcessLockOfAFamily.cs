@@ -18,9 +18,9 @@ sealed class ProcessLockOfAFamily : ProcessLockTakenByTries
       _lockFile = family.LockFileOf(lockName);
    }
 
-   public override string? LastHoldersDescription()
+   public override string? FindLastHolderDescription()
    {
-      using(_family.Guard.HoldShared(CancellationToken.None)) return _lockFile.LastHoldersDescription();
+      using(_family.Guard.HoldShared(CancellationToken.None)) return _lockFile.FindLastHolderDescription();
    }
 
    protected override IProcessLockHold? TryHold(string purpose, ProcessLockWait wait)

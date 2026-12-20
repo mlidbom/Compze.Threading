@@ -30,8 +30,8 @@ public class When_a_lock_of_the_family_is_held : ProcessLockFamilySpecification
       Invoking(() => Holding(Family.LockNamed(LockName).Take(Purpose, WaitTimeout.Milliseconds(100)))).Must().Throw<TimeoutException>()
                                                                                                       .Which.Message.Must().Contain(HoldersPurpose);
 
-   [XF] public void LastHoldersDescription_says_what_the_holder_holds_it_for() =>
-      AnotherInstanceOfTheFamily().LockNamed(LockName).LastHoldersDescription().Must().Contain(HoldersPurpose);
+   [XF] public void FindLastHolderDescription_says_what_the_holder_holds_it_for() =>
+      AnotherInstanceOfTheFamily().LockNamed(LockName).FindLastHolderDescription().Must().Contain(HoldersPurpose);
 
    public class and_the_hold_is_disposed : When_a_lock_of_the_family_is_held
    {
@@ -42,7 +42,7 @@ public class When_a_lock_of_the_family_is_held : ProcessLockFamilySpecification
 
       [XF] public void the_folder_keeps_only_the_familys_guard() => FilesInTheFamilysFolder().Must().SequenceEqual(["family.guard"]);
 
-      [XF] public void LastHoldersDescription_is_null() => Family.LockNamed(LockName).LastHoldersDescription().Must().BeNull();
+      [XF] public void FindLastHolderDescription_returns_null() => Family.LockNamed(LockName).FindLastHolderDescription().Must().BeNull();
 
       public class and_disposed_again_after_another_holder_has_taken_the_lock : and_the_hold_is_disposed
       {

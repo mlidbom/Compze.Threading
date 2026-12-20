@@ -23,12 +23,12 @@ public class When_Windows_processes_use_different_versions_of_IProcessLock : Pro
          earlierHolder.Write(Encoding.UTF8.GetBytes(earlierDescription));
          earlierHolder.Flush();
          Lock.TryTake(Purpose, WaitTimeout.Zero).Must().BeNull();
-         Lock.LastHoldersDescription().Must().Be(earlierDescription);
+         Lock.FindLastHolderDescription().Must().Be(earlierDescription);
       }
 
-      Lock.LastHoldersDescription().Must().Be(earlierDescription);
+      Lock.FindLastHolderDescription().Must().Be(earlierDescription);
       using var successor = Lock.Take(Purpose, WaitTimeout.Zero);
-      Lock.LastHoldersDescription().Must().Contain(Purpose);
+      Lock.FindLastHolderDescription().Must().Contain(Purpose);
    }
 
    [XF(Skip = WindowsFileFormat, SkipType = typeof(ProcessLockSpecification), SkipUnless = nameof(OnWindows))]
