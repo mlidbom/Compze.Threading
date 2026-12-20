@@ -8,9 +8,7 @@ namespace Compze.Threading.Interprocess;
 
 public partial interface IAwaitableMutex
 {
-#pragma warning disable CS0618 // Type or member is obsolete
    private class AwaitableMutex : IAwaitableMutex, ILockInternals
-#pragma warning restore CS0618 // Type or member is obsolete
    {
       ///<summary>Bounds each <see cref="InterprocessSignal.TryAwait(TimeSpan, ref long, StartedWait, CancellationToken)"/> chunk while awaiting a condition:
       /// whenever a chunk times out without a signal, the waiter probes the mutex to detect abandonment.<br/>
@@ -199,8 +197,8 @@ public partial interface IAwaitableMutex
          }
       }
 
-      public void SetTimeToWaitForStackTrace(WaitTimeout timeToWaitForStackTrace) =>
-         ((ILockInternals)_mutex).SetTimeToWaitForStackTrace(timeToWaitForStackTrace);
+      public void SetStackTraceFetchTimeout(WaitTimeout timeout) =>
+         ((ILockInternals)_mutex).SetStackTraceFetchTimeout(timeout);
 
       public void Dispose()
       {

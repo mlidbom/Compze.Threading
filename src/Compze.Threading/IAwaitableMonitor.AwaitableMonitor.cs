@@ -43,7 +43,7 @@ public partial interface IAwaitableMonitor
       public WaitTimeout WaitTimeout { get; }
       public long ContentionCount => _monitor.ContentionCount;
 
-      public void SetTimeToWaitForStackTrace(WaitTimeout timeToWaitForStackTrace) => _stackTraceFetchTimeout = timeToWaitForStackTrace;
+      public void SetStackTraceFetchTimeout(WaitTimeout timeout) => _stackTraceFetchTimeout = timeout;
 
       protected virtual TimeProvider Clock => TimeProvider.System;
       readonly ThinMonitorWrapper _monitor = new();
@@ -51,7 +51,7 @@ public partial interface IAwaitableMonitor
       ReadLock _readLock;
       UpdateLock _updateLock;
 
-      static readonly WaitTimeout DefaultTimeToWaitForStackTrace = WaitTimeout.Seconds(10);
+      static readonly WaitTimeout DefaultStackTraceFetchTimeout = WaitTimeout.Seconds(10);
 
       WaitTimeout _stackTraceFetchTimeout;
 
@@ -66,7 +66,7 @@ public partial interface IAwaitableMonitor
          WaitTimeout = waitTimeout ?? WaitTimeout.Default;
          _readLock = new ReadLock(this);
          _updateLock = new UpdateLock(this);
-         _stackTraceFetchTimeout = DefaultTimeToWaitForStackTrace;
+         _stackTraceFetchTimeout = DefaultStackTraceFetchTimeout;
       }
 
       void Enter(LockTimeout timeout, CancellationToken cancellationToken)

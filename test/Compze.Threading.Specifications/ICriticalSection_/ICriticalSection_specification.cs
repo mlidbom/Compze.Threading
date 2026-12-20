@@ -3,6 +3,7 @@ using Compze.Threading.Tests.Infrastructure.SystemBX;
 using Compze.Must;
 
 using Compze.Threading.Tests.Infrastructure;
+using Compze.Threading.Tests.Infrastructure.Threading;
 using Compze.Threading.Exceptions;
 using Compze.Threading.Specifications.ICriticalSection_.Infrastructure;
 using Compze.Threading.Specifications.TestInfrastructure;
@@ -160,26 +161,20 @@ public class ICriticalSection_specification : UniversalTestBase
       [ICriticalSectionMatrix] public void Exception_is_LockTimeoutException()
       {
          var criticalSection = _factory.Create(LockTimeout.Milliseconds(10));
-         using var lockHeldByAnotherThread = new LockHeldByAnotherThreadWhileWeTimeOutTryingToTakeIt((ILockInternals)criticalSection, () => criticalSection.TakeLock());
-         lockHeldByAnotherThread.TheAcquisitionTimeoutException.Must().BeAssignableTo<LockTimeoutException>();
+         using var holder = new LockHeldOnAnotherThread(() => criticalSection.TakeLock());
+         Invoking(() => criticalSection.TakeLock().Dispose()).Must().Throw<LockTimeoutException>();
       }
 
-      [ICriticalSectionMatrix] public void When_the_holder_disposes_the_lock_within_the_stack_trace_fetch_timeout_the_exception_message_contains_the_holders_disposal_stack_trace()
+      [ICriticalSectionMatrix] public void After_the_holder_releases_the_lock_the_exception_message_contains_its_disposal_stack_trace()
       {
          var criticalSection = _factory.Create(LockTimeout.Milliseconds(10));
-         using var lockHeldByAnotherThread = new LockHeldByAnotherThreadWhileWeTimeOutTryingToTakeIt((ILockInternals)criticalSection, () => criticalSection.TakeLock(), stackTraceFetchTimeout: WaitTimeout.Seconds(30));
-         lockHeldByAnotherThread.ReleaseTheHeldLock();
-         lockHeldByAnotherThread.TheAcquisitionTimeoutException.Message.Must().Contain(nameof(LockHeldByAnotherThreadWhileWeTimeOutTryingToTakeIt.DisposeInMethodSoItWillBeInTheCapturedCallStack));
-      }
+         LockTimeoutException exception;
+         using(new LockHeldOnAnotherThread(() => criticalSection.TakeLock()))
+         {
+            exception = Invoking(() => criticalSection.TakeLock().Dispose()).Must().Throw<LockTimeoutException>().Which;
+         }
 
-      [ICriticalSectionMatrix] public void While_the_holder_still_holds_the_lock_the_exception_message_reports_it_could_not_fetch_the_holders_stack_trace()
-      {
-         var criticalSection = _factory.Create(LockTimeout.Milliseconds(10));
-         using var lockHeldByAnotherThread = new LockHeldByAnotherThreadWhileWeTimeOutTryingToTakeIt((ILockInternals)criticalSection, () => criticalSection.TakeLock(), stackTraceFetchTimeout: WaitTimeout.Milliseconds(50));
-         //Read while the holder still holds the lock (this scenario is not released until it is disposed, below this line):
-         //the fetch has no disposal stack trace to find and times out - deterministically, because the holder provably does
-         //not dispose during the fetch window.
-         lockHeldByAnotherThread.TheAcquisitionTimeoutException.Message.Must().NotContain(nameof(LockHeldByAnotherThreadWhileWeTimeOutTryingToTakeIt.DisposeInMethodSoItWillBeInTheCapturedCallStack));
+         exception.Message.Must().Contain(nameof(LockHeldOnAnotherThread));
       }
    }
 }

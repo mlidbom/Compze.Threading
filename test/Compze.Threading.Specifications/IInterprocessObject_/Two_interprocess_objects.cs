@@ -3,7 +3,7 @@ using Compze.Threading.Tests.Infrastructure;
 using Compze.Threading.Exceptions;
 using Compze.Threading.Interprocess.ResourceAccess;
 using Compze.Threading.Specifications.IInterprocessObject_.TestInfrastructure;
-using Compze.Threading.Specifications.TestInfrastructure;
+using Compze.Threading.Tests.Infrastructure.Threading;
 using Compze.xUnitBDD;
 using static Compze.Must.MustActions;
 using Compze.Threading.Tests.Infrastructure.FileSystem;

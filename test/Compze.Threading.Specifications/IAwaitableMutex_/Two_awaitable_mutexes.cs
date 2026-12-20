@@ -2,7 +2,7 @@ using Compze.Must;
 using Compze.Threading.Tests.Infrastructure;
 using Compze.Threading.Exceptions;
 using Compze.Threading.Interprocess;
-using Compze.Threading.Specifications.TestInfrastructure;
+using Compze.Threading.Tests.Infrastructure.Threading;
 using Compze.xUnitBDD;
 using static Compze.Must.MustActions;
 using Compze.Threading.Tests.Infrastructure.FileSystem;

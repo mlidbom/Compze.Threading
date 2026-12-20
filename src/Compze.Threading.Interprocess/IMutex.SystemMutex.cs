@@ -6,15 +6,14 @@ using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using Compze.Threading._internal;
 using Compze.Threading._internal.SystemBX;
 
 namespace Compze.Threading.Interprocess;
 
 public partial interface IMutex
 {
-#pragma warning disable CS0618 // Type or member is obsolete
    private class SystemMutex : IMutex, ILockInternals
-#pragma warning restore CS0618 // Type or member is obsolete
    {
       readonly Mutex _mutex;
       public LockTimeout LockTimeout { get; }
@@ -23,10 +22,10 @@ public partial interface IMutex
       long _contentionCount;
       readonly ThreadLocal<Ownership> _ownership;
 
-      static readonly WaitTimeout DefaultTimeToWaitForStackTrace = WaitTimeout.Seconds(1);
-      WaitTimeout _stackTraceFetchTimeout = DefaultTimeToWaitForStackTrace;
+      static readonly WaitTimeout DefaultStackTraceFetchTimeout = WaitTimeout.Seconds(1);
+      WaitTimeout _stackTraceFetchTimeout = DefaultStackTraceFetchTimeout;
 
-      public void SetTimeToWaitForStackTrace(WaitTimeout timeToWaitForStackTrace) => _stackTraceFetchTimeout = timeToWaitForStackTrace;
+      public void SetStackTraceFetchTimeout(WaitTimeout timeout) => _stackTraceFetchTimeout = timeout;
 
       public bool IsGlobal { get; }
       public string Name { get; }
