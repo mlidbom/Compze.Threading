@@ -8,14 +8,14 @@ public interface IProcessShared
 {
 #pragma warning disable CA2000 // Mutex ownership transfers to ProcessShared which disposes it
    ///<summary>Returns a new <see cref="IProcessShared{TShared}"/> using a global <see cref="IMutex"/> that synchronizes across all user sessions.</summary>
-   public static IProcessShared<TShared> Global<TShared>(string name, TShared shared, LockTimeout? timeout = null, Action? onAbandonedMutex = null)
+   public static IProcessShared<TShared> NewGlobal<TShared>(string name, TShared shared, LockTimeout? timeout = null, Action? onAbandonedMutex = null)
       where TShared : class =>
-      new ProcessShared<TShared>(shared, IMutex.Global(name, timeout, onAbandonedMutex));
+      new ProcessShared<TShared>(shared, IMutex.NewGlobal(name, timeout, onAbandonedMutex));
 
    ///<summary>Returns a new <see cref="IProcessShared{TShared}"/> using a local <see cref="IMutex"/> that synchronizes within a single user session.</summary>
-   public static IProcessShared<TShared> Local<TShared>(string name, TShared shared, LockTimeout? timeout = null, Action? onAbandonedMutex = null)
+   public static IProcessShared<TShared> NewLocal<TShared>(string name, TShared shared, LockTimeout? timeout = null, Action? onAbandonedMutex = null)
       where TShared : class =>
-      new ProcessShared<TShared>(shared, IMutex.Local(name, timeout, onAbandonedMutex));
+      new ProcessShared<TShared>(shared, IMutex.NewLocal(name, timeout, onAbandonedMutex));
 #pragma warning restore CA2000
 
    internal class ProcessShared<TShared>(TShared shared, IMutex mutex) : Shared<TShared>(shared, mutex), IProcessShared<TShared>

@@ -97,8 +97,8 @@ public class On_a_supplied_clock
    {
       using var directory = new TemporaryDirectory();
       var monitor = IAwaitableMonitor.New(null);
-      using var mutex = Interprocess.IAwaitableMutex.Global(directory.File("mutex"), null);
-      using var shared = IAwaitableProcessShared.Global(directory.File("shared"), new List<int>(), null);
+      using var mutex = Interprocess.IAwaitableMutex.NewGlobal(directory.File("mutex"), null);
+      using var shared = IAwaitableProcessShared.NewGlobal(directory.File("shared"), new List<int>(), null);
       using var stored = IInterprocessObject.NewGlobal(directory.File("values"), IInterprocessObjectSerializer.Json<List<int>>(), () => [], 1000, null);
       monitor.LockTimeout.Must().Be(LockTimeout.Default);
       mutex.LockTimeout.Must().Be(LockTimeout.Default);
@@ -110,7 +110,7 @@ public class On_a_supplied_clock
    {
       using var directory = new TemporaryDirectory();
       var local = IAwaitableThreadShared.New(new List<int>(), _clock);
-      using var shared = IAwaitableProcessShared.Global(directory.File("mutex"), new List<int>(), _clock);
+      using var shared = IAwaitableProcessShared.NewGlobal(directory.File("mutex"), new List<int>(), _clock);
       using var stored = IInterprocessObject.NewGlobal(directory.File("values"), IInterprocessObjectSerializer.Json<List<int>>(), () => [], 1000, _clock);
       IAwaitableShared<List<int>>[] resources = [local, shared, stored];
       foreach(var resource in resources)

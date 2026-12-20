@@ -13,8 +13,8 @@ public class A_process_shared_value
    {
       var name = Guid.NewGuid().ToString();
       using var shared = MutexScopeMatrixAttribute.Current == MutexScope.Global
-                            ? IProcessShared.Global(name, new object())
-                            : IProcessShared.Local(name, new object());
+                            ? IProcessShared.NewGlobal(name, new object())
+                            : IProcessShared.NewLocal(name, new object());
       shared.CriticalSection.Must().ReferenceEqual(shared.Mutex);
    });
 }

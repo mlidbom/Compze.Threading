@@ -16,7 +16,7 @@ public partial interface IInterprocessObject
          _serializer = serializer;
          _file = new InterprocessObjectFile(file, maxBytes);
          var signalFile = new FileInfo($"{file.FullName}.signal");
-         _openMutex = () => IAwaitableMutex.Global(signalFile, clock, lockTimeout, waitTimeout);
+         _openMutex = () => IAwaitableMutex.NewGlobal(signalFile, clock, lockTimeout, waitTimeout);
          Mutex = _openMutex();
 
          try

@@ -23,7 +23,7 @@ partial class IAwaitableProcessSharedMatrixAttribute
       {
          return CurrentImplementation switch
          {
-            Implementation.AwaitableMutex => IAwaitableProcessShared.Global(UniqueFile(), shared, lockTimeout, waitTimeout)
+            Implementation.AwaitableMutex => IAwaitableProcessShared.NewGlobal(UniqueFile(), shared, lockTimeout, waitTimeout)
                                                                     ._tap(_disposables.Add),
             Implementation.InterprocessObject => IInterprocessObject.NewGlobal(UniqueFile(), IInterprocessObjectSerializer.Json<SharedTestValue>(), () => shared, maxBytes: 4 * 1024, lockTimeout: lockTimeout, waitTimeout: waitTimeout)
                                                                          ._tap(_interprocessObjects.Add),

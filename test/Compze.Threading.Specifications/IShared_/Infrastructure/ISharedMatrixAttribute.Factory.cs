@@ -22,8 +22,8 @@ partial class ISharedMatrixAttribute
          return CurrentImplementation switch
          {
             Implementation.Monitor     => IThreadShared.New(shared, timeout),
-            Implementation.GlobalMutex => IProcessShared.Global(UniqueName(), shared, timeout)._tap(_disposables.Add),
-            Implementation.LocalMutex  => IProcessShared.Local(UniqueName(), shared, timeout)._tap(_disposables.Add),
+            Implementation.GlobalMutex => IProcessShared.NewGlobal(UniqueName(), shared, timeout)._tap(_disposables.Add),
+            Implementation.LocalMutex  => IProcessShared.NewLocal(UniqueName(), shared, timeout)._tap(_disposables.Add),
             _                          => throw new UnreachableException($"{CurrentImplementation} is not an {nameof(Implementation)}.")
          };
       }

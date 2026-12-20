@@ -28,9 +28,9 @@ public class When_a_consumer_shares_a_value_type
    [InlineData("IThreadShared.New(0, IMonitor.New())")]
    [InlineData("IAwaitableThreadShared.New(0)")]
    [InlineData("IAwaitableThreadShared.New(0, IAwaitableMonitor.New())")]
-   [InlineData("""IProcessShared.Global("counter", 0)""")]
-   [InlineData("""IProcessShared.Local("counter", 0)""")]
-   [InlineData("""IAwaitableProcessShared.Global(new FileInfo("counter"), 0)""")]
+   [InlineData("""IProcessShared.NewGlobal("counter", 0)""")]
+   [InlineData("""IProcessShared.NewLocal("counter", 0)""")]
+   [InlineData("""IAwaitableProcessShared.NewGlobal(new FileInfo("counter"), 0)""")]
    public void the_compiler_requires_a_reference_type(string expression)
    {
       var source = $$"""

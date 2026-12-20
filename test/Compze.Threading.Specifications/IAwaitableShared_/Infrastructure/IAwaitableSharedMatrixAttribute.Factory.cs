@@ -40,7 +40,7 @@ partial class IAwaitableSharedMatrixAttribute
          return CurrentImplementation switch
          {
             Implementation.Monitor => IAwaitableThreadShared.New(shared, lockTimeout, waitTimeout),
-            Implementation.AwaitableMutex => IAwaitableProcessShared.Global(file, shared, lockTimeout, waitTimeout)
+            Implementation.AwaitableMutex => IAwaitableProcessShared.NewGlobal(file, shared, lockTimeout, waitTimeout)
                                                                     ._tap(_disposables.Add),
             Implementation.InterprocessObject => IInterprocessObject.NewGlobal(file, IInterprocessObjectSerializer.Json<SharedTestValue>(), () => shared, maxBytes: 4 * 1024, lockTimeout: lockTimeout, waitTimeout: waitTimeout)
                                                                          ._tap(_interprocessObjects.Add),

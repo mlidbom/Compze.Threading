@@ -38,7 +38,7 @@ public partial interface IAwaitableMutex
 
          try
          {
-            _mutex = IMutex.Global(MutexNames.OfTheFile(file), lockTimeout, wrappedOnAbandonedMutex);
+            _mutex = IMutex.NewGlobal(MutexNames.OfTheFile(file), lockTimeout, wrappedOnAbandonedMutex);
          }
          catch
          {

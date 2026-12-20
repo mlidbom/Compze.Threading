@@ -24,8 +24,8 @@ public abstract class Two_awaitable_mutexes : UniversalTestBase
 
    protected void OpenOver(string firstPath, string secondPath)
    {
-      _first = IAwaitableMutex.Global(new FileInfo(firstPath));
-      _second = IAwaitableMutex.Global(new FileInfo(secondPath));
+      _first = IAwaitableMutex.NewGlobal(new FileInfo(firstPath));
+      _second = IAwaitableMutex.NewGlobal(new FileInfo(secondPath));
    }
 
    protected string InTheDirectory(params string[] path) => Path.Combine([TestDirectory.Directory.FullName, ..path]);

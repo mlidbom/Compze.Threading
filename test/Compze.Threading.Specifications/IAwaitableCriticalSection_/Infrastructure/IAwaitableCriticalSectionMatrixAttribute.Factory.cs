@@ -35,7 +35,7 @@ partial class IAwaitableCriticalSectionMatrixAttribute
       public IAwaitableMutex CreateAnotherInstanceOf(IAwaitableMutex mutex) => OpenAwaitableMutex(_filesOfTheMutexes[mutex], mutex.LockTimeout, mutex.WaitTimeout);
 
       IAwaitableMutex OpenAwaitableMutex(FileInfo file, LockTimeout? lockTimeout, WaitTimeout? waitTimeout, TimeProvider? clock = null) =>
-         IAwaitableMutex.Global(file, clock ?? TimeProvider.System, lockTimeout, waitTimeout)
+         IAwaitableMutex.NewGlobal(file, clock ?? TimeProvider.System, lockTimeout, waitTimeout)
                         ._tap(_disposables.Add)
                         ._tap(it => _filesOfTheMutexes.Add(it, file));
 

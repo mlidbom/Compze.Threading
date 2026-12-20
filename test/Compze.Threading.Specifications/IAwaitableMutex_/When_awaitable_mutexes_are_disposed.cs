@@ -27,7 +27,7 @@ public class When_awaitable_mutexes_are_disposed : UniversalTestBase
       {
          for(var mutex = 0L; mutex < Mutexes; mutex++)
          {
-            using var awaitableMutex = IAwaitableMutex.Global(new FileInfo(Path.Combine(_directory.Directory.FullName, $"mutex-{mutex}")));
+            using var awaitableMutex = IAwaitableMutex.NewGlobal(new FileInfo(Path.Combine(_directory.Directory.FullName, $"mutex-{mutex}")));
             awaitableMutex.TakeUpdateLock().Dispose();
          }
       });

@@ -10,8 +10,8 @@ static class MutexScopeFactories
    {
       internal IMutex OpenMutex(string name, Action? onAbandonedMutex = null) => scope switch
       {
-         MutexScope.Local  => IMutex.Local(name, onAbandonedMutex: onAbandonedMutex),
-         MutexScope.Global => IMutex.Global(name, onAbandonedMutex: onAbandonedMutex),
+         MutexScope.Local  => IMutex.NewLocal(name, onAbandonedMutex: onAbandonedMutex),
+         MutexScope.Global => IMutex.NewGlobal(name, onAbandonedMutex: onAbandonedMutex),
          _                 => throw new UnreachableException($"{scope} is not a {nameof(MutexScope)}.")
       };
    }

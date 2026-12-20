@@ -12,8 +12,8 @@ namespace Compze.Threading.Interprocess;
 ///<remarks>The cancellation and lock restoration guarantees of <see cref="IAwaitableCriticalSection"/> apply across processes.</remarks>
 public partial interface IAwaitableMutex : IAwaitableCriticalSection, IDisposable
 {
-   //review-naming: file, the parameter of every factory of a primitive whose identity is a file: IAwaitableMutex.Global,
-   //   IAwaitableProcessShared.Global, IInterprocessObject.NewGlobal and IProcessLock.New.
+   //review-naming: file, the parameter of every factory of a primitive whose identity is a file: IAwaitableMutex.NewGlobal,
+   //   IAwaitableProcessShared.NewGlobal, IInterprocessObject.NewGlobal and IProcessLock.New.
 
    ///<summary>Returns the <see cref="IAwaitableMutex"/> whose identity is <paramref name="file"/>, which synchronizes every process on the machine,<br/>
    /// whichever user's and in whichever login session, that opens one over the same file. The file is where the mutex keeps its signal, which<br/>
@@ -25,12 +25,12 @@ public partial interface IAwaitableMutex : IAwaitableCriticalSection, IDisposabl
    /// stall those who share it.</remarks>
    ///<remarks>The signal's file is kept for good: nothing deletes it. So the files a program makes its mutexes over must be a fixed set, never named<br/>
    /// after what comes and goes, such as the ids of jobs, or they pile up. For locks so named there is <see cref="IProcessLockFamily"/>.</remarks>
-   public static IAwaitableMutex Global(FileInfo file, LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null, Action? onAbandonedMutex = null) =>
-      Global(file, TimeProvider.System, lockTimeout, waitTimeout, onAbandonedMutex);
+   public static IAwaitableMutex NewGlobal(FileInfo file, LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null, Action? onAbandonedMutex = null) =>
+      NewGlobal(file, TimeProvider.System, lockTimeout, waitTimeout, onAbandonedMutex);
 
-   ///<summary>Opens the same mutex as <see cref="Global(FileInfo, LockTimeout?, WaitTimeout?, Action)"/>, timing this instance's<br/>
+   ///<summary>Opens the same mutex as <see cref="NewGlobal(System.IO.FileInfo,Compze.Threading.LockTimeout?,Compze.Threading.WaitTimeout?,System.Action?)"/>, timing this instance's<br/>
    /// condition waits with <paramref name="clock"/>. Taking and restoring locks and detecting abandonment use real time.</summary>
    [System.Runtime.CompilerServices.OverloadResolutionPriority(-1)] // A positional null or default still selects the original lock timeout overload.
-   public static IAwaitableMutex Global(FileInfo file, TimeProvider clock, LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null, Action? onAbandonedMutex = null) =>
+   public static IAwaitableMutex NewGlobal(FileInfo file, TimeProvider clock, LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null, Action? onAbandonedMutex = null) =>
       new AwaitableMutex(file, clock, lockTimeout, waitTimeout, onAbandonedMutex);
 }

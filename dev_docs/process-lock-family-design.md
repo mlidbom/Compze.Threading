@@ -219,7 +219,7 @@ Per exactly-once endpoint start, on Windows:
   named after ids that come and go; and that for such locks there is `IProcessLockFamily`.
 - **`IInterprocessObject.NewGlobal`:** each object's file and its signal are kept for good, `Delete` removes the value
   but not the signal, and files must never be named after ids that come and go.
-- **`IAwaitableMutex.Global` and `IAwaitableProcessShared.Global`:** the same of their signal files, as the same trap.
+- **`IAwaitableMutex.NewGlobal` and `IAwaitableProcessShared.NewGlobal`:** the same of their signal files, as the same trap.
 - **The README:** a section for the family, and "The file is the identity" saying which files are kept for good.
 
 ## 8a. `IInterprocessObject` creates its file in place

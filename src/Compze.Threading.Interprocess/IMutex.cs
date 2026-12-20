@@ -12,11 +12,11 @@ public partial interface IMutex : ICriticalSection, IDisposable
    /// don't trust each other, such as root and a regular user, can be used to escalate privileges: share one only between users<br/>
    /// who trust each other.
    ///</remarks>
-   public static IMutex Global(string name, LockTimeout? lockTimeout = null, Action? onAbandonedMutex = null) =>
+   public static IMutex NewGlobal(string name, LockTimeout? lockTimeout = null, Action? onAbandonedMutex = null) =>
       new SystemMutex(name, global:true, lockTimeout, onAbandonedMutex);
 
    ///<summary>Returns an <see cref="IMutex"/> that synchronizes across all processes within a single user login session on the machine.</summary>
-   public static IMutex Local(string name, LockTimeout? lockTimeout = null, Action? onAbandonedMutex = null) =>
+   public static IMutex NewLocal(string name, LockTimeout? lockTimeout = null, Action? onAbandonedMutex = null) =>
       new SystemMutex(name, global:false, lockTimeout, onAbandonedMutex);
 
    ///<summary>True if the mutex synchronizes across all user login sessions on the machine; false if scoped to the current session.</summary>

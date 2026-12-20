@@ -10,8 +10,8 @@ public class IProcessShared_specification
 
    IProcessShared<object> Open() => MutexScopeMatrixAttribute.Current switch
    {
-      MutexScope.Global => IProcessShared.Global(_name, new object()),
-      MutexScope.Local  => IProcessShared.Local(_name, new object()),
+      MutexScope.Global => IProcessShared.NewGlobal(_name, new object()),
+      MutexScope.Local  => IProcessShared.NewLocal(_name, new object()),
       _                 => throw new ArgumentOutOfRangeException()
    };
 

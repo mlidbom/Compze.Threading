@@ -26,7 +26,7 @@ reacquires on signal, mirroring `Monitor.Wait` exactly. As far as we know, no ot
 full Monitor/condition-wait model over a cross-process mutex.
 
 ```csharp
-using var mutex = IAwaitableMutex.Global(new FileInfo(Path.Combine(directory.FullName, "MyResource.signal")));
+using var mutex = IAwaitableMutex.NewGlobal(new FileInfo(Path.Combine(directory.FullName, "MyResource.signal")));
 using(mutex.TakeUpdateLockWhen(() => ResourceIsReady()))
 {
     // Exclusive across every process on the machine; the wait released the lock

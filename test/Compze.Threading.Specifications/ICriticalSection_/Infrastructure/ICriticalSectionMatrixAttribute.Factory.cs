@@ -21,8 +21,8 @@ partial class ICriticalSectionMatrixAttribute
          return CurrentImplementation switch
          {
             Implementation.Monitor     => IMonitor.New(timeout),
-            Implementation.GlobalMutex => UniqueName()._(it => IMutex.Global(it, timeout))._tap(_disposables.Add),
-            Implementation.LocalMutex  => UniqueName()._(it => IMutex.Local(it, timeout))._tap(_disposables.Add),
+            Implementation.GlobalMutex => UniqueName()._(it => IMutex.NewGlobal(it, timeout))._tap(_disposables.Add),
+            Implementation.LocalMutex  => UniqueName()._(it => IMutex.NewLocal(it, timeout))._tap(_disposables.Add),
             _                          => throw new UnreachableException($"{CurrentImplementation} is not an {nameof(Implementation)}.")
          };
       }

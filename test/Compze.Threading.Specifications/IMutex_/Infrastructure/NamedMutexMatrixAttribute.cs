@@ -17,9 +17,9 @@ sealed class NamedMutexMatrixAttribute([CallerFilePath] string? sourceFilePath =
    internal static NamedMutex Open(string name, DirectoryInfo directory, Action? onAbandonedMutex = null) =>
       CurrentDimensionValue1 switch
       {
-         NamedMutexKind.LocalIMutex => new NamedMutex(IMutex.Local(name, onAbandonedMutex: onAbandonedMutex)),
-         NamedMutexKind.GlobalIMutex => new NamedMutex(IMutex.Global(name, onAbandonedMutex: onAbandonedMutex)),
-         NamedMutexKind.IAwaitableMutex => new NamedMutex(IAwaitableMutex.Global(new FileInfo(Path.Combine(directory.FullName, name)), onAbandonedMutex: onAbandonedMutex)),
+         NamedMutexKind.LocalIMutex => new NamedMutex(IMutex.NewLocal(name, onAbandonedMutex: onAbandonedMutex)),
+         NamedMutexKind.GlobalIMutex => new NamedMutex(IMutex.NewGlobal(name, onAbandonedMutex: onAbandonedMutex)),
+         NamedMutexKind.IAwaitableMutex => new NamedMutex(IAwaitableMutex.NewGlobal(new FileInfo(Path.Combine(directory.FullName, name)), onAbandonedMutex: onAbandonedMutex)),
          _ => throw new UnreachableException($"{CurrentDimensionValue1} is not a {nameof(NamedMutexKind)}.")
       };
 }
