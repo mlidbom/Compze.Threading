@@ -53,7 +53,7 @@ public class When_processes_take_and_release_locks_of_the_family_over_and_over :
       while(!processes.All(it => it.HasExited) && waited.Elapsed < Patience)
       {
          using var hold = freeLock.TryTake("a specification that takes a free lock name while other processes take others", WaitTimeout.Zero);
-         if(hold == null) _takesOfAFreeLockNameThatReturnedNull.Add($"after {waited.Elapsed}");
+         if(hold == null) _takesOfAFreeLockNameThatReturnedNull.Add($"returned {waited.Elapsed} into the takes");
          Thread.Sleep(1); //Leaves the family's guard free for the other processes' deletions most of the time.
       }
    }
