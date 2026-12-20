@@ -4,6 +4,14 @@ All notable changes to Compze.Threading.Interprocess will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.33.1-alpha
+
+- **Fixed on Linux:** while another thread of the process started a process, `IProcessLock` and the locks of an
+  `IProcessLockFamily` could keep a finished take's place in the wait queue until the new process ran its program. A take
+  with `WaitTimeout.Zero` of a lock that no one held could then return null, and a longer take waited meanwhile for a
+  waiter that had gone. A take now gives up its place as it ends.
+- Still requires exactly Compze.Threading 0.32.0.
+
 ## 0.33.0-alpha
 
 **Breaking changes. Requires exactly Compze.Threading 0.32.0.** Rebuild assemblies that call
