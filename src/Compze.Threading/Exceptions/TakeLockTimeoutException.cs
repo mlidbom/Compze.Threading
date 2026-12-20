@@ -5,7 +5,7 @@ namespace Compze.Threading.Exceptions;
 ///<summary>Thrown when a lock acquisition attempt times out. Includes the blocking thread's stack trace when available, to help diagnose deadlocks.</summary>
 public class TakeLockTimeoutException : Exception
 {
-   readonly IAwaitableMonitor _monitor = IAwaitableMonitor.WithDefaultTimeout();
+   readonly IAwaitableMonitor _monitor = IAwaitableMonitor.New();
    readonly WaitTimeout _timeToWaitForOwningThreadStacktrace;
    string? _blockingThreadStacktrace;
 

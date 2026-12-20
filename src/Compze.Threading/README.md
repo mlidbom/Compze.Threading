@@ -210,7 +210,7 @@ class MyAwaitableThreadSafe
 ```csharp
 class RiskyExample
 {
-    readonly IAwaitableMonitor _monitor = IAwaitableMonitor.WithDefaultTimeout();
+    readonly IAwaitableMonitor _monitor = IAwaitableMonitor.New();
 
     public void ReadSomething()
     {
