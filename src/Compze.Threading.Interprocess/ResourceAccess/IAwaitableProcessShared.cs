@@ -13,7 +13,7 @@ public interface IAwaitableProcessShared
 {
 #pragma warning disable CA2000 // Mutex ownership transfers to AwaitableProcessShared which disposes it
    ///<summary>Returns a new <see cref="IAwaitableProcessShared{TShared}"/> whose <see cref="IAwaitableProcessShared{TShared}.Mutex"/> is the<br/>
-   /// <see cref="IAwaitableMutex"/> whose identity is <paramref name="file"/>: see <see cref="IAwaitableMutex.NewGlobal"/>.</summary>
+   /// <see cref="IAwaitableMutex"/> whose identity is <paramref name="file"/>: see <see cref="IAwaitableMutex.NewGlobal(FileInfo, LockTimeout?, WaitTimeout?, Action)"/>.</summary>
    ///<remarks>The mutex keeps its signal in <paramref name="file"/> for good: nothing deletes it. So the files a program makes these over must be<br/>
    /// a fixed set, never named after what comes and goes, such as the ids of jobs, or they pile up.</remarks>
    public static IAwaitableProcessShared<TShared> NewGlobal<TShared>(FileInfo file, TShared shared, LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null, Action? onAbandonedMutex = null)

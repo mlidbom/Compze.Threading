@@ -28,7 +28,7 @@ public partial interface IAwaitableMutex : IAwaitableCriticalSection, IDisposabl
    public static IAwaitableMutex NewGlobal(FileInfo file, LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null, Action? onAbandonedMutex = null) =>
       NewGlobal(file, TimeProvider.System, lockTimeout, waitTimeout, onAbandonedMutex);
 
-   ///<summary>Opens the same mutex as <see cref="NewGlobal(System.IO.FileInfo,Compze.Threading.LockTimeout?,Compze.Threading.WaitTimeout?,System.Action?)"/>, timing this instance's<br/>
+   ///<summary>Opens the same mutex as <see cref="NewGlobal(FileInfo, LockTimeout?, WaitTimeout?, Action)"/>, timing this instance's<br/>
    /// condition waits with <paramref name="clock"/>. Taking and restoring locks and detecting abandonment use real time.</summary>
    [System.Runtime.CompilerServices.OverloadResolutionPriority(-1)] // A positional null or default still selects the original lock timeout overload.
    public static IAwaitableMutex NewGlobal(FileInfo file, TimeProvider clock, LockTimeout? lockTimeout = null, WaitTimeout? waitTimeout = null, Action? onAbandonedMutex = null) =>
