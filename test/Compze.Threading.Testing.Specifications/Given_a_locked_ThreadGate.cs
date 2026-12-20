@@ -16,7 +16,7 @@ namespace Compze.Threading.Testing.Specifications;
 public class Given_a_locked_ThreadGate : UniversalTestBase
 {
    [XF] public void Calling_AllowOneThreadToPassThrough_throws_an_AwaitingConditionTimedOutException_since_no_threads_are_waiting_to_pass()
-      => Invoking(() => IThreadGate.NewClosed(WaitTimeout.Milliseconds(20), "testGate").AwaitLetOneThreadPassThrough()).Must().Throw<AwaitingConditionTimeoutException>();
+      => Invoking(() => IThreadGate.NewClosed(WaitTimeout.Milliseconds(20), "testGate").AwaitLetOneThreadPassThrough()).Must().Throw<ConditionWaitTimeoutException>();
 
    [XF] public void Calling_AwaitClosed_returns_immediately_since_the_gate_is_already_closed()
       => IThreadGate.NewClosed(WaitTimeout.Milliseconds(20), "testGate").AwaitClosed();

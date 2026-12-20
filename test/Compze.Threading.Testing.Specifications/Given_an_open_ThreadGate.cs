@@ -14,8 +14,8 @@ public class Given_an_open_ThreadGate : UniversalTestBase
 
    [XF] public void its_WaitTimeout_is_the_timeout_it_was_created_with() => _gate.WaitTimeout.Must().Be(WaitTimeout.Milliseconds(20));
 
-   [XF] public void Calling_AwaitClosed_throws_an_AwaitingConditionTimeoutException_when_the_WaitTimeout_expires_because_nothing_closes_the_gate()
-      => Invoking(() => _gate.AwaitClosed()).Must().Throw<AwaitingConditionTimeoutException>();
+   [XF] public void Calling_AwaitClosed_throws_a_ConditionWaitTimeoutException_when_the_WaitTimeout_expires_because_nothing_closes_the_gate()
+      => Invoking(() => _gate.AwaitClosed()).Must().Throw<ConditionWaitTimeoutException>();
 
    [XF] public void Calling_AwaitClosed_returns_once_the_gate_is_closed()
    {

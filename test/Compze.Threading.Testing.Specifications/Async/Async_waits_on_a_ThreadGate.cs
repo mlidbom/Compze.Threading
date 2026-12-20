@@ -36,8 +36,8 @@ public class Async_waits_on_a_ThreadGate : UniversalTestBase
          readonly Task _wait;
          public when_the_count_is_not_reached_before_the_timeout_expires() => _wait = _gate.AwaitPassedThroughCountEqualToAsync(1, timeout: AShortWaitTimeout);
 
-         [XF] public async Task it_fails_with_an_AwaitingConditionTimeoutException_naming_the_condition_the_gates_state_and_the_thread_pools_state() =>
-            (await InvokingAsync(() => _wait).Must().ThrowAsync<AwaitingConditionTimeoutException>())
+         [XF] public async Task it_fails_with_a_ConditionWaitTimeoutException_naming_the_condition_the_gates_state_and_the_thread_pools_state() =>
+            (await InvokingAsync(() => _wait).Must().ThrowAsync<ConditionWaitTimeoutException>())
            .Which.Message.Must().Contain("Passed == 1").Contain("Current state of gate").Contain("Thread pool");
       }
    }

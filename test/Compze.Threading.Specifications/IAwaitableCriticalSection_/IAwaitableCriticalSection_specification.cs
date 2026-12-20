@@ -183,10 +183,10 @@ public class IAwaitableCriticalSection_specification : UniversalTestBase
          lockAcquired.AwaitPassedThroughCountEqualTo(1);
       }
 
-      [IAwaitableCriticalSectionMatrix] public void Throws_AwaitingConditionTimeoutException_when_condition_never_becomes_true() =>
+      [IAwaitableCriticalSectionMatrix] public void Throws_ConditionWaitTimeoutException_when_condition_never_becomes_true() =>
          Invoking(() => _factory.Create(WaitTimeout.Milliseconds(100))
                                     .TakeUpdateLockWhen(() => false))
-           .Must().Throw<AwaitingConditionTimeoutException>();
+           .Must().Throw<ConditionWaitTimeoutException>();
 
       [IAwaitableCriticalSectionMatrix] public void Releases_outer_lock_while_waiting_so_another_thread_can_make_condition_true()
       {
@@ -259,10 +259,10 @@ public class IAwaitableCriticalSection_specification : UniversalTestBase
          taken.Must().NotBeNull();
       }
 
-      [IAwaitableCriticalSectionMatrix] public void Throws_AwaitingConditionTimeoutException_when_condition_never_becomes_true() =>
+      [IAwaitableCriticalSectionMatrix] public void Throws_ConditionWaitTimeoutException_when_condition_never_becomes_true() =>
          Invoking(() => _factory.Create(WaitTimeout.Milliseconds(100))
                                     .TakeReadLockWhen(() => false))
-           .Must().Throw<AwaitingConditionTimeoutException>();
+           .Must().Throw<ConditionWaitTimeoutException>();
    }
 
    public class TryTakeReadLockWhen : IAwaitableCriticalSection_specification
@@ -304,9 +304,9 @@ public class IAwaitableCriticalSection_specification : UniversalTestBase
          criticalSection.Read(() => ready).Must().BeTrue();
       }
 
-      [IAwaitableCriticalSectionMatrix] public void throws_AwaitingConditionTimeoutException_when_the_condition_stays_false() =>
+      [IAwaitableCriticalSectionMatrix] public void throws_ConditionWaitTimeoutException_when_the_condition_stays_false() =>
          Invoking(() => _factory.Create(WaitTimeout.Zero).Await(() => false))
-           .Must().Throw<AwaitingConditionTimeoutException>();
+           .Must().Throw<ConditionWaitTimeoutException>();
    }
 
    public class TryAwait : IAwaitableCriticalSection_specification

@@ -28,10 +28,10 @@ public partial interface IAwaitableMonitor
       }
 
       public IReadLock TakeReadLockWhen(Func<bool> condition, CancellationToken cancellationToken = default, WaitTimeout? waitTimeout = null, LockTimeout? lockTimeout = null) =>
-         TryTakeReadLockWhen(condition, cancellationToken, waitTimeout, lockTimeout) ?? throw new AwaitingConditionTimeoutException();
+         TryTakeReadLockWhen(condition, cancellationToken, waitTimeout, lockTimeout) ?? throw new ConditionWaitTimeoutException();
 
       public IUpdateLock TakeUpdateLockWhen(Func<bool> condition, CancellationToken cancellationToken = default, WaitTimeout? waitTimeout = null, LockTimeout? lockTimeout = null) =>
-         TryTakeUpdateLockWhen(condition, cancellationToken, waitTimeout, lockTimeout) ?? throw new AwaitingConditionTimeoutException();
+         TryTakeUpdateLockWhen(condition, cancellationToken, waitTimeout, lockTimeout) ?? throw new ConditionWaitTimeoutException();
 
       public IReadLock? TryTakeReadLockWhen(Func<bool> condition, CancellationToken cancellationToken = default, WaitTimeout? waitTimeout = null, LockTimeout? lockTimeout = null) =>
          TryEnterWhen(condition, waitTimeout ?? WaitTimeout, lockTimeout ?? LockTimeout, cancellationToken) ? _readLock : null;

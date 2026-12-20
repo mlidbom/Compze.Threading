@@ -47,10 +47,10 @@ public partial interface IThreadGate : IThreadGateVisitor
    IThreadGate SetPostPassThroughAction(Action<ThreadSnapshot> action);
 
 #pragma warning disable CA1068 // Magnus, topic 70 (2026-12-02): callers pass the optional timeout or condition expression more rarely than the cancellation token.
-   ///<summary>Blocks until the gate is in a state which satisfies <paramref name="condition"/> then executes <paramref name="action"/>. Throws <exception cref="AwaitingConditionTimeoutException" /> if <paramref name="timeout"/> expires before <paramref name="condition"/> becomes true.</summary>
+   ///<summary>Blocks until the gate is in a state which satisfies <paramref name="condition"/> then executes <paramref name="action"/>. Throws <exception cref="ConditionWaitTimeoutException" /> if <paramref name="timeout"/> expires before <paramref name="condition"/> becomes true.</summary>
    IThreadGate ExecuteWithExclusiveLockWhen(Func<IThreadGate, bool> condition, Action action, CancellationToken cancellationToken = default, WaitTimeout? timeout = null, [CallerArgumentExpression(nameof(condition))] string? conditionExpression = null!) => ExecuteWithExclusiveLockWhen(condition, action.ToFunc(), cancellationToken, timeout, conditionExpression).__(this);
 
-   ///<summary>Blocks until the gate is in a state which satisfies <paramref name="condition"/> then executes <paramref name="func"/>. Throws <exception cref="AwaitingConditionTimeoutException" /> if <paramref name="timeout"/> expires before <paramref name="condition"/> becomes true.</summary>
+   ///<summary>Blocks until the gate is in a state which satisfies <paramref name="condition"/> then executes <paramref name="func"/>. Throws <exception cref="ConditionWaitTimeoutException" /> if <paramref name="timeout"/> expires before <paramref name="condition"/> becomes true.</summary>
    TResult ExecuteWithExclusiveLockWhen<TResult>(Func<IThreadGate, bool> condition, Func<TResult> func, CancellationToken cancellationToken = default, WaitTimeout? timeout = null, [CallerArgumentExpression(nameof(condition))] string? conditionExpression = null!);
 
    ///<summary>Blocks until the gate is in a state which satisfies <paramref name="condition"/> or <paramref name="timeout"/> expires. Returns false if <paramref name="timeout"/> expires, else true.</summary>
@@ -58,13 +58,13 @@ public partial interface IThreadGate : IThreadGateVisitor
 
    ///<summary>The async counterpart of <see cref="ExecuteWithExclusiveLockWhen(Func{IThreadGate, bool}, Action, CancellationToken, Nullable{Compze.Threading.WaitTimeout}, string)"/>: awaits, holding no thread,<br/>
    /// until the gate is in a state which satisfies <paramref name="condition"/>, then executes <paramref name="action"/> with exclusive access to the gate's state.<br/>
-   /// Throws <exception cref="AwaitingConditionTimeoutException" /> if <paramref name="timeout"/> expires before <paramref name="condition"/> becomes true.</summary>
+   /// Throws <exception cref="ConditionWaitTimeoutException" /> if <paramref name="timeout"/> expires before <paramref name="condition"/> becomes true.</summary>
    Task ExecuteWithExclusiveLockWhenAsync(Func<IThreadGate, bool> condition, Action action, CancellationToken cancellationToken = default, WaitTimeout? timeout = null, [CallerArgumentExpression(nameof(condition))] string? conditionExpression = null!) =>
       ExecuteWithExclusiveLockWhenAsync(condition, action.ToFunc(), cancellationToken, timeout, conditionExpression);
 
    ///<summary>The async counterpart of <see cref="ExecuteWithExclusiveLockWhen{TResult}"/>: awaits, holding no thread, until the gate is in a state which satisfies<br/>
    /// <paramref name="condition"/>, then executes <paramref name="func"/> with exclusive access to the gate's state and returns its result.<br/>
-   /// Throws <exception cref="AwaitingConditionTimeoutException" /> if <paramref name="timeout"/> expires before <paramref name="condition"/> becomes true.</summary>
+   /// Throws <exception cref="ConditionWaitTimeoutException" /> if <paramref name="timeout"/> expires before <paramref name="condition"/> becomes true.</summary>
    Task<TResult> ExecuteWithExclusiveLockWhenAsync<TResult>(Func<IThreadGate, bool> condition, Func<TResult> func, CancellationToken cancellationToken = default, WaitTimeout? timeout = null, [CallerArgumentExpression(nameof(condition))] string? conditionExpression = null!);
 
    ///<summary>The async counterpart of <see cref="TryAwait"/>: awaits, holding no thread, until the gate is in a state which satisfies <paramref name="condition"/><br/>

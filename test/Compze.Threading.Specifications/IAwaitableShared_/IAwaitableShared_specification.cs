@@ -193,11 +193,11 @@ public class IAwaitableShared_specification : UniversalTestBase
          readCompleted.AwaitPassedThroughCountEqualTo(1);
       }
 
-      [IAwaitableSharedMatrix] public void throws_AwaitingConditionTimeoutException_when_condition_never_becomes_true()
+      [IAwaitableSharedMatrix] public void throws_ConditionWaitTimeoutException_when_condition_never_becomes_true()
       {
          var shared = _factory.Create(new SharedTestValue(), waitTimeout: WaitTimeout.Milliseconds(100));
          Invoking(() => shared.ReadWhen(_ => false, v => v.Value))
-           .Must().Throw<AwaitingConditionTimeoutException>();
+           .Must().Throw<ConditionWaitTimeoutException>();
       }
    }
 
@@ -259,11 +259,11 @@ public class IAwaitableShared_specification : UniversalTestBase
          updateCompleted.AwaitPassedThroughCountEqualTo(1);
       }
 
-      [IAwaitableSharedMatrix] public void throws_AwaitingConditionTimeoutException_when_condition_never_becomes_true()
+      [IAwaitableSharedMatrix] public void throws_ConditionWaitTimeoutException_when_condition_never_becomes_true()
       {
          var shared = _factory.Create(new SharedTestValue(), waitTimeout: WaitTimeout.Milliseconds(100));
          Invoking(() => shared.UpdateWhen(_ => false, v => v.Value))
-           .Must().Throw<AwaitingConditionTimeoutException>();
+           .Must().Throw<ConditionWaitTimeoutException>();
       }
    }
 
@@ -369,11 +369,11 @@ public class IAwaitableShared_specification : UniversalTestBase
          awaitCompleted.AwaitPassedThroughCountEqualTo(1);
       }
 
-      [IAwaitableSharedMatrix] public void throws_AwaitingConditionTimeoutException_when_condition_never_becomes_true()
+      [IAwaitableSharedMatrix] public void throws_ConditionWaitTimeoutException_when_condition_never_becomes_true()
       {
          var shared = _factory.Create(new SharedTestValue(), waitTimeout: WaitTimeout.Milliseconds(100));
          Invoking(() => shared.Await(_ => false))
-           .Must().Throw<AwaitingConditionTimeoutException>();
+           .Must().Throw<ConditionWaitTimeoutException>();
       }
    }
 

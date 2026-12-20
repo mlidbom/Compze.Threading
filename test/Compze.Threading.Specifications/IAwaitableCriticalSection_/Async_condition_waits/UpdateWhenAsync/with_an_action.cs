@@ -37,7 +37,7 @@ public class with_an_action : AsyncConditionWaitSpecification
       readonly Task _update;
       public when_the_condition_does_not_hold_before_the_wait_timeout_expires() => _update = CriticalSection.UpdateWhenAsync(() => false, () => {}, waitTimeout: WaitTimeout.Milliseconds(100));
 
-      [IAwaitableCriticalSectionMatrix] public async Task it_fails_with_an_AwaitingConditionTimeoutException() =>
-         await InvokingAsync(() => _update).Must().ThrowAsync<AwaitingConditionTimeoutException>();
+      [IAwaitableCriticalSectionMatrix] public async Task it_fails_with_a_ConditionWaitTimeoutException() =>
+         await InvokingAsync(() => _update).Must().ThrowAsync<ConditionWaitTimeoutException>();
    }
 }

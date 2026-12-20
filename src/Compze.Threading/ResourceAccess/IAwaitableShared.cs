@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Compze.Threading.Exceptions;
 using JetBrains.Annotations;
 
 namespace Compze.Threading.ResourceAccess;
@@ -69,13 +70,13 @@ public interface IAwaitableShared<out TShared> where TShared : class
 
    //async core
    ///<summary>Awaits until <paramref name="condition"/> returns true for the shared object, holding no thread while it waits, then executes <paramref name="read"/><br/>
-   /// within the read lock held while evaluating <paramref name="condition"/> and returns its result. Throws <see cref="Exceptions.AwaitingConditionTimeoutException"/> if <paramref name="timeout"/> expires.<br/>
+   /// within the read lock held while evaluating <paramref name="condition"/> and returns its result. Throws <see cref="ConditionWaitTimeoutException"/> if <paramref name="timeout"/> expires.<br/>
    /// The async counterpart of <see cref="ReadWhen{TResult}"/>: see <see cref="IAwaitableCriticalSection"/> for how async condition waits work.<br/>
    /// <paramref name="read"/> must not change the shared object, and neither may <paramref name="condition"/>: a read wakes no wait. <see cref="IAwaitableShared{TShared}"/> tells why.</summary>
    Task<TResult> ReadWhenAsync<TResult>(Func<TShared, bool> condition, Func<TShared, TResult> read, CancellationToken cancellationToken = default, WaitTimeout? timeout = null);
 
    ///<summary>Awaits until <paramref name="condition"/> returns true for the shared object, holding no thread while it waits, then executes <paramref name="update"/><br/>
-   /// within the update lock held while evaluating <paramref name="condition"/> and returns its result. Throws <see cref="Exceptions.AwaitingConditionTimeoutException"/> if <paramref name="timeout"/> expires.<br/>
+   /// within the update lock held while evaluating <paramref name="condition"/> and returns its result. Throws <see cref="ConditionWaitTimeoutException"/> if <paramref name="timeout"/> expires.<br/>
    /// The async counterpart of <see cref="UpdateWhen{TResult}"/>: see <see cref="IAwaitableCriticalSection"/> for how async condition waits work.</summary>
    Task<TResult> UpdateWhenAsync<TResult>(Func<TShared, bool> condition, Func<TShared, TResult> update, CancellationToken cancellationToken = default, WaitTimeout? timeout = null);
 
@@ -91,12 +92,12 @@ public interface IAwaitableShared<out TShared> where TShared : class
 
    //async default implementations
    ///<summary>Awaits until <paramref name="condition"/> returns true for the shared object, holding no thread while it waits, then executes <paramref name="update"/><br/>
-   /// within the update lock held while evaluating <paramref name="condition"/>. Throws <see cref="Exceptions.AwaitingConditionTimeoutException"/> if <paramref name="timeout"/> expires.<br/>
+   /// within the update lock held while evaluating <paramref name="condition"/>. Throws <see cref="ConditionWaitTimeoutException"/> if <paramref name="timeout"/> expires.<br/>
    /// The async counterpart of <see cref="UpdateWhen(Func{TShared, bool}, Action{TShared}, CancellationToken, Nullable{WaitTimeout})"/>.</summary>
    Task UpdateWhenAsync(Func<TShared, bool> condition, Action<TShared> update, CancellationToken cancellationToken = default, WaitTimeout? timeout = null) =>
       UpdateWhenAsync(condition, update.ToFunc(), cancellationToken, timeout);
 
-   ///<summary>Awaits until <paramref name="condition"/> returns true for the shared object, holding no thread while it waits. Throws <see cref="Exceptions.AwaitingConditionTimeoutException"/> if <paramref name="timeout"/> expires.<br/>
+   ///<summary>Awaits until <paramref name="condition"/> returns true for the shared object, holding no thread while it waits. Throws <see cref="ConditionWaitTimeoutException"/> if <paramref name="timeout"/> expires.<br/>
    /// The async counterpart of <see cref="Await"/>.</summary>
    Task AwaitAsync(Func<TShared, bool> condition, CancellationToken cancellationToken = default, WaitTimeout? timeout = null) =>
       ReadWhenAsync(condition, _ => unit, cancellationToken, timeout);

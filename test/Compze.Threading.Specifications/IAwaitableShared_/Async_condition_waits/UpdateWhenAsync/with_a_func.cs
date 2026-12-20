@@ -42,8 +42,8 @@ public class with_a_func : AsyncSharedWaitSpecification
          await _update.AwaitCompletionWithinAsync(Patience);
       }
 
-      [IAwaitableSharedMatrix] public async Task it_fails_with_an_AwaitingConditionTimeoutException() =>
-         await InvokingAsync(() => _update).Must().ThrowAsync<AwaitingConditionTimeoutException>();
+      [IAwaitableSharedMatrix] public async Task it_fails_with_a_ConditionWaitTimeoutException() =>
+         await InvokingAsync(() => _update).Must().ThrowAsync<ConditionWaitTimeoutException>();
 
       [IAwaitableSharedMatrix] public void the_shared_object_is_unchanged() => Shared.Read(it => it.Value).Must().Be(0);
    }

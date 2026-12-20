@@ -29,7 +29,7 @@ public class AwaitAsync : AsyncSharedWaitSpecification
       readonly Task _wait;
       public when_the_condition_does_not_hold_before_the_wait_timeout_expires() => _wait = Shared.AwaitAsync(_ => false, timeout: AShortWaitTimeout);
 
-      [IAwaitableSharedMatrix] public async Task it_fails_with_an_AwaitingConditionTimeoutException() =>
-         await InvokingAsync(() => _wait).Must().ThrowAsync<AwaitingConditionTimeoutException>();
+      [IAwaitableSharedMatrix] public async Task it_fails_with_a_ConditionWaitTimeoutException() =>
+         await InvokingAsync(() => _wait).Must().ThrowAsync<ConditionWaitTimeoutException>();
    }
 }

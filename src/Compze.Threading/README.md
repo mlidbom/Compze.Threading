@@ -118,7 +118,7 @@ those locks. Unwind the old scopes before using the protected state again. Dispo
 A lost update scope still wakes waiters on changes it made. A lost read scope wakes none.
 
 Use `IAwaitableCriticalSection.Await` or `IAwaitableCriticalSection.AwaitAsync` when you only need to know that a condition
-has been met. Both throw `Exceptions.AwaitingConditionTimeoutException` if the wait times out. If a timeout is an expected
+has been met. Both throw `Exceptions.ConditionWaitTimeoutException` if the wait times out. If a timeout is an expected
 outcome, `IAwaitableCriticalSection.TryAwait` and `IAwaitableCriticalSection.TryAwaitAsync` return `false` instead.
 
 ```csharp

@@ -20,7 +20,7 @@ public class AwaitAsync : AsyncConditionWaitSpecification
       await wait.WaitAsync(Patience);
    }
 
-   [IAwaitableCriticalSectionMatrix] public async Task throws_AwaitingConditionTimeoutException_when_the_condition_stays_false() =>
+   [IAwaitableCriticalSectionMatrix] public async Task throws_ConditionWaitTimeoutException_when_the_condition_stays_false() =>
       await InvokingAsync(() => CriticalSection.AwaitAsync(() => false, waitTimeout: WaitTimeout.Milliseconds(20)).WaitAsync(Patience))
-           .Must().ThrowAsync<AwaitingConditionTimeoutException>();
+           .Must().ThrowAsync<ConditionWaitTimeoutException>();
 }

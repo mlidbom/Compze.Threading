@@ -28,7 +28,7 @@ public class ReadWhenAsync : AsyncSharedWaitSpecification
       readonly Task<int> _read;
       public when_the_condition_does_not_hold_before_the_wait_timeout_expires() => _read = Shared.ReadWhenAsync(_ => false, it => it.Value, timeout: AShortWaitTimeout);
 
-      [IAwaitableSharedMatrix] public async Task it_fails_with_an_AwaitingConditionTimeoutException() =>
-         await InvokingAsync(() => _read).Must().ThrowAsync<AwaitingConditionTimeoutException>();
+      [IAwaitableSharedMatrix] public async Task it_fails_with_a_ConditionWaitTimeoutException() =>
+         await InvokingAsync(() => _read).Must().ThrowAsync<ConditionWaitTimeoutException>();
    }
 }

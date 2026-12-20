@@ -77,7 +77,7 @@ public partial interface IThreadGate
                   return func();
                }
             }
-            catch(AwaitingConditionTimeoutException parentException)
+            catch(ConditionWaitTimeoutException parentException)
             {
                throw TimedOutAwaiting(conditionExpression, parentException);
             }
@@ -89,7 +89,7 @@ public partial interface IThreadGate
          {
             return await _monitor.UpdateWhenAsync(() => condition(this), func, cancellationToken, waitTimeout: timeout).caf();
          }
-         catch(AwaitingConditionTimeoutException parentException)
+         catch(ConditionWaitTimeoutException parentException)
          {
             throw TimedOutAwaiting(conditionExpression, parentException);
          }
@@ -167,7 +167,7 @@ public partial interface IThreadGate
          _postPassThroughAction.Invoke(passingThread);
       }
 
-      AwaitingConditionTimeoutException TimedOutAwaiting(string? conditionExpression, AwaitingConditionTimeoutException parentException) =>
+      ConditionWaitTimeoutException TimedOutAwaiting(string? conditionExpression, ConditionWaitTimeoutException parentException) =>
          new(parentException,
              $"""
 

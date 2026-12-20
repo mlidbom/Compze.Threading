@@ -35,7 +35,7 @@ using(mutex.TakeUpdateLockWhen(() => ResourceIsReady()))
 ```
 
 `IAwaitableCriticalSection.Await` and `IAwaitableCriticalSection.AwaitAsync` work across processes too. Both throw
-`Exceptions.AwaitingConditionTimeoutException` on timeout. Like `IAwaitableCriticalSection.TryAwaitAsync`,
+`Exceptions.ConditionWaitTimeoutException` on timeout. Like `IAwaitableCriticalSection.TryAwaitAsync`,
 `IAwaitableCriticalSection.ReadWhenAsync`, `IAwaitableCriticalSection.UpdateWhenAsync` and
 `IAwaitableCriticalSection.TryUpdateWhenAsync`, `IAwaitableCriticalSection.AwaitAsync` holds no thread while it waits.
 Between polls of the signal (see how a wait polls, below) only a timer waits.
