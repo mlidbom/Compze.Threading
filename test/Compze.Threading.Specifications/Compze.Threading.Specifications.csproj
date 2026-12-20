@@ -16,8 +16,8 @@
     <PackageReference Include="JetBrains.Annotations.Sources" Version="2025.2.4" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Compze.xUnitBDD" Version="0.17.0-beta" />
-    <PackageReference Include="Compze.xUnitMatrix" Version="0.17.0-beta" />
+    <PackageReference Include="Compze.xUnitBDD" Version="0.18.0-beta" />
+    <PackageReference Include="Compze.xUnitMatrix" Version="0.18.0-beta" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Compze.Must" Version="0.20.0" />
