@@ -39,6 +39,8 @@ function C-Pack {
     $packagesFolder = Join-Path (Join-Path $script:RepositoryRoot 'artifacts') 'packages'
     if (Test-Path -LiteralPath $packagesFolder) { Remove-Item -LiteralPath $packagesFolder -Recurse -Force }
 
+    #todo: Base trials of an already released stable version on the next version. NuGet sorts 0.31.0-dev below
+    #   0.31.0, so a consumer whose dependencies require 0.31.0 gets a package downgrade when trying the new code.
     dotnet pack $script:SolutionPath --configuration Release --output $packagesFolder "-p:CompzeLocalPackSuffix=$Suffix" (Get-ArgumentsThatKeepABuildToItsShareOfTheMachine -MaxCpuCount $MaxCpuCount) @(if ($NoBuild) { '--no-build' })
     if ($LASTEXITCODE -ne 0) {
         Write-CommandFailure -Command $PSCmdlet -Message 'Packing failed.'
