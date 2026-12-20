@@ -4,6 +4,14 @@ All notable changes to Compze.Threading.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.30.0-alpha
+
+- **Breaking change.** Replace `TestingTaskRunner.WithTimeout(timeout)` with `TestingTaskRunner.Create(timeout)`.
+  The timeout still limits how long disposal waits for the actors to finish.
+- Requires Compze.Threading 0.32.0 or later. Rebuild assemblies that call `ConfigureAwaitBX.caf`.
+  For gate waits that time out, catch `Exceptions.ConditionWaitTimeoutException` in place of
+  `Exceptions.AwaitingConditionTimeoutException`.
+
 ## 0.29.0-alpha
 
 - **Built against Compze.Threading 0.29.0,** which marks its bux classes BX, and Compze.Underscore 0.8.0, built against

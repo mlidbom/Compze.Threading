@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.31.0</Version>
+    <Version>0.32.0</Version>
     <Nullable>enable</Nullable>
     <Description>Pit of success threading primitives. Impossible to forget to lock. Automatically resolves and diagnoses deadlocks, including both the involved stack traces in the exception.</Description>
   </PropertyGroup>

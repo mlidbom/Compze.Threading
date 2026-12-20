@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.29.0-alpha</Version>
+    <Version>0.30.0-alpha</Version>
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>

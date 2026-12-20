@@ -4,6 +4,23 @@ All notable changes to Compze.Threading.Interprocess will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.33.0-alpha
+
+**Breaking changes. Requires exactly Compze.Threading 0.32.0.** Rebuild assemblies that call
+`ConfigureAwaitBX.caf` and update exception handlers as described in the Compze.Threading 0.32.0 release notes.
+
+- Replace `IProcessLock.LastHoldersDescription()` with `IProcessLock.FindLastHolderDescription()`.
+  It still returns null when no description is available.
+- Replace `IProcessLockFamily.LockNamed(lockName)` with `IProcessLockFamily.CreateLock(lockName)`.
+  Creating a lock object leaves acquisition to the caller.
+- Replace `IMutex.Global` and `IMutex.Local` with `IMutex.NewGlobal` and `IMutex.NewLocal`.
+  Replace `IAwaitableMutex.Global` with `IAwaitableMutex.NewGlobal` for both overloads.
+- Replace `IProcessShared.Global` and `IProcessShared.Local` with `IProcessShared.NewGlobal` and
+  `IProcessShared.NewLocal`. Replace `IAwaitableProcessShared.Global` with `IAwaitableProcessShared.NewGlobal`
+  for both overloads.
+
+The factories take the same arguments. Mutex scopes, lock identities and file formats are unchanged.
+
 ## 0.32.0-alpha
 
 - On Windows and Linux, `Interprocess.IProcessLock` serves waiters in the order they join the queue, even across

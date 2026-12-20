@@ -4,6 +4,33 @@ All notable changes to Compze.Threading will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.32.0
+
+**Breaking changes. Rebuild every assembly that calls `ConfigureAwaitBX.caf`.** The call syntax stays the same,
+but the compiled call refers to its return type. Upgrade dependencies that call it to builds compiled against
+0.32.0. If you use Compze.Threading.Interprocess or Compze.Threading.Testing, upgrade them alongside this
+package to 0.33.0-alpha or 0.30.0-alpha respectively.
+
+- Replace `IAwaitableMonitor.WithDefaultTimeout()` with `IAwaitableMonitor.New()`. Both use the same defaults.
+- Catch `Exceptions.LockTimeoutException` in place of `Exceptions.TakeLockTimeoutException` when taking a lock
+  times out. For a condition wait, replace `Exceptions.AwaitingConditionTimeoutException` with
+  `Exceptions.ConditionWaitTimeoutException`.
+- `Threading.ILockInternals` is no longer public. Remove casts to it and calls to
+  `ILockInternals.SetTimeToWaitForStackTrace`. Its replacement, `ILockInternals.SetStackTraceFetchTimeout`,
+  is internal. Timeout exceptions still report the holder's disposal stack trace when available.
+
+If you refer to the return types of `ConfigureAwaitBX.caf` or its async enumerator explicitly, update them as follows.
+
+| Before | Now |
+|---|---|
+| `Tasks.TaskAwaitableResumingOnTheThreadPool` | `Tasks.ThreadPoolResumingTaskAwaitable` |
+| `Tasks.TaskAwaitableResumingOnTheThreadPool<TResult>` | `Tasks.ThreadPoolResumingTaskAwaitable<TResult>` |
+| `Tasks.ValueTaskAwaitableResumingOnTheThreadPool` | `Tasks.ThreadPoolResumingValueTaskAwaitable` |
+| `Tasks.ValueTaskAwaitableResumingOnTheThreadPool<TResult>` | `Tasks.ThreadPoolResumingValueTaskAwaitable<TResult>` |
+| `Tasks.AsyncDisposableResumingOnTheThreadPool` | `Tasks.ThreadPoolResumingAsyncDisposable` |
+| `Tasks.AsyncEnumerableResumingOnTheThreadPool<T>` | `Tasks.ThreadPoolResumingAsyncEnumerable<T>` |
+| `Tasks.AsyncEnumeratorResumingOnTheThreadPool<T>` | `Tasks.ThreadPoolResumingAsyncEnumerator<T>` |
+
 ## 0.31.0
 
 - `IAwaitableCriticalSection.Await` and `IAwaitableCriticalSection.AwaitAsync` wait for a condition and throw
