@@ -162,7 +162,7 @@ public class LazyBX_
 
          object? valueTheFirstThreadGot = null;
          object? valueTheSecondThreadGot = null;
-         using(var taskRunner = TestingTaskRunner.WithTimeout(TimeSpan.FromSeconds(10)))
+         using(var taskRunner = TestingTaskRunner.Create(TimeSpan.FromSeconds(10)))
          {
             taskRunner.Start(() => valueTheFirstThreadGot = lazy.Value);
             insideTheFactory.AwaitQueueLengthEqualTo(1);

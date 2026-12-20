@@ -25,7 +25,7 @@ public class TryTakeLock
       using var tryingMutex = MutexScopeMatrixAttribute.Current.OpenMutex(name);
 
       var insideLock = IThreadGate.NewClosed(WaitTimeout.Seconds(30), "insideLock");
-      await using(var runner = TestingTaskRunner.WithTimeout(30.Seconds()))
+      await using(var runner = TestingTaskRunner.Create(30.Seconds()))
       {
          runner.Start(() => holdingMutex.Locked(insideLock.AwaitPassThrough));
 

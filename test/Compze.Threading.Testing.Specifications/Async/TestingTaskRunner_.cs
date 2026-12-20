@@ -9,7 +9,7 @@ namespace Compze.Threading.Testing.Specifications.Async;
 [Collection(nameof(NonParallelCollection))]
 public class TestingTaskRunner_ : UniversalTestBase
 {
-   readonly TestingTaskRunner _runner = TestingTaskRunner.WithTimeout(TimeSpan.FromSeconds(10));
+   readonly TestingTaskRunner _runner = TestingTaskRunner.Create(TimeSpan.FromSeconds(10));
 
    public class running_an_action : TestingTaskRunner_
    {

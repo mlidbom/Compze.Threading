@@ -221,7 +221,7 @@ thread-pool thread is one the code under test can't run on. An async function ru
 it awaits.
 
 ```csharp
-using var runner = TestingTaskRunner.WithTimeout(10.Seconds());
+using var runner = TestingTaskRunner.Create(10.Seconds());
 
 runner.Start(() => DoWork());
 runner.Start(

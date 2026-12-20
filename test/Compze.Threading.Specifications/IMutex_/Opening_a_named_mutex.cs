@@ -48,7 +48,7 @@ public class Opening_a_named_mutex : UniversalTestBase
       using var holder = Open();
       using var contender = Open();
       var entered = IThreadGate.NewOpen(WaitTimeout.Seconds(10));
-      using var runner = TestingTaskRunner.WithTimeout(30.Seconds());
+      using var runner = TestingTaskRunner.Create(30.Seconds());
       using(holder.TakeLock())
       {
          runner.Start(() => { using(contender.TakeLock()) entered.AwaitPassThrough(); });
@@ -111,7 +111,7 @@ public class Opening_a_named_mutex : UniversalTestBase
          using var mutex = Open(() => called = true);
          using var holder = Open();
          var abandon = holder.HoldLockUntilAbandoned();
-         using(var runner = TestingTaskRunner.WithTimeout(30.Seconds()))
+         using(var runner = TestingTaskRunner.Create(30.Seconds()))
          {
             runner.Start(() => mutex.TakeLock().Dispose());
             try { SpinWait.SpinUntil(() => mutex.Info.ContentionCount > 0, 10.Seconds()).Must().BeTrue(); }

@@ -36,7 +36,7 @@ public class IAwaitableThreadShared_specification : UniversalTestBase
          var sharedA = IAwaitableThreadShared.New(new object(), monitor);
          var sharedB = IAwaitableThreadShared.New(new object(), monitor);
 
-         using var runner = TestingTaskRunner.WithTimeout(30.Seconds());
+         using var runner = TestingTaskRunner.Create(30.Seconds());
          using(monitor.TakeUpdateLock())
          {
             runner.Start(() => sharedB.Update(_ => {}));

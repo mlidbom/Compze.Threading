@@ -18,8 +18,8 @@ public sealed partial class TestingTaskRunner(TimeSpan timeout) : IDisposable, I
    long _failureCount;
    readonly TimeSpan _timeout = timeout;
 
-   ///<summary>Returns an instance that throws an exception on <see cref="Dispose"/> if all tasks do not complete within <paramref name="timeout"/></summary>
-   public static TestingTaskRunner WithTimeout(TimeSpan timeout) => new(timeout);
+   ///<summary>Creates a runner that waits up to <paramref name="timeout"/> for its actors when disposed.</summary>
+   public static TestingTaskRunner Create(TimeSpan timeout) => new(timeout);
 
    ///<summary>Starts the supplied action on a dedicated thread, outside the thread pool. Throws its exception, if it fails, on <see cref="Dispose"/>.</summary>
    public void Start(Action action) => _ = RunAsync(action);

@@ -34,7 +34,7 @@ public class MonitorClassApiExploration
       var waitTimeout = 1.Seconds();
 
       var waitSucceeded = false;
-      using var taskRunner = TestingTaskRunner.WithTimeout(30.Seconds());
+      using var taskRunner = TestingTaskRunner.Create(30.Seconds());
       taskRunner.Start(() =>
       {
          Monitor.Enter(guarded);
@@ -80,7 +80,7 @@ public class MonitorClassApiExploration
       var waitTimeout = TimeSpan.FromMilliseconds(int.MaxValue);
 
       var waitSucceeded = false;
-      using var taskRunner = TestingTaskRunner.WithTimeout(30.Seconds());
+      using var taskRunner = TestingTaskRunner.Create(30.Seconds());
       taskRunner.Start(() =>
       {
          Monitor.Enter(guarded);

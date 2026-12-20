@@ -15,7 +15,7 @@ public class A_testing_task_runner
 {
    [XF] public void Start_runs_a_synchronous_actor_on_a_dedicated_thread()
    {
-      using var runner = TestingTaskRunner.WithTimeout(TimeSpan.FromSeconds(15));
+      using var runner = TestingTaskRunner.Create(TimeSpan.FromSeconds(15));
       var finished = IThreadGate.NewOpen(WaitTimeout.Seconds(15));
       var onPool = true;
       EveryThreadPoolThreadHeld.Run(() =>
@@ -37,7 +37,7 @@ public class A_testing_task_runner
       EveryThreadPoolThreadHeld.Run(() =>
       {
          var disposer = Thread.CurrentThread;
-         using var runner = TestingTaskRunner.WithTimeout(TimeSpan.FromSeconds(15));
+         using var runner = TestingTaskRunner.Create(TimeSpan.FromSeconds(15));
          runner.Start(() =>
          {
             SpinWait.SpinUntil(() => disposer.ThreadState.HasFlag(ThreadState.WaitSleepJoin), TimeSpan.FromSeconds(5)).Must().BeTrue();
@@ -52,7 +52,7 @@ public class A_testing_task_runner
       var failure = new InvalidOperationException("actor failure");
       EveryThreadPoolThreadHeld.Run(() =>
       {
-         var runner = TestingTaskRunner.WithTimeout(TimeSpan.FromSeconds(15));
+         var runner = TestingTaskRunner.Create(TimeSpan.FromSeconds(15));
          runner.Start(Fail);
          var thrown = Record.Exception(runner.Dispose);
          Assert.Same(failure, thrown);
@@ -67,7 +67,7 @@ public class A_testing_task_runner
       var laterFailure = new FormatException("later failure");
       var thrown = EveryThreadPoolThreadHeld.Run(() =>
       {
-         var runner = TestingTaskRunner.WithTimeout(TimeSpan.FromSeconds(15));
+         var runner = TestingTaskRunner.Create(TimeSpan.FromSeconds(15));
          var disposer = Thread.CurrentThread;
          var aboutToDispose = IThreadGate.NewOpen(WaitTimeout.Seconds(15));
          var releaseFirstRegistered = IThreadGate.NewClosed(WaitTimeout.Seconds(15));
@@ -102,7 +102,7 @@ public class A_testing_task_runner
 
    [XF] public async Task Dispose_propagates_an_actors_original_cancellation()
    {
-      var runner = TestingTaskRunner.WithTimeout(Timeout.InfiniteTimeSpan);
+      var runner = TestingTaskRunner.Create(Timeout.InfiniteTimeSpan);
       using var cancellation = new CancellationTokenSource();
       await cancellation.CancelAsync();
       var actor = runner.RunAsync(() => Task.FromCanceled(cancellation.Token));
@@ -115,7 +115,7 @@ public class A_testing_task_runner
 
    [XF] public void Dispose_accepts_a_timeout_longer_than_a_single_native_wait()
    {
-      using var runner = TestingTaskRunner.WithTimeout(TimeSpan.FromDays(40));
+      using var runner = TestingTaskRunner.Create(TimeSpan.FromDays(40));
       runner.Start(() => {});
       EveryThreadPoolThreadHeld.Run(runner.Dispose);
    }
@@ -123,7 +123,7 @@ public class A_testing_task_runner
    [XF] public void Dispose_times_out_while_a_synchronous_actor_is_still_running()
    {
       var release = IThreadGate.NewClosed(WaitTimeout.Seconds(30));
-      var runner = TestingTaskRunner.WithTimeout(TimeSpan.FromMilliseconds(50));
+      var runner = TestingTaskRunner.Create(TimeSpan.FromMilliseconds(50));
       var actor = runner.RunAsync(() => { release.AwaitPassThrough(); });
       try
       {
