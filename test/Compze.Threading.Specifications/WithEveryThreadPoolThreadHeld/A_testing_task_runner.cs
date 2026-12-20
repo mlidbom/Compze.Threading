@@ -102,14 +102,24 @@ public class A_testing_task_runner
 
    [XF] public async Task Dispose_propagates_an_actors_original_cancellation()
    {
-      var runner = TestingTaskRunner.Create(Timeout.InfiniteTimeSpan);
       using var cancellation = new CancellationTokenSource();
       await cancellation.CancelAsync();
-      var actor = runner.RunAsync(() => Task.FromCanceled(cancellation.Token));
-      var cancellationFromActor = await Record.ExceptionAsync(() => actor);
-      var cancellationFromDispose = EveryThreadPoolThreadHeld.Run(() => Record.Exception(runner.Dispose));
+      Exception? cancellationFromActor = null;
+      var cancellationFromDispose = await Record.ExceptionAsync(async () =>
+      {
+         var runner = TestingTaskRunner.Create(Timeout.InfiniteTimeSpan);
+         try
+         {
+            var actor = runner.RunAsync(() => Task.FromCanceled(cancellation.Token));
+            cancellationFromActor = await Record.ExceptionAsync(() => actor);
+         }
+         finally
+         {
+            EveryThreadPoolThreadHeld.Run(runner.Dispose);
+         }
+      });
 
-      Assert.IsAssignableFrom<OperationCanceledException>(cancellationFromActor);
+      Assert.IsAssignableFrom<OperationCanceledException>(cancellationFromActor).CancellationToken.Must().Be(cancellation.Token);
       Assert.IsAssignableFrom<OperationCanceledException>(cancellationFromDispose).CancellationToken.Must().Be(cancellation.Token);
    }
 
