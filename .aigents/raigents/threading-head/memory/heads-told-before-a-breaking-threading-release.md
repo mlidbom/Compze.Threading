@@ -1,30 +1,35 @@
 ---
 name: heads-told-before-a-breaking-threading-release
-description: "The fprojs extracted from Compze on 2026-12-19 that use Threading, beyond those the role names; tell their heads before a breaking release, and when the shared feed serves one"
+description: "Who to tell before a breaking Threading release, and when the feed serves one: the heads beyond those the role names, with the peer names in use since 2026-12-20"
 metadata:
   node_type: memory
   type: project
   originSessionId: adb93aea-57f6-47ac-aa23-e90a9f865b15
-  modified: 2026-12-19T21:40:36.404Z
+  modified: 2026-12-21T00:06:20.458Z
 ---
 
-Beyond compze-owner-rep and dbpool-head, whom the role names, these heads asked on 2026-12-19 to be told:
+The role's compze-owner-rep and loynks-owner-rep are, as peers, **compze-head** and **loynks-head** (2026-12-20).
 
-- **di-head, Compze.DependencyInjection:** uses the Compze.Threading package. Tell it before a breaking Compze.Threading
-  release, and wait until its move is ready. It tells me before a breaking DI release, should Threading ever use DI.
-- **ti-head, Compze.TypeIdentifiers:** Compze.TypeIdentifiers and Compze.TypeIdentifiers.Sql.Common use
-  Compze.Threading; its specifications use Compze.Threading.Testing. Tell it before a breaking release of either, and
-  wait until its move is ready: TypeIdentifiers releases before Compze, which uses it.
-- **infra-head, Compze.Infrastructure** (the fproj Compze.Internals, and its head internals-head, until the evening of
-  2026-12-19; package ids unchanged): Compze.Internals.Logging, Compze.Internals.Logging.Serilog and
-  Compze.Internals.Sql.Common use Compze.Threading; Compze.Sql.InternalSpecifications uses Compze.Threading.Testing. It
-  asked on 2026-12-19 for notice before a breaking release of either, and when the shared feed serves one.
+Beyond them and dbpool-head, whom the role names, these want notice before a breaking release, and word when the shared
+feed serves one:
 
-All are also told when the shared feed serves a release of a package they use.
+- **di-head, Compze.DependencyInjection:** uses Compze.Threading, and its libraries call `caf()`. Wait until its move is
+  ready; it releases right after Threading.
+- **ti-head, Compze.TypeIdentifiers:** uses Compze.Threading (only `IThreadShared.New`, no `caf()` in 2026-12) and, in
+  its specifications, Compze.Threading.Testing. Wait until its move is ready.
+- **infra-head, Compze.Infrastructure:** Logging, Sql, TransactionsBX and UnitOfWork use Compze.Threading and call
+  `caf()`; its specifications use Compze.Threading.Testing. It wants a trial pack before it moves, and my go once the
+  feed serves the release.
+- **utilities-head:** Compze.Must uses Compze.Threading: see [[compze-must-names-threading-symbols-a-cycle]].
+- **When the feed serves it, also the applications' heads:** cloyt-head, deskmancer-head, jastudio-head; and for
+  Compze.Threading.Interprocess, kymo-head (Kymo) and royder-head (resharper-mcp) too.
 
-**Why:** each must prepare its move onto a breaking release, as Compze and DbPool do, and TypeIdentifiers must move
-before Compze can.
+The 0.32.0 release (2026-12-21) went: trial pack at the release version to infra-head, di-head and dbpool-head; Must
+first; Threading; DI and DbPool; Compze.Infrastructure; Compze. See [[cafs-awaitables-are-in-every-consumers-compiled-code]].
 
-**How to apply:** before a breaking release, tell these with compze-owner-rep and dbpool-head, and order the waits:
-TypeIdentifiers' move, then Compze's. Magnus decides whether they go into the role's "With the other fprojs". See also
-[[loynks-needs-notice-before-a-threading-minor]].
+**Why:** each must prepare its move onto a breaking release, and packages compiled against the old Threading may fail
+at run time on the new one.
+
+**How to apply:** before a breaking release, tell all of these with the changes and the release order, offer a trial
+pack (`C-Prepare-Release` first, then `C-Pack`, so that it sorts above the current release), and wait for the moves the
+role and this memory name. See also [[loynks-needs-notice-before-a-threading-minor]].
