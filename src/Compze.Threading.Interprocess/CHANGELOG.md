@@ -4,6 +4,15 @@ All notable changes to Compze.Threading.Interprocess will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.33.2-alpha
+
+- **Fixed:** a condition wait of `IAwaitableMutex`, `IAwaitableProcessShared` or `IInterprocessObject`, synchronous or
+  async, could time out without evaluating its condition after its timeout expired: when the timeout expired while the
+  wait evaluated the condition and found it false. On a supplied `TimeProvider`, a wait whose condition held once the
+  clock reached the timeout could then return false. A wait now times out only once it has found its condition false at
+  an evaluation that began after its timeout expired.
+- Requires exactly Compze.Threading 0.32.1.
+
 ## 0.33.1-alpha
 
 - **Fixed on Linux:** while another thread of the process started a process, `IProcessLock` and the locks of an

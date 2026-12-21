@@ -4,6 +4,15 @@ All notable changes to Compze.Threading will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.32.1
+
+- **Fixed:** a condition wait of `IAwaitableMonitor` or `IAwaitableThreadShared`, synchronous or async, could time out
+  without evaluating its condition after its timeout expired: when the timeout expired while the wait evaluated the
+  condition and found it false. On a supplied `TimeProvider`, a wait whose condition held once the clock reached the
+  timeout could then return false. A wait now times out only once it has found its condition false at an evaluation that
+  began after its timeout expired.
+- If you use Compze.Threading.Interprocess, upgrade it to 0.33.2-alpha alongside this package.
+
 ## 0.32.0
 
 **Breaking changes. Rebuild every assembly that calls `ConfigureAwaitBX.caf`.** The call syntax stays the same,
