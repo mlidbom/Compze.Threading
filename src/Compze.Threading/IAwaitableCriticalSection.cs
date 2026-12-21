@@ -14,6 +14,8 @@ namespace Compze.Threading;
 /// And only an update can make a condition true, so only releasing an update lock wakes the waits. Releasing a read lock wakes none, so reads cost the waits nothing.<br/>
 /// That is what the declaration asks of the code: code under a read lock must not change the state. A change there wakes no wait, so a wait whose condition<br/>
 /// it made true goes on waiting until the next update, or until its timeout, which by default is never (<see cref="Compze.Threading.WaitTimeout.Default"/>).<br/>
+/// A wait times out only once it has found its condition false at an evaluation that began after its timeout expired. So a condition that became true<br/>
+/// without an update, such as one that reads a clock, is found true at the timeout if it still holds.<br/>
 /// A condition must not change the state either: it runs under the lock, and evaluating it wakes no wait.
 ///</remarks>
 ///<remarks>
@@ -69,7 +71,8 @@ public partial interface IAwaitableCriticalSection : ICriticalSectionInfo
    ///<summary>Awaits until <paramref name="condition"/> returns true or <paramref name="waitTimeout"/> expires, holding no thread while it waits.<br/>
    /// Returns true if <paramref name="condition"/> became true, false if <paramref name="waitTimeout"/> expired.<br/>
    /// The async counterpart of <see cref="TryAwait"/>. Uses <see cref="WaitTimeout"/> and <see cref="ICriticalSectionInfo.LockTimeout"/> for null parameters.</summary>
-   ///<remarks><paramref name="condition"/> is evaluated under a read lock when the wait starts, and again after every update-lock release until it holds.<br/>
+   ///<remarks><paramref name="condition"/> is evaluated under a read lock when the wait starts, and until it holds, again after every update-lock release<br/>
+   /// and once <paramref name="waitTimeout"/> has expired.<br/>
    /// <paramref name="cancellationToken"/> ends the wait with an <see cref="OperationCanceledException"/>.<br/>
    /// See <see cref="IAwaitableCriticalSection"/> for how async condition waits work, and why the thread starting one must not hold this critical section.</remarks>
    Task<bool> TryAwaitAsync(Func<bool> condition, CancellationToken cancellationToken = default, WaitTimeout? waitTimeout = null, LockTimeout? lockTimeout = null);

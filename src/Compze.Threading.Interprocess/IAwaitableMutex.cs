@@ -5,7 +5,7 @@ namespace Compze.Threading.Interprocess;
 /// <summary>
 /// An <see cref="IAwaitableCriticalSection"/> backed by a system <see cref="Mutex"/> for cross-process synchronization.
 /// Uses an <see cref="InterprocessChangeCounter"/> to avoid evaluating the user condition on every poll interval.
-/// The condition is only evaluated when the counter changes (i.e., an update lock was released).
+/// Once a wait has evaluated its condition as it starts, it evaluates it again only when the counter changes (i.e., an update lock was released) or its timeout expires.
 /// Waiters poll for such changes eagerly as a wait starts, and back off as it grows, to at most 50 milliseconds apart: a trade of signal-detection latency against power draw.
 /// Must be disposed to release the underlying OS handle.
 /// </summary>
