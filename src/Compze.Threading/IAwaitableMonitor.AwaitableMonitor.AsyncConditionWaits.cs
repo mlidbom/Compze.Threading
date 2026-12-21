@@ -34,7 +34,8 @@ public partial interface IAwaitableMonitor
             var updateLock = _updateLock;
             try
             {
-               conditionHolds = condition();
+               var evaluation = wait.Evaluate(condition);
+               conditionHolds = evaluation == ConditionWait.Evaluation.Holds;
                if(conditionHolds)
                {
                   executeOnceTheConditionHolds();
@@ -42,7 +43,7 @@ public partial interface IAwaitableMonitor
                }
 
                cancellationToken.ThrowIfCancellationRequested();
-               if(wait.HasExpired) return false;
+               if(evaluation == ConditionWait.Evaluation.FalseAfterExpiry) return false;
                nextUpdate = NextUpdateAsync();
             }
             finally

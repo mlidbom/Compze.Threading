@@ -82,6 +82,21 @@ public class On_a_supplied_clock
       (await wait).Must().BeTrue();
    }
 
+   [IAwaitableCriticalSectionMatrix] public void a_synchronous_wait_whose_timeout_expires_while_it_evaluates_its_condition_evaluates_it_once_more()
+   {
+      using var factory = new IAwaitableCriticalSectionMatrixAttribute.Factory();
+      var section = factory.Create(clock: _clock);
+      using var stop = new CancellationTokenSource(Patience);
+      section.TryAwait(HoldsOnceTheMinuteItsFirstEvaluationTakesHasPassed(), stop.Token, WaitTimeout.Minutes(1)).Must().BeTrue();
+   }
+
+   [IAwaitableCriticalSectionMatrix] public async Task an_async_wait_whose_timeout_expires_while_it_evaluates_its_condition_evaluates_it_once_more()
+   {
+      using var factory = new IAwaitableCriticalSectionMatrixAttribute.Factory();
+      var section = factory.Create(clock: _clock);
+      (await section.TryAwaitAsync(HoldsOnceTheMinuteItsFirstEvaluationTakesHasPassed(), waitTimeout: WaitTimeout.Minutes(1)).WaitAsync(Patience)).Must().BeTrue();
+   }
+
    [IAwaitableCriticalSectionMatrix] public async Task cancelling_a_timed_wait_reports_the_callers_token()
    {
       using var factory = new IAwaitableCriticalSectionMatrixAttribute.Factory();
@@ -119,5 +134,18 @@ public class On_a_supplied_clock
          _clock.Advance(TimeSpan.FromMinutes(1));
          (await wait.WaitAsync(Patience)).Must().BeFalse();
       }
+   }
+
+   ///<summary>A condition that holds once a minute has passed on the clock. Its first evaluation reads the clock, finds it false,<br/>
+   /// and then advances the clock that minute: a wait timeout of a minute expires while the wait evaluates the condition.</summary>
+   Func<bool> HoldsOnceTheMinuteItsFirstEvaluationTakesHasPassed()
+   {
+      var due = _clock.GetUtcNow().AddMinutes(1);
+      return () =>
+      {
+         var holds = _clock.GetUtcNow() >= due;
+         if(!holds) _clock.Advance(TimeSpan.FromMinutes(1));
+         return holds;
+      };
    }
 }

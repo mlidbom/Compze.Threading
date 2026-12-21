@@ -8,13 +8,30 @@ readonly struct ConditionWait : IDisposable
    readonly CancellationToken _caller;
    internal StartedWait RealTime { get; }
    internal CancellationToken WakeOnCancellationOrExpiry => _alarm?.WakeWhileWaiting() ?? _caller;
-   internal bool HasExpired => _alarm?.Expired ?? RealTime.HasExpired;
+   bool HasExpired => _alarm?.Expired ?? RealTime.HasExpired;
 
    internal ConditionWait(WaitTimeout timeout, TimeProvider clock, CancellationToken cancellationToken)
    {
       _alarm = Alarm.StartIfNeeded(timeout, clock, cancellationToken);
       RealTime = StartedWait.Begin(_alarm == null ? timeout : WaitTimeout.Infinite);
       _caller = cancellationToken;
+   }
+
+   ///<summary>Evaluates <paramref name="condition"/>, reading whether the timeout has expired before it does: a wait times out only once<br/>
+   /// it has found its condition false at an evaluation that began after its timeout expired. A timeout that expires during an evaluation<br/>
+   /// that finds the condition false leaves the wait one more evaluation, at once, as a timeout that expires while the wait blocks does.</summary>
+   internal Evaluation Evaluate(Func<bool> condition)
+   {
+      var expired = HasExpired;
+      if(condition()) return Evaluation.Holds;
+      return expired ? Evaluation.FalseAfterExpiry : Evaluation.FalseWithTimeLeft;
+   }
+
+   internal enum Evaluation
+   {
+      Holds,
+      FalseWithTimeLeft,
+      FalseAfterExpiry
    }
 
    ///<summary>The caller checks its original cancellation token after restoring any locks.</summary>

@@ -80,13 +80,17 @@ public partial interface IAwaitableMutex
          ILock? mutexLock = _mutex.TakeLock(cancellationToken, effectiveLockTimeout);
          try
          {
-            while(!condition())
+            while(true)
             {
+               var evaluation = wait.Evaluate(condition);
+               if(evaluation == ConditionWait.Evaluation.Holds)
+                  return isUpdate ? new UpdateLockDisposer(_signal, mutexLock) : (IReadLock)mutexLock;
+
                cancellationToken.ThrowIfCancellationRequested();
 
-               if(wait.HasExpired)
+               if(evaluation == ConditionWait.Evaluation.FalseAfterExpiry)
                {
-                  // Timeout, with the condition just evaluated false: release our lock level, keeping the caller's, and return null
+                  // Timeout, with the condition found false after it expired: release our lock level, keeping the caller's, and return null
                   mutexLock.Dispose();
                   return null;
                }
@@ -123,9 +127,6 @@ public partial interface IAwaitableMutex
             mutexLock?.Dispose();
             throw;
          }
-
-         // Condition is true while holding the lock
-         return isUpdate ? new UpdateLockDisposer(_signal, mutexLock) : (IReadLock)mutexLock;
       }
 
       void AwaitTheSignalProbingForAnAbandonedMutex(long baseline, StartedWait wait, CancellationToken cancellationToken)
@@ -161,7 +162,8 @@ public partial interface IAwaitableMutex
             var mutexLock = _mutex.TakeLock(cancellationToken, effectiveLockTimeout);
             try
             {
-               conditionHolds = condition();
+               var evaluation = wait.Evaluate(condition);
+               conditionHolds = evaluation == ConditionWait.Evaluation.Holds;
                if(conditionHolds)
                {
                   executeOnceTheConditionHolds();
@@ -169,7 +171,7 @@ public partial interface IAwaitableMutex
                }
 
                cancellationToken.ThrowIfCancellationRequested();
-               if(wait.HasExpired) return false;
+               if(evaluation == ConditionWait.Evaluation.FalseAfterExpiry) return false;
                // Snapshot the signal baseline while holding the lock — any signal raised after this point will be visible to the wait.
                signalBaseline = _signal.Snapshot();
             }

@@ -17,9 +17,10 @@ public partial interface IAwaitableMonitor
             var evaluationLock = _readLock;
             try
             {
-               if(condition()) return true;
+               var evaluation = wait.Evaluate(condition);
+               if(evaluation == ConditionWait.Evaluation.Holds) return true;
                cancellationToken.ThrowIfCancellationRequested();
-               nextUpdate = wait.HasExpired ? null : NextUpdateAsync();
+               nextUpdate = evaluation == ConditionWait.Evaluation.FalseAfterExpiry ? null : NextUpdateAsync();
             }
             catch
             {
