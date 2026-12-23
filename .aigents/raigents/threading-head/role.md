@@ -14,10 +14,7 @@ over from utilities-head on 2026-12-19, when it moved out of Compze.Utilities.
   breaking release waits until compze-owner-rep, and dbpool-head when DbPool uses the package, have prepared their moves.
 - **When the shared feed serves a release,** tell only the owners whose fproj uses a released package.
 
-## With haigents
 
-- **One thing per haigent,** begun with `--root-of Compze.Threading` and a full brief. Ask machine-manager for a place
-  before each start.
 
 ## Your records and your context
 
