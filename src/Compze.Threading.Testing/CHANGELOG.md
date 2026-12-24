@@ -4,6 +4,27 @@ All notable changes to Compze.Threading.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.31.0-alpha
+
+- **Added `ExhaustedThreadPool`,** which proves that a synchronous call needs no thread-pool thread, and so hides no wait for async
+  work: `ExhaustedThreadPool.Run(() => store.Get(id))` runs the call while every worker thread of the pool is occupied, and throws a
+  `TimeoutException` if the call doesn't finish. It exhausts the thread pool of the whole process, so tests that use it must not
+  run in parallel with others: README.md shows how to do that in xUnit.
+
+**Breaking changes.** Requires Compze.Threading 0.33.0 or later.
+
+- **The assertion exceptions that the package throws are the types of Compze.Internals.Contracts now,** in the namespace
+  `Compze.Internals.Contracts.Exceptions`, and no longer those of Compze.Contracts. A specification that names an old type
+  fails, and a `catch` that names one catches nothing. Name the .NET exception that the type derives from instead:
+
+| Thrown | Name instead |
+|---|---|
+| `StateAssertionFailedException`, such as when `IGatedCodeSection.LetOneThreadPass` is called on a section that isn't empty | `InvalidOperationException` |
+
+- **The package no longer brings in Compze.Contracts,** but Compze.Internals.Contracts 0.9.0 in its place. Code that uses
+  Compze.Contracts without referencing it no longer compiles: reference Compze.Contracts 0.8.0, or move to
+  Compze.Internals.Contracts.
+
 ## 0.30.0-alpha
 
 - **Breaking change.** Replace `TestingTaskRunner.WithTimeout(timeout)` with `TestingTaskRunner.Create(timeout)`.

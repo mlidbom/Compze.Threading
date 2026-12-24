@@ -4,6 +4,24 @@ All notable changes to Compze.Threading.Interprocess will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.34.0-alpha
+
+**Breaking changes. Requires exactly Compze.Threading 0.33.0.**
+
+- **The assertion exceptions that the package throws are the types of Compze.Internals.Contracts now,** in the namespace
+  `Compze.Internals.Contracts.Exceptions`, and no longer those of Compze.Contracts. A specification that names an old type
+  fails, and a `catch` that names one catches nothing. Name the .NET exception that the type derives from instead:
+
+| Thrown | Name instead |
+|---|---|
+| `StateAssertionFailedException`, such as when a thread that holds an `IAwaitableMutex` starts an async condition wait on it | `InvalidOperationException` |
+| `ArgumentAssertionFailedException`, such as for a process lock in a folder that doesn't exist | `ArgumentException` |
+
+- **The package no longer brings in Compze.Contracts,** but Compze.Internals.Contracts 0.9.0 in its place. Code that uses
+  Compze.Contracts without referencing it no longer compiles: reference Compze.Contracts 0.8.0, or move to
+  Compze.Internals.Contracts.
+- **Documented:** when `IAwaitableMutex` evaluates the condition of a wait. The behavior is that of 0.33.2-alpha.
+
 ## 0.33.2-alpha
 
 - **Fixed:** a condition wait of `IAwaitableMutex`, `IAwaitableProcessShared` or `IInterprocessObject`, synchronous or
