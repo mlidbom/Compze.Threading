@@ -24,7 +24,7 @@ raised, under the tag `<package>/v<version>`.
 - `test/<package>.Specifications`, `.InternalSpecifications` or `.Tests`: its specifications.
 - `test/Compze.Threading.Tests.Infrastructure`: the specification harness. `test/Compze.Threading.Tests.CodePolicies`:
   the code policies, which judge the compiled assemblies.
-- No FlexRef: projects reference each other as projects, and Compze.Utilities' packages as packages at a version:
+- Projects reference each other as projects, and Compze.Utilities' packages as packages at a version:
   Compze.Contracts and Compze.Underscore in the libraries; Compze.Must, Compze.xUnitBDD and Compze.xUnitMatrix in the
   specifications.
 - Compze.Must depends on the Compze.Threading package. In the specifications, the Compze.Threading project takes its
