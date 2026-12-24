@@ -1,14 +1,14 @@
 using Compze.Threading.Tasks;
 using Compze.Threading.Tests.Infrastructure.SystemBX.ThreadingBX.TasksBX;
 using Compze.Must;
-using Compze.Threading.Tests.Infrastructure.Threading;
+using Compze.Threading.Tests.Infrastructure.Diagnostics;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.Threading.Testing;
 using Compze.xUnitBDD;
 using static Compze.Must.MustActions;
 using Xunit;
 
-namespace Compze.Threading.Specifications.WithEveryThreadPoolThreadHeld;
+namespace Compze.Threading.Specifications.WithAnExhaustedThreadPool;
 
 [Collection(nameof(NonParallelCollection))]
 public class A_testing_task_runner
@@ -18,7 +18,7 @@ public class A_testing_task_runner
       using var runner = TestingTaskRunner.Create(TimeSpan.FromSeconds(15));
       var finished = IThreadGate.NewOpen(WaitTimeout.Seconds(15));
       var onPool = true;
-      EveryThreadPoolThreadHeld.Run(() =>
+      ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() =>
       {
          runner.Start(() =>
          {
@@ -34,7 +34,7 @@ public class A_testing_task_runner
    [XF] public void Dispose_finishes_after_a_dedicated_actor_returns()
    {
       var finished = false;
-      EveryThreadPoolThreadHeld.Run(() =>
+      ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() =>
       {
          var disposer = Thread.CurrentThread;
          using var runner = TestingTaskRunner.Create(TimeSpan.FromSeconds(15));
@@ -50,7 +50,7 @@ public class A_testing_task_runner
    [XF] public void Dispose_rethrows_the_original_actor_exception()
    {
       var failure = new InvalidOperationException("actor failure");
-      EveryThreadPoolThreadHeld.Run(() =>
+      ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() =>
       {
          var runner = TestingTaskRunner.Create(TimeSpan.FromSeconds(15));
          runner.Start(Fail);
@@ -65,7 +65,7 @@ public class A_testing_task_runner
    {
       var firstFailure = new InvalidOperationException("first failure");
       var laterFailure = new FormatException("later failure");
-      var thrown = EveryThreadPoolThreadHeld.Run(() =>
+      var thrown = ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() =>
       {
          var runner = TestingTaskRunner.Create(TimeSpan.FromSeconds(15));
          var disposer = Thread.CurrentThread;
@@ -115,7 +115,7 @@ public class A_testing_task_runner
          }
          finally
          {
-            EveryThreadPoolThreadHeld.Run(runner.Dispose);
+            ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(runner.Dispose);
          }
       });
 
@@ -127,7 +127,7 @@ public class A_testing_task_runner
    {
       using var runner = TestingTaskRunner.Create(TimeSpan.FromDays(40));
       runner.Start(() => {});
-      EveryThreadPoolThreadHeld.Run(runner.Dispose);
+      ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(runner.Dispose);
    }
 
    [XF] public void Dispose_times_out_while_a_synchronous_actor_is_still_running()
@@ -138,7 +138,7 @@ public class A_testing_task_runner
       try
       {
          release.AwaitQueueLengthEqualTo(1);
-         EveryThreadPoolThreadHeld.Run(() => Invoking(runner.Dispose).Must().Throw<TimeoutException>());
+         ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() => Invoking(runner.Dispose).Must().Throw<TimeoutException>());
       }
       finally
       {

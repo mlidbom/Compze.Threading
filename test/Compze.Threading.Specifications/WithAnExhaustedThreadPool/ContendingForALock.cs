@@ -2,7 +2,7 @@ using Compze.Threading.Tasks;
 using Compze.Threading.Tests.Infrastructure.SystemBX.ThreadingBX.TasksBX;
 using Compze.Must;
 
-namespace Compze.Threading.Specifications.WithEveryThreadPoolThreadHeld;
+namespace Compze.Threading.Specifications.WithAnExhaustedThreadPool;
 
 ///<summary>Starts the operation on a dedicated thread. Only when <see cref="ICriticalSectionInfo.ContentionCount"/> shows that it tried
 /// to acquire the held lock does the holder release it. The caller observes the result of that pending operation.</summary>

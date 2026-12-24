@@ -1,13 +1,13 @@
 using Compze.Threading.Tasks;
 using Compze.Must;
-using Compze.Threading.Tests.Infrastructure.Threading;
+using Compze.Threading.Tests.Infrastructure.Diagnostics;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.Threading.Tests.Infrastructure.SystemBX.ThreadingBX.TasksBX;
 using Compze.Threading.Specifications.IAwaitableCriticalSection_.Infrastructure;
 using Compze.Threading.Testing;
 using Xunit;
 
-namespace Compze.Threading.Specifications.WithEveryThreadPoolThreadHeld;
+namespace Compze.Threading.Specifications.WithAnExhaustedThreadPool;
 
 [Collection(nameof(NonParallelCollection))]
 public class Cancelling_a_synchronous_condition_wait
@@ -19,7 +19,7 @@ public class Cancelling_a_synchronous_condition_wait
       using var trigger = factory.CreateCancellationTrigger();
       var expected = factory.ExpectedExceptionType;
 
-      var failure = EveryThreadPoolThreadHeld.Run(() =>
+      var failure = ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() =>
       {
          var waitingThread = Thread.CurrentThread;
          var evaluated = IThreadGate.NewOpen(WaitTimeout.Seconds(15));

@@ -1,5 +1,6 @@
 using Compze.Must;
-using Compze.Threading.Tests.Infrastructure.Threading;
+using Compze.Threading.Testing;
+using Compze.Threading.Tests.Infrastructure.Diagnostics;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.Threading.Tests.Infrastructure;
 using Compze.Threading.Interprocess.ResourceAccess;
@@ -8,7 +9,7 @@ using Xunit;
 using Compze.xUnitBDD;
 using Compze.Threading.Tests.Infrastructure.FileSystem;
 
-namespace Compze.Threading.Specifications.WithEveryThreadPoolThreadHeld;
+namespace Compze.Threading.Specifications.WithAnExhaustedThreadPool;
 
 [Collection(nameof(NonParallelCollection))]
 public class An_interprocess_object : UniversalTestBase
@@ -19,13 +20,13 @@ public class An_interprocess_object : UniversalTestBase
    IInterprocessObject<SharedObject> Open(IInterprocessObjectSerializer<SharedObject> serializer) =>
       InterprocessObjectIn.Open(_directory.Directory.Name, serializer, () => new SharedObject(), 4096, _directory.Directory);
 
-   [XF] public void opening_and_disposing_an_instance_completes() => EveryThreadPoolThreadHeld.Run(() =>
+   [XF] public void opening_and_disposing_an_instance_completes() => ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() =>
    {
       using var instance = Open(new SharedObjectSerializer());
       return instance.Read(it => it.Name);
    }).Must().Be("Default");
 
-   [XF] public void Delete_allows_the_next_instance_to_create_the_default_value() => EveryThreadPoolThreadHeld.Run(() =>
+   [XF] public void Delete_allows_the_next_instance_to_create_the_default_value() => ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() =>
    {
       using var original = Open(new SharedObjectSerializer());
       original.Update(it => it.Name = "Previous");
@@ -34,7 +35,7 @@ public class An_interprocess_object : UniversalTestBase
       return reopened.Read(it => it.Name);
    }).Must().Be("Default");
 
-   [XF] public void ReplaceIfUnreadable_replaces_a_value_that_cannot_be_read() => EveryThreadPoolThreadHeld.Run(() =>
+   [XF] public void ReplaceIfUnreadable_replaces_a_value_that_cannot_be_read() => ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() =>
    {
       var serializer = new CorruptingSerializer();
       using var instance = Open(serializer);

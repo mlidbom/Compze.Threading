@@ -5,7 +5,7 @@ namespace Compze.Threading.Testing;
 public sealed partial class TestingTaskRunner
 {
    ///<summary>Waits on each actor’s own completion handle. An aggregate task can need a pool worker to observe an actor’s completion,<br/>
-   /// and an async timeout needs a worker to run its timer callback. Neither is available to a synchronous caller with every worker held.</summary>
+   /// and an async timeout needs a worker to run its timer callback. Neither is available to a synchronous caller while the thread pool is exhausted.</summary>
    static class SynchronousActorWait
    {
       internal static void WaitForAll(Actor[] actors, TimeSpan timeout)

@@ -2,7 +2,7 @@ using Compze.Threading.Tasks;
 using Compze.Threading.Tests.Infrastructure.SystemBX.ThreadingBX.TasksBX;
 using Compze.Must;
 
-namespace Compze.Threading.Specifications.WithEveryThreadPoolThreadHeld;
+namespace Compze.Threading.Specifications.WithAnExhaustedThreadPool;
 
 ///<summary>For public operations with no contention counter, waits until the dedicated caller has actually blocked before releasing its holder.</summary>
 static class ABlockedCaller

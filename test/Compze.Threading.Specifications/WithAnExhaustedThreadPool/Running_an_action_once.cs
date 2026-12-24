@@ -2,24 +2,24 @@ using Compze.Threading.Tasks;
 using Compze.Threading.Tests.Infrastructure.SystemBX.ThreadingBX.TasksBX;
 using Compze.Must;
 using Compze.Threading.Testing;
-using Compze.Threading.Tests.Infrastructure.Threading;
+using Compze.Threading.Tests.Infrastructure.Diagnostics;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.xUnitBDD;
 using Xunit;
 
-namespace Compze.Threading.Specifications.WithEveryThreadPoolThreadHeld;
+namespace Compze.Threading.Specifications.WithAnExhaustedThreadPool;
 
 [Collection(nameof(NonParallelCollection))]
 public class Running_an_action_once
 {
-   [XF] public void IsFirstCall_identifies_the_first_call() => EveryThreadPoolThreadHeld.Run(() =>
+   [XF] public void IsFirstCall_identifies_the_first_call() => ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() =>
    {
       var once = new RunOnce();
       once.IsFirstCall().Must().BeTrue();
       once.IsFirstCall().Must().BeFalse();
    });
 
-   [XF] public void RunIfFirstCall_waits_for_the_first_actor_to_return_without_running_its_own_action() => EveryThreadPoolThreadHeld.Run(() =>
+   [XF] public void RunIfFirstCall_waits_for_the_first_actor_to_return_without_running_its_own_action() => ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() =>
    {
       var initializing = IThreadGate.NewClosed(WaitTimeout.Seconds(15));
       var once = new RunOnce();

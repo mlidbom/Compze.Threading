@@ -1,6 +1,6 @@
 using Compze.Threading.Tasks;
 using Compze.Must;
-using Compze.Threading.Tests.Infrastructure.Threading;
+using Compze.Threading.Tests.Infrastructure.Diagnostics;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.Threading.Tests.Infrastructure;
 using Compze.Threading.Specifications.IAwaitableCriticalSection_.Infrastructure;
@@ -8,7 +8,7 @@ using Compze.Threading.Tests.Infrastructure.SystemBX.ThreadingBX.TasksBX;
 using Compze.Threading.Testing;
 using Xunit;
 
-namespace Compze.Threading.Specifications.WithEveryThreadPoolThreadHeld;
+namespace Compze.Threading.Specifications.WithAnExhaustedThreadPool;
 
 [Collection(nameof(NonParallelCollection))]
 public class An_awaitable_critical_section : UniversalTestBase
@@ -21,19 +21,19 @@ public class An_awaitable_critical_section : UniversalTestBase
    protected override void DisposeInternal() => _factory.Dispose();
 
    [IAwaitableCriticalSectionMatrix] public void TakeReadLock_acquires_and_releases_a_contended_lock() =>
-      EveryThreadPoolThreadHeld.Run(() => ContendingForALock.Run(_criticalSection, () => _criticalSection.TakeUpdateLock(), () =>
+      ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() => ContendingForALock.Run(_criticalSection, () => _criticalSection.TakeUpdateLock(), () =>
       {
          using(_criticalSection.TakeReadLock()) return true;
       })).Must().BeTrue();
 
    [IAwaitableCriticalSectionMatrix] public void TakeUpdateLock_acquires_and_releases_an_update_lock() =>
-      EveryThreadPoolThreadHeld.Run(() => _criticalSection.TakeUpdateLock().Dispose());
+      ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() => _criticalSection.TakeUpdateLock().Dispose());
 
    [IAwaitableCriticalSectionMatrix] public void Read_returns_the_result() =>
-      EveryThreadPoolThreadHeld.Run(() => _criticalSection.Read(() => 42)).Must().Be(42);
+      ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() => _criticalSection.Read(() => 42)).Must().Be(42);
 
    [IAwaitableCriticalSectionMatrix] public void Update_returns_the_result() =>
-      EveryThreadPoolThreadHeld.Run(() => _criticalSection.Update(() => 42)).Must().Be(42);
+      ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() => _criticalSection.Update(() => 42)).Must().Be(42);
 
    [IAwaitableCriticalSectionMatrix] public void TakeReadLockWhen_acquires_the_lock_after_an_update() =>
       AfterAnUpdate(condition => _criticalSection.TakeReadLockWhen(condition).Dispose());
@@ -75,7 +75,7 @@ public class An_awaitable_critical_section : UniversalTestBase
          result.Must().Be(42);
       });
 
-   void AfterAnUpdate(Action<Func<bool>> wait) => EveryThreadPoolThreadHeld.Run(() =>
+   void AfterAnUpdate(Action<Func<bool>> wait) => ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() =>
    {
       var evaluated = IThreadGate.NewOpen(WaitTimeout.Seconds(15));
       var ready = false;

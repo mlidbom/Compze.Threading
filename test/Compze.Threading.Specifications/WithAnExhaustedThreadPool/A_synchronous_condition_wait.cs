@@ -1,13 +1,13 @@
 using Compze.Threading.Tasks;
 using Compze.Must;
 using Compze.Threading.Tests.Infrastructure;
-using Compze.Threading.Tests.Infrastructure.Threading;
+using Compze.Threading.Tests.Infrastructure.Diagnostics;
 using Compze.Threading.Specifications.IAwaitableCriticalSection_.Infrastructure;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.Threading.Testing;
 using Xunit;
 
-namespace Compze.Threading.Specifications.WithEveryThreadPoolThreadHeld;
+namespace Compze.Threading.Specifications.WithAnExhaustedThreadPool;
 
 [Collection(nameof(NonParallelCollection))]
 public class A_synchronous_condition_wait : UniversalTestBase
@@ -33,7 +33,7 @@ public class A_synchronous_condition_wait : UniversalTestBase
 
       try
       {
-         EveryThreadPoolThreadHeld.Run(() =>
+         ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() =>
          {
             evaluated.AwaitPassedThroughCountEqualTo(1);
             criticalSection.Update(() => ready = true);

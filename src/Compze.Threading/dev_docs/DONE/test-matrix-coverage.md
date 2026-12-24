@@ -41,6 +41,6 @@ Only `IInterprocessObject<T>` promises a stored value that different processes c
 The newly shared named-mutex specifications exposed one production defect. A rejected mutex name left the signal file open in both `IAwaitableMutex` scopes on Windows. The constructor now disposes the signal when acquiring the system mutex fails, and propagates the original exception.
 
 
-## Synchronous operations with every worker held
+## Synchronous operations with an exhausted thread pool
 
-The [pool-held checklist](../../../../test/Compze.Threading.Specifications/WithEveryThreadPoolThreadHeld/README.md) lists the surfaces, operations and matrix rows. It includes the synchronous condition notification specification from the cancellation work. These specifications exposed a separate defect in `TestingTaskRunner.Dispose`. Its timeout depended on a free worker even for an actor on a dedicated thread.
+The [checklist of what is specified with an exhausted thread pool](../../../../test/Compze.Threading.Specifications/WithAnExhaustedThreadPool/README.md) lists the surfaces, operations and matrix rows. It includes the synchronous condition notification specification from the cancellation work. These specifications exposed a separate defect in `TestingTaskRunner.Dispose`. Its timeout depended on a free worker even for an actor on a dedicated thread.

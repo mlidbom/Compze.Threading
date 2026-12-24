@@ -5,8 +5,8 @@ using static Compze.Must.MustActions;
 
 namespace Compze.Threading.Specifications.TaskRunBX_.RunOnDedicatedThreadAsync;
 
-///<summary><see cref="TaskRunBX"/>'s <c>Task.RunOnDedicatedThreadAsync(Action)</c>. With every thread-pool thread held,<br/>
-/// <c>WithEveryThreadPoolThreadHeld.Work_on_a_dedicated_thread</c> specifies it further.</summary>
+///<summary><see cref="TaskRunBX"/>'s <c>Task.RunOnDedicatedThreadAsync(Action)</c>. With an exhausted thread pool,<br/>
+/// <c>WithAnExhaustedThreadPool.Work_on_a_dedicated_thread</c> specifies it further.</summary>
 public class For_blocking_work_without_a_result
 {
    static readonly InvalidOperationException TheFailure = new();

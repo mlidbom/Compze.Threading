@@ -1,6 +1,6 @@
 using Compze.Threading.Tasks;
 using Compze.Must;
-using Compze.Threading.Tests.Infrastructure.Threading;
+using Compze.Threading.Tests.Infrastructure.Diagnostics;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.Threading.Tests.Infrastructure;
 using Compze.Threading.Specifications.IAwaitableShared_.Infrastructure;
@@ -9,7 +9,7 @@ using Compze.Threading.ResourceAccess;
 using Compze.Threading.Testing;
 using Xunit;
 
-namespace Compze.Threading.Specifications.WithEveryThreadPoolThreadHeld;
+namespace Compze.Threading.Specifications.WithAnExhaustedThreadPool;
 
 [Collection(nameof(NonParallelCollection))]
 public class An_awaitable_shared_value : UniversalTestBase
@@ -22,11 +22,11 @@ public class An_awaitable_shared_value : UniversalTestBase
    protected override void DisposeInternal() => _factory.Dispose();
 
    [IAwaitableSharedMatrix] public void Read_returns_the_shared_value() =>
-      EveryThreadPoolThreadHeld.Run(() => ContendingForALock.Run(_shared.CriticalSection, () => _shared.CriticalSection.TakeUpdateLock(),
+      ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() => ContendingForALock.Run(_shared.CriticalSection, () => _shared.CriticalSection.TakeUpdateLock(),
                                                                 () => _shared.Read(it => it.Value))).Must().Be(0);
 
    [IAwaitableSharedMatrix] public void Update_persists_the_change() =>
-      EveryThreadPoolThreadHeld.Run(() =>
+      ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() =>
       {
          _shared.Update(it => it.Value = 42);
          return _shared.Read(it => it.Value);
@@ -61,7 +61,7 @@ public class An_awaitable_shared_value : UniversalTestBase
    [IAwaitableSharedMatrix] public void cancelling_a_wait_on_another_thread_ends_TryAwait()
    {
       using var cancellation = new CancellationTokenSource();
-      var failure = EveryThreadPoolThreadHeld.Run(() =>
+      var failure = ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() =>
       {
          var evaluated = IThreadGate.NewOpen(WaitTimeout.Seconds(15));
          var canceller = Task.RunOnDedicatedThreadAsync(() =>
@@ -84,7 +84,7 @@ public class An_awaitable_shared_value : UniversalTestBase
       Assert.IsAssignableFrom<OperationCanceledException>(failure).CancellationToken.Must().Be(cancellation.Token);
    }
 
-   void AfterAnUpdate(Action<Func<SharedTestValue, bool>> wait) => EveryThreadPoolThreadHeld.Run(() =>
+   void AfterAnUpdate(Action<Func<SharedTestValue, bool>> wait) => ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() =>
    {
       var evaluated = IThreadGate.NewOpen(WaitTimeout.Seconds(15));
       var updater = Task.RunOnDedicatedThreadAsync(() =>

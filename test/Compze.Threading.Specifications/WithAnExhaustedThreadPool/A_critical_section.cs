@@ -1,11 +1,12 @@
 using Compze.Must;
-using Compze.Threading.Tests.Infrastructure.Threading;
+using Compze.Threading.Testing;
+using Compze.Threading.Tests.Infrastructure.Diagnostics;
 using Compze.Threading.Specifications.TestInfrastructure;
 using Compze.Threading.Tests.Infrastructure;
 using Compze.Threading.Specifications.ICriticalSection_.Infrastructure;
 using Xunit;
 
-namespace Compze.Threading.Specifications.WithEveryThreadPoolThreadHeld;
+namespace Compze.Threading.Specifications.WithAnExhaustedThreadPool;
 
 [Collection(nameof(NonParallelCollection))]
 public class A_critical_section : UniversalTestBase
@@ -18,13 +19,13 @@ public class A_critical_section : UniversalTestBase
    protected override void DisposeInternal() => _factory.Dispose();
 
    [ICriticalSectionMatrix] public void TakeLock_on_another_thread_enters_after_the_hold_is_disposed() =>
-      EveryThreadPoolThreadHeld.Run(() => ContendingForALock.Run(_criticalSection, () => _criticalSection.TakeLock(), () =>
+      ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() => ContendingForALock.Run(_criticalSection, () => _criticalSection.TakeLock(), () =>
       {
          using(_criticalSection.TakeLock()) return true;
       })).Must().BeTrue();
 
    [ICriticalSectionMatrix] public void Locked_runs_its_action() =>
-      EveryThreadPoolThreadHeld.Run(() =>
+      ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() =>
       {
          var called = false;
          _criticalSection.Locked(() => { called = true; });
@@ -32,5 +33,5 @@ public class A_critical_section : UniversalTestBase
       }).Must().BeTrue();
 
    [ICriticalSectionMatrix] public void Locked_returns_its_functions_result() =>
-      EveryThreadPoolThreadHeld.Run(() => _criticalSection.Locked(() => 42)).Must().Be(42);
+      ExhaustedThreadPool.RunDumpingTheProcessOnTimeout(() => _criticalSection.Locked(() => 42)).Must().Be(42);
 }
