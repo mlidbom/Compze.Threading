@@ -20,6 +20,12 @@ feed serves one:
 - **infra-head, Compze.Infrastructure:** Logging, Sql, TransactionsBX and UnitOfWork use Compze.Threading and call
   `caf()`; its specifications use Compze.Threading.Testing. It wants a trial pack before it moves, and my go once the
   feed serves the release.
+- **tessaging-head, Compze.Tessaging:** in its own repository since 2026-12, and wants to be told directly, not through
+  compze-head (2026-12-24). It uses all three packages, and brings Threading and Interprocess to the applications that
+  use it. Wait until its move is ready.
+- **dbpool-head, before a release that drops Compze.Underscore:** the DbPool packages up to 0.45.0-alpha use Compze.Unit
+  and get it only through Compze.Threading, by way of Compze.Underscore, so dropping it breaks them at run time
+  (2026-12-24). I recommended that DbPool reference Compze.Unit itself.
 - **utilities-head:** Compze.Must uses Compze.Threading: see [[compze-must-names-threading-symbols-a-cycle]].
 - **When the feed serves it, also the applications' heads:** cloyt-head, deskmancer-head, jastudio-head; and for
   Compze.Threading.Interprocess, kymo-head (Kymo) and royder-head (resharper-mcp) too.
