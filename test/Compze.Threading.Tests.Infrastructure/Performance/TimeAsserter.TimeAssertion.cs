@@ -1,4 +1,4 @@
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Compze.Threading.Tests.Infrastructure.SystemBX;
 
 namespace Compze.Threading.Tests.Infrastructure.Performance;

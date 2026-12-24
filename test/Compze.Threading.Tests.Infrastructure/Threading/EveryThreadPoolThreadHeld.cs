@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Runtime.ExceptionServices;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Compze.Threading;
 using Compze.Threading.Tests.Infrastructure.Diagnostics;
-using static Compze.Contracts.Contract;
+using static Compze.Internals.Contracts.Contract;
 using static Compze.UnitStatics;
 
 namespace Compze.Threading.Tests.Infrastructure.Threading;

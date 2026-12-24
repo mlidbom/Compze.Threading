@@ -1,4 +1,4 @@
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Compze.Threading.Interprocess.ResourceAccess;
 using System.Text.Json;
 

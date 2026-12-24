@@ -1,4 +1,4 @@
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using System.Runtime.CompilerServices;
 using Compze.Must;
 using Compze.Threading.Tests.Infrastructure.Diagnostics;

@@ -1,5 +1,5 @@
 using Compze.Threading._private.Utilities;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 
 // ReSharper disable UnusedMember.Global
 // ReSharper disable MemberCanBePrivate.Global

@@ -4,7 +4,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Compze.Contracts" Version="0.8.0" />
+    <PackageReference Include="Compze.Internals.Contracts" Version="0.9.0" />
     <PackageReference Include="Compze.Underscore" Version="0.8.0" />
   </ItemGroup>
   <ItemGroup>

@@ -1,5 +1,5 @@
 using System.Runtime.CompilerServices;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Compze.Threading.Exceptions;
 
 namespace Compze.Threading.Testing;

@@ -74,7 +74,7 @@ public static partial class AwaitThroughCafPolicy
    };
 
    ///<summary>The libraries that must not depend on Compze.Threading, so caf can't reach them: they await through the BCL's<br/>
-   /// <c>ConfigureAwait(false)</c>, or not at all. The netstandard2.0 libraries, Compze.Contracts, Compze.Unit and Compze.Underscore,<br/>
+   /// <c>ConfigureAwait(false)</c>, or not at all. The netstandard2.0 libraries, Compze.Internals.Contracts, Compze.Unit and Compze.Underscore,<br/>
    /// can't reference Compze.Threading, which targets .NET 11; their awaits use <c>ConfigureAwait(false)</c>, each with Magnus's<br/>
    /// approval of 2026-11-28 where it is written. The xUnit family stays off Compze.Threading as well. Compze.Threading.Analyzers, the<br/>
    /// suppressor that Compze.Threading's package gives its consumers' compilers, is loaded by those compilers, which have no<br/>
@@ -82,7 +82,7 @@ public static partial class AwaitThroughCafPolicy
    /// Compze.SystemBX, conveniences over the BCL, stays below Compze.Threading, so that every library here may use it.</summary>
    static readonly IReadOnlySet<string> LibrariesThatMustNotDependOnCompzeThreading = new HashSet<string>(StringComparer.Ordinal)
    {
-      "Compze.Contracts", "Compze.Unit", "Compze.Underscore", "Compze.SystemBX", "Compze.xUnit", "Compze.xUnitBDD", "Compze.xUnitMatrix", "Compze.Threading.Analyzers"
+      "Compze.Internals.Contracts", "Compze.Unit", "Compze.Underscore", "Compze.SystemBX", "Compze.xUnit", "Compze.xUnitBDD", "Compze.xUnitMatrix", "Compze.Threading.Analyzers"
    };
 
    ///<summary>caf's own awaitables, which are built on the BCL's configured awaiters: each calls ConfigureAwait once, as it is<br/>

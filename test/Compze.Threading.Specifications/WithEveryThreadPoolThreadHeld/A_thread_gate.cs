@@ -1,6 +1,6 @@
 using Compze.Threading.Tasks;
 using System.Transactions;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Compze.Must;
 using Compze.Threading.Tests.Infrastructure.Threading;
 using Compze.Threading.Specifications.TestInfrastructure;
@@ -8,7 +8,7 @@ using Compze.Threading.Tests.Infrastructure.SystemBX.ThreadingBX.TasksBX;
 using Compze.Threading.Tests.Infrastructure.SystemBX.TransactionsBX;
 using Compze.Threading.Testing;
 using Compze.xUnitBDD;
-using static Compze.Contracts.Contract;
+using static Compze.Internals.Contracts.Contract;
 using static Compze.Must.MustActions;
 using Xunit;
 

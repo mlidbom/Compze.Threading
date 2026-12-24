@@ -1,6 +1,6 @@
 using Compze.Threading.Tasks;
 using Compze.Threading.Tests.Infrastructure;
-using Compze.Contracts.Exceptions;
+using Compze.Internals.Contracts.Exceptions;
 using Compze.Must;
 using Compze.Threading.Specifications.IAwaitableCriticalSection_.Infrastructure;
 using Compze.Threading.Specifications.TestInfrastructure;

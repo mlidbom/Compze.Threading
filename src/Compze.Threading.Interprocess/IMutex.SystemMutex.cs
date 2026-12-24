@@ -1,6 +1,6 @@
 using Compze.Threading.Interprocess._private.Exceptions;
 using Compze.Threading.Exceptions;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;

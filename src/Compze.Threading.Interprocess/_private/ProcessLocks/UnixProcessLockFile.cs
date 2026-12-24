@@ -1,4 +1,4 @@
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Compze.Threading.Interprocess._private.ProcessLocks.Queue;
 
 namespace Compze.Threading.Interprocess._private.ProcessLocks;
