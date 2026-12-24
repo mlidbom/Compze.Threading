@@ -7,10 +7,9 @@ public static partial class ExhaustedThreadPool
    ///<summary>What a function returned, or the exception it threw.</summary>
    sealed class Outcome<TResult>
    {
-      readonly TResult _result = default!;
       readonly ExceptionDispatchInfo? _failure;
 
-      Outcome(TResult result) => _result = result;
+      Outcome(TResult result) => Result = result;
       Outcome(Exception failure) => _failure = ExceptionDispatchInfo.Capture(failure);
 
       internal static Outcome<TResult> Of(Func<TResult> function)
@@ -33,9 +32,9 @@ public static partial class ExhaustedThreadPool
          get
          {
             _failure?.Throw();
-            return _result;
+            return field;
          }
-      }
+      } = default!;
 
       ///<summary>What the function threw, or null if it returned.</summary>
       internal Exception? Failure => _failure?.SourceException;

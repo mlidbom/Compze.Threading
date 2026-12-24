@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Version>0.30.0-alpha</Version>
+    <Description>Deterministic tests of concurrent code. IThreadGate and IGatedCodeSection control and observe exactly when each thread passes a point, TestingTaskRunner runs the actors of a test and reports their failures, and ExhaustedThreadPool proves that a synchronous call needs no thread-pool thread, so that it hides no wait for async work.</Description>
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>

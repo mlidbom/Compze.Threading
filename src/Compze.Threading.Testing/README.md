@@ -1,6 +1,6 @@
 # Compze.Threading.Testing
 
-Observe and deterministically coordinate threads in your tests. Trigger that race condition every single test run. Say goodby to Thread.Sleep + Prayer. `IThreadGate` gives complete control and observability.
+Observe and deterministically coordinate threads in your tests. Trigger that race condition every single test run. Say goodby to Thread.Sleep + Prayer. `IThreadGate` gives complete control and observability. `ExhaustedThreadPool` proves that a synchronous call hides no wait for a thread-pool thread.
 
 ## ThreadGate
 
@@ -237,6 +237,85 @@ await runner.RunAsync(() => DoWork()).WaitAsync(5.Seconds());
 // rethrows the exception of the first that failed, or throws a TimeoutException
 ```
 
+## ExhaustedThreadPool
+
+Proves that a synchronous call needs no thread-pool thread.
+
+A synchronous method that waits for async work can finish only if the thread pool has a thread free to run that work. Usually it
+has, so nothing shows. Under load it hasn't, and the call stalls, now and then, where no test sees it. `ExhaustedThreadPool.Run` makes
+such a call fail every time: it occupies every worker thread of the pool, keeps the pool from adding any, and runs the call on a
+thread of its own. A call that finishes then needed no thread-pool thread.
+
+```csharp
+ExhaustedThreadPool.Run(() => store.Get(id)); // Throws a TimeoutException if Get waits for a thread-pool thread
+```
+
+It returns what the call returned, and throws what the call threw. A call that returns a task is refused with an `ArgumentException`,
+since its finishing would prove nothing of the task's work.
+
+### Tests that use it must not run in parallel with others
+
+> **WARNING:** It exhausts the thread pool of **the whole process**. Every other test in the process that needs the pool stalls
+> meanwhile, and may time out.
+
+In xUnit, put the tests that use it in a collection whose definition disables parallelization. xUnit then runs them one at a time,
+while no other test of the project runs:
+
+```csharp
+[CollectionDefinition(nameof(ExhaustsTheThreadPool), DisableParallelization = true)]
+public class ExhaustsTheThreadPool;
+
+[Collection(nameof(ExhaustsTheThreadPool))]
+public class The_store
+{
+   [Fact] public void gets_a_value_without_a_thread_pool_thread() => ExhaustedThreadPool.Run(() => _store.Get(_id));
+}
+```
+
+`[Collection]` without that definition isn't enough: it only keeps the collection's own tests from running in parallel with each other.
+
+Only one run can be in progress in the process at a time. Another throws an `InvalidOperationException` at once, and leaves the one in
+progress unharmed.
+
+### When a call is late
+
+A call gets 10 seconds, or the `timeout` you give it. If it is late, the pool stays exhausted for as long again, and once the pool is
+released, the call gets as long a last time. The `TimeoutException` says which of these it was:
+
+- **It most likely needs a thread-pool thread:** it finished only once the pool was released.
+- **It is slow, but needs no thread-pool thread:** it finished with the pool still exhausted. Give it a longer timeout.
+- **It hasn't finished,** although the pool was released. It is left running, on a background thread.
+
+If the call finished by throwing, its exception is the inner exception.
+
+To find out where a late call waits, pass `diagnoseLateCall`. It collects evidence, such as a dump of the process, while the call is
+stuck:
+
+```csharp
+ExhaustedThreadPool.Run(() => store.Get(id), diagnoseLateCall: thread =>
+{
+   var dump = WriteDumpOfThisProcess();                     // The pool is still exhausted
+   return () => StackOfThread(thread.ManagedThreadId, dump); // The pool is released
+});
+```
+
+- **Your function gets the call's thread, and runs while the pool is still exhausted.** It must need no thread-pool thread itself: it
+  would wait for it forever.
+- **The function it returns runs once the pool is released,** so that one may need the pool. The text it returns becomes part of the
+  exception's message. Reading a dump belongs here: Microsoft.Diagnostics.Runtime waits for a thread-pool thread when it reads a dump's
+  threads on Windows.
+
+### In async tests
+
+`Run` blocks the thread that calls it until the call has finished. After an `await` of socket I/O, an async test can resume on the
+very thread that handles the sockets' events. If the call then waits for a reply on a socket, the thread that must receive the reply is
+the one `Run` blocks, and the call never finishes, though it needs no thread-pool thread. Start the run on a thread-pool thread
+instead, which then counts as one of the occupied ones:
+
+```csharp
+await Task.Run(() => ExhaustedThreadPool.Run(() => connection.Query(sql)));
+```
+
 ## Putting It All Together
 
 A realistic example testing that a blocking method does not return until explicitly unblocked:
@@ -278,4 +357,4 @@ dotnet add package Compze.Threading.Testing
 
 ## License
 
-[Apache 2.0](https://github.com/mlidbom/Compze.Utilities/blob/main/LICENSE.txt)
+[Apache 2.0](https://github.com/mlidbom/Compze.Threading/blob/main/LICENSE.txt)
