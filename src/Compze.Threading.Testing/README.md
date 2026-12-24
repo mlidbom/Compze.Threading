@@ -294,7 +294,7 @@ stuck:
 ```csharp
 ExhaustedThreadPool.Run(() => store.Get(id), diagnoseLateCall: thread =>
 {
-   var dump = WriteDumpOfThisProcess();                     // The pool is still exhausted
+   var dump = WriteDumpOfThisProcess();                      // The pool is still exhausted
    return () => StackOfThread(thread.ManagedThreadId, dump); // The pool is released
 });
 ```
