@@ -31,11 +31,6 @@ namespace Compze.Threading.Interprocess;
 /// makes a take fail. A program that locks nothing it opens, such as <c>cat</c>, changes nothing.</remarks>
 public partial interface IProcessLock
 {
-   //review-naming: IProcessLock, after Tessaging's "endpoint process lock". Not a "gate": IThreadGate means a test tool there.
-   //review-naming: IProcessLock.New, the factory, as IMonitor.New is named.
-   //review-naming: purpose, the parameter of the four takes that says what the lock is to be held for.
-   //review-naming: TryTake, Take, TryTakeAsync and TakeAsync, the four takes, as the brief named them.
-
    ///<summary>The lock that <paramref name="file"/> is, whose folder must exist: every process that takes the lock over that file takes the same lock.<br/>
    /// Who can take it is who can write files in its folder: in a folder of a user's own, it is a lock for that user's processes.</summary>
    ///<remarks>The operating system locks the file itself, so any path to it is the same lock: two spellings of one path, and a link to it too.</remarks>

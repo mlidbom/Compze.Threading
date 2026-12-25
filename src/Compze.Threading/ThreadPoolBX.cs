@@ -4,9 +4,6 @@ namespace Compze.Threading;
 /// timed out, or a log.</summary>
 public static class ThreadPoolBX
 {
-   //review-naming: ThreadPoolBX and ThreadPool.DescribeState, a static member of ThreadPool now. It was ThreadPoolCE.DescribeState in
-   //   Compze.Internals.SystemCE. In Compze.Threading, as the BCL's ThreadPool is in System.Threading. Chosen without asking (2026-12-10).
-
    extension(ThreadPool)
    {
       ///<summary>The thread pool's state right now, in one line for an exception message or a log: its threads, its pending and completed<br/>

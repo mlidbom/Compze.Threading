@@ -40,9 +40,6 @@ namespace Compze.Threading.Interprocess;
 
 public partial interface IProcessLockFamily
 {
-   //review-naming: IProcessLockFamily, for the process locks named within one folder.
-   //review-naming: IProcessLockFamily.New, the factory, as IProcessLock.New is named.
-
    public static IProcessLockFamily New(DirectoryInfo folder) => ...;
 
    IProcessLock CreateLock(string lockName);
@@ -273,7 +270,7 @@ its folder, its id, and the machine's id. That is about 30 lines; whether it kee
   keep there (`lock-domain.id`, `lock-domain.lock` and their runner locks), which they alone touch: their sweep reads
   only the folder's own files, not `locks`.
 - **The public way to name the folder** (Magnus's yes on topic `8c79ced0b998437584ea4df09efddb63`):
-  `ExactlyOnceEndpointBuilder.KeepTheTommandRunnerLocksIn(DirectoryInfo folder)`, marked `review-naming:`, declared at
+  `ExactlyOnceEndpointBuilder.KeepTheTommandRunnerLocksIn(DirectoryInfo folder)`, declared at
   most once, as `RetryPolicy` is. It replaces the internal `UseTestDirectoryForTommandRunnerLocks`, and Compze's testing
   host calls it instead. Its doc says:
   - **What the folder is:** where the endpoint's tommand runner lock domain is kept, its locks and its id. Every process

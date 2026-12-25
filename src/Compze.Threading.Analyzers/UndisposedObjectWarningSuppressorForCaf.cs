@@ -25,8 +25,6 @@ public sealed class UndisposedObjectWarningSuppressorForCaf : DiagnosticSuppress
 {
    const string UndisposedObjectWarning = "CA2000";
 
-   //review-naming: CompzeThreading1001 to CompzeThreading1004, the ids of the suppressions, which a consumer sees beside each warning
-   //   they suppress, in the build's log and in the IDE. Chosen without asking.
    static readonly SuppressionDescriptor DisposedThroughCafByTheNextStatement = new(
       "CompzeThreading1001",
       UndisposedObjectWarning,

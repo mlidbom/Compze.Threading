@@ -29,9 +29,6 @@ namespace Compze.Threading.Interprocess;
 /// <see cref="TimeoutException"/>.</remarks>
 public partial interface IProcessLockFamily
 {
-   //review-naming: IProcessLockFamily, for the process locks named within one folder.
-   //review-naming: IProcessLockFamily.New, the factory, as IProcessLock.New is named.
-
    ///<summary>The family of the process locks named within <paramref name="folder"/>, which must exist: every family made over that folder, in any<br/>
    /// process on the machine, is the same family.</summary>
    public static IProcessLockFamily New(DirectoryInfo folder) => new ProcessLockFamily(folder);

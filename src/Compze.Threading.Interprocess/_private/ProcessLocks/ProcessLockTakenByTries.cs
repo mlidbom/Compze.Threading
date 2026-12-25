@@ -7,8 +7,6 @@ namespace Compze.Threading.Interprocess._private.ProcessLocks;
 /// <see cref="IProcessLock.New"/> makes, or a lock of an <see cref="IProcessLockFamily"/>.</summary>
 abstract class ProcessLockTakenByTries : IProcessLock
 {
-   //review-naming: ProcessLockTakenByTries, for what IProcessLock.New's lock and a family's lock share: their four takes.
-
    const string Kind = "process lock";
 
    public IProcessLockHold? TryTake(string purpose, WaitTimeout waitTimeout, CancellationToken cancellationToken = default)

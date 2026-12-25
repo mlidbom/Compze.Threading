@@ -23,12 +23,8 @@ namespace Compze.Threading.Tasks;
 ///</remarks>
 public static class TaskRunBX
 {
-   //review-naming: TaskRunBX, Task.RunOnThreadPoolAsync and Task.RunOnDedicatedThreadAsync, and their parameters work, asyncWork and
-   //   blockingWork. They were TaskCE.RunAsync and TaskCE.RunOnDedicatedThreadAsync in Compze.Internals.SystemCE. Static members of Task now,
-   //   as Task.Run is, so that they show beside it, and callers never write this type's sname: a public TaskBX here would make TaskBX
-   //   ambiguous in each file that imports this namespace and another bux's TaskBX, such as Compze.Internals.SystemCE's TaskCE once Compze
-   //   marks it BX. RunOnThreadPoolAsync, not RunAsync, to pair with
-   //   RunOnDedicatedThreadAsync, and to say where the work runs. Chosen without asking (2026-12-10).
+   //Not TaskBX, as the convention for a type's extensions would have it: a public TaskBX here would be ambiguous in each file that
+   //also imports another TaskBX, such as Compze.Internals.SystemBX's.
 
    extension(Task)
    {

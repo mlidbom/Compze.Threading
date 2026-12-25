@@ -12,9 +12,6 @@ namespace Compze.Threading.Interprocess;
 ///<remarks>The cancellation and lock restoration guarantees of <see cref="IAwaitableCriticalSection"/> apply across processes.</remarks>
 public partial interface IAwaitableMutex : IAwaitableCriticalSection, IDisposable
 {
-   //review-naming: file, the parameter of every factory of a primitive whose identity is a file: IAwaitableMutex.NewGlobal,
-   //   IAwaitableProcessShared.NewGlobal, IInterprocessObject.NewGlobal and IProcessLock.New.
-
    ///<summary>Returns the <see cref="IAwaitableMutex"/> whose identity is <paramref name="file"/>, which synchronizes every process on the machine,<br/>
    /// whichever user's and in whichever login session, that opens one over the same file. The file is where the mutex keeps its signal, which<br/>
    /// waiters poll; its folder must exist. Different files are different mutexes.</summary>

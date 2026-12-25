@@ -4,10 +4,8 @@ namespace Compze.Threading.Tasks;
 /// <see cref="WaitTimeout"/> that says whether the task finished.</summary>
 public static class TaskWaitBX
 {
-   //review-naming: TryWaitAsync, as TryAwaitAsync waits at most its WaitTimeout for a condition and says whether it held. TaskWaitBX, not
-   //   TaskBX as the convention for a type's extensions would have it: this repository's specification harness has a TaskBX of its own,
-   //   as Compze.Internals.SystemCE has a TaskCE that Compze is to mark BX, which a public TaskBX here would make ambiguous in every file
-   //   that imports both namespaces. Callers never write the type's sname. Both chosen without asking.
+   //Not TaskBX, as the convention for a type's extensions would have it: a public TaskBX here would be ambiguous in each file that
+   //also imports another TaskBX, such as Compze.Internals.SystemBX's.
 
    extension(Task @this)
    {
