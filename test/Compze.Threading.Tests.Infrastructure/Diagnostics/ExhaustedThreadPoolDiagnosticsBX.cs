@@ -6,6 +6,7 @@ namespace Compze.Threading.Tests.Infrastructure.Diagnostics;
 /// from a <see cref="TestProcessDump"/>.</summary>
 public static class ExhaustedThreadPoolDiagnosticsBX
 {
+   //refactor: Rename to ExhaustedThreadPoolDiagnosticsExtensions: BX marks extensions of another library's type, and ExhaustedThreadPool is ours.
    extension(ExhaustedThreadPool)
    {
       ///<summary>Like <see cref="ExhaustedThreadPool.Run{TResult}"/>, except that when <paramref name="call"/> is late it writes a<br/>

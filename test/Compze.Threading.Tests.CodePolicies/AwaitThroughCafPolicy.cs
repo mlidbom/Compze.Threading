@@ -82,6 +82,8 @@ public static partial class AwaitThroughCafPolicy
    /// Compze.SystemBX, conveniences over the BCL, stays below Compze.Threading, so that every library here may use it.</summary>
    static readonly IReadOnlySet<string> LibrariesThatMustNotDependOnCompzeThreading = new HashSet<string>(StringComparer.Ordinal)
    {
+      //refactor: Remove the libraries of Compze.Utilities from this list, and Compze.Must from LibrariesThatAwaitThroughCaf: this policy judges only
+      //   this repository's libraries, and those have been in Compze.Utilities' repository since Compze.Threading moved out of it.
       "Compze.Internals.Contracts", "Compze.Unit", "Compze.Underscore", "Compze.SystemBX", "Compze.xUnit", "Compze.xUnitBDD", "Compze.xUnitMatrix", "Compze.Threading.Analyzers"
    };
 

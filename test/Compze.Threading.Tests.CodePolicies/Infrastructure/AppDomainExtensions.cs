@@ -4,6 +4,7 @@ namespace Compze.Threading.Tests.CodePolicies.Infrastructure;
 
 static class AppDomainExtensions
 {
+   //refactor: Rename to AppDomainBX: our C# rule gives the extensions of another library's type, such as the BCL's AppDomain, the suffix BX.
    extension(AppDomain @this)
    {
       ///<summary>Every loaded assembly of a project of <see cref="ThisRepository"/>, libraries and test projects alike: the set the<br/>

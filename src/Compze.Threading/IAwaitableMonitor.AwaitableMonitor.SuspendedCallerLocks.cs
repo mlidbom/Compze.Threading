@@ -6,11 +6,11 @@ public partial interface IAwaitableMonitor
 {
    partial class AwaitableMonitor
    {
-      //refactor: This is a record struct, which our C# rule "No records" forbids. Make it an ordinary readonly struct: nothing compares its values.
       ///<summary>The outer scopes a synchronous condition wait released. Other threads use their own scopes while these<br/>
       /// are suspended, so a failed restoration can invalidate exactly the scopes the caller lost.</summary>
       readonly record struct SuspendedCallerLocks(ReadLock ReadLock, UpdateLock UpdateLock, int Levels)
       {
+         //refactor: This is a record struct, which our C# rule "No records" forbids. Make it an ordinary readonly struct: nothing compares its values.
          internal void Restore(AwaitableMonitor monitor, LockTimeout timeout, bool interrupted, CancellationToken waitCancellation)
          {
             try
