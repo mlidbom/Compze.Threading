@@ -6,7 +6,7 @@ function C-Wait-ForReleaseToFinishPublishing {
     .DESCRIPTION
     Follows a Publish run, .github/workflows/publish.yml, which C-Release starts. Returns as soon as its shared-feed and
     github-releases jobs have succeeded: consumers can then restore the release from the shared feed. Nothing waits for the
-    nuget-org job, which fails until nuget.org trusts this repository's publishing.
+    nuget-org job, which pushes the release to nuget.org.
 
     Throws with the run's URL when a job it waits on fails or is skipped, or after 15 minutes.
 
