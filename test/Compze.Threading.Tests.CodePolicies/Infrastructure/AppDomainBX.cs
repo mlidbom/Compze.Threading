@@ -2,9 +2,8 @@ using System.Reflection;
 
 namespace Compze.Threading.Tests.CodePolicies.Infrastructure;
 
-static class AppDomainExtensions
+static class AppDomainBX
 {
-   //refactor: Rename to AppDomainBX: our C# rule gives the extensions of another library's type, such as the BCL's AppDomain, the suffix BX.
    extension(AppDomain @this)
    {
       ///<summary>Every loaded assembly of a project of <see cref="ThisRepository"/>, libraries and test projects alike: the set the<br/>
@@ -15,13 +14,6 @@ static class AppDomainExtensions
          [
             .. @this.GetAssemblies()
                     .Where(IsOfThisRepository)
-         ];
-
-      ///<summary>Every type in <see cref="AllAssembliesOfThisRepository"/>.</summary>
-      public IReadOnlyList<Type> AllTypesOfThisRepository() =>
-         [
-            .. @this.AllAssembliesOfThisRepository()
-                    .SelectMany(assembly => assembly.GetTypes())
          ];
 
       ///<summary>The loaded assemblies of this repository's libraries — the shipped packages the code policies govern.<br/>
