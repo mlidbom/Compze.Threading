@@ -1,8 +1,11 @@
 namespace Compze.Threading.Testing;
 
-///<summary>A snapshot of a thread's state captured when passing through an <see cref="IThreadGate"/>.</summary>
+///<summary>A snapshot of a thread's state, taken when the thread arrives at an <see cref="IThreadGate"/>, before it waits for the gate to open.</summary>
 public class ThreadSnapshot
 {
-   ///<summary>The <see cref="TransactionSnapshot"/> of the thread at the time it passed through the gate, or null if no transaction was active.</summary>
+   ///<summary>The <see cref="TransactionSnapshot"/> of the thread's ambient transaction when the thread arrived at the gate. Null if:<br/>
+   /// - there was no ambient transaction<br/>
+   /// - the ambient <see cref="System.Transactions.TransactionScope"/> had completed, even if its transaction was still active<br/>
+   /// A transaction that had been rolled back or committed, but not disposed, has a snapshot.</summary>
    public TransactionSnapshot? Transaction { get; } = TransactionSnapshot.TakeSnapshot();
 }

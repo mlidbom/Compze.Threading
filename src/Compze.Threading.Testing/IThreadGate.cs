@@ -43,7 +43,8 @@ public partial interface IThreadGate : IThreadGateVisitor
    ///<summary>Sets <see cref="IsOpen"/> to false, making all callers to <see cref="IThreadGateVisitor.AwaitPassThrough()"/> block.</summary>
    IThreadGate Close();
 
-   ///<summary>Injects an action that will be called at the end of every <see cref="IThreadGateVisitor.AwaitPassThrough()"/> invocation.</summary>
+   ///<summary>Injects an action that will be called at the end of every <see cref="IThreadGateVisitor.AwaitPassThrough()"/> and <see cref="IThreadGateVisitor.AwaitPassThroughAsync()"/> invocation,<br/>
+   /// with the <see cref="ThreadSnapshot"/> that was taken when the thread arrived at the gate.</summary>
    IThreadGate SetPostPassThroughAction(Action<ThreadSnapshot> action);
 
 #pragma warning disable CA1068 // Magnus, topic 70 (2026-12-02): callers pass the optional timeout or condition expression more rarely than the cancellation token.
@@ -83,6 +84,6 @@ public partial interface IThreadGate : IThreadGateVisitor
    ///<summary>The timeout used in calls to <c>Await*</c> methods if the <c>timeout</c> passed is null. </summary>
    WaitTimeout WaitTimeout { get; }
 
-   ///<summary>A <see cref="ThreadSnapshot"/> for each thread that has exited <see cref="IThreadGateVisitor.AwaitPassThrough()"/>. Can be used to examine the order of threads passing through, and their state at the time, such as whether they were executing a transaction.</summary>
+   ///<summary>A <see cref="ThreadSnapshot"/> for each thread that has exited <see cref="IThreadGateVisitor.AwaitPassThrough()"/>. Can be used to examine the order of threads passing through, and the state each was in when it arrived at the gate, such as its ambient transaction.</summary>
    IReadOnlyList<ThreadSnapshot> PassedThrough { get; }
 }
