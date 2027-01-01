@@ -131,8 +131,6 @@ jobs:
           done
 
   nuget-org:
-    # todo: After the next release, check that this job succeeded, and delete this comment. The job was paused until 2026-12-31 and
-    #   hasn't run in this repository's workflow yet. C-Release doesn't wait for it, so a failure shows only in the run.
     needs: pack
     runs-on: ubuntu-latest
     permissions:
