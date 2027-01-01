@@ -43,6 +43,20 @@ public class A_pass_through_an_open_ThreadGate : UniversalTestBase
       [XF] public void has_a_ThreadSnapshot_with_the_IsolationLevel_of_the_transaction() => (ThreadSnapshot.Transaction?.IsolationLevel).Must().Be(IsolationLevel.ReadCommitted);
    }
 
+   public class within_a_disposed_transaction : A_pass_through_an_open_ThreadGate
+   {
+      public within_a_disposed_transaction()
+      {
+         var transaction = new CommittableTransaction();
+         using var scope = new TransactionScope(transaction);
+         transaction.Dispose();
+         _gate.AwaitPassThrough();
+      }
+
+      [XF] public void succeeds() => _gate.Passed.Must().Be(1);
+      [XF] public void has_a_ThreadSnapshot_without_a_transaction() => ThreadSnapshot.Transaction.Must().BeNull();
+   }
+
    public class within_a_completed_TransactionScope_that_has_a_transaction : A_pass_through_an_open_ThreadGate
    {
       public within_a_completed_TransactionScope_that_has_a_transaction()

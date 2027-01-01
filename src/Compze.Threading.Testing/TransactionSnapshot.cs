@@ -8,12 +8,18 @@ public class TransactionSnapshot(Transaction transaction)
    ///<summary>The <see cref="System.Transactions.IsolationLevel"/> of the transaction at the time the snapshot was taken.</summary>
    public IsolationLevel IsolationLevel { get; } = transaction.IsolationLevel;
 
-   internal static TransactionSnapshot? TakeSnapshot() => GetUsableAmbientTransaction() is {} transaction ? new TransactionSnapshot(transaction) : null;
+   ///<summary>Null when the thread has no transaction that it can use: no ambient one, one whose <see cref="TransactionScope"/> has completed, or a disposed one.</summary>
+   internal static TransactionSnapshot? TakeSnapshot() => GetAmbientTransaction() is {} ambientTransaction ? TakeSnapshotUnlessDisposed(ambientTransaction) : null;
 
-   ///<summary>Null without an ambient transaction, and in a <see cref="TransactionScope"/> that has completed, where .NET lets nobody use the transaction.</summary>
-   static Transaction? GetUsableAmbientTransaction()
+   static Transaction? GetAmbientTransaction()
    {
       try { return Transaction.Current; }
       catch(InvalidOperationException) { return null; } //The ambient TransactionScope has completed. No public API of .NET tells whether it has.
+   }
+
+   static TransactionSnapshot? TakeSnapshotUnlessDisposed(Transaction transaction)
+   {
+      try { return new TransactionSnapshot(transaction); }
+      catch(ObjectDisposedException) { return null; } //Happens in background work when the TransactionScope it inherited disposes the transaction after GetAmbientTransaction has returned it.
    }
 }
