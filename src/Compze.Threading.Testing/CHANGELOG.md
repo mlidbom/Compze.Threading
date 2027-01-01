@@ -15,7 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   - the ambient `TransactionScope` had completed, even if its transaction was still active
   - the transaction was disposed
 - **The documentation comments of `ThreadSnapshot` state when it is taken:** when the thread arrives at the gate, before it waits for
-  the gate to open. They said when it passes, which was never so.
+  the gate to open. They said when it passes, which was never so. Those of `AwaitPassThrough` and `AwaitPassThroughAsync` state that
+  the wait also ends with a `ConditionWaitTimeoutException`, when the gate's `WaitTimeout` expires, and that such a visitor leaves the
+  queue without passing, as a cancelled one does.
 - **Every example in the README compiles.** One of them used `IThreadGate.FailTransactionOnPreparePostPassThrough`, which 0.19.0-alpha
   removed.
 

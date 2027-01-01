@@ -1,3 +1,5 @@
+using Compze.Threading.Exceptions;
+
 namespace Compze.Threading.Testing;
 
 ///<summary>
@@ -16,7 +18,8 @@ public interface IThreadGateVisitor
    /// </summary>
    Unit AwaitPassThrough() => AwaitPassThrough(CancellationToken.None);
 
-   ///<summary>Waits for passage until admitted or cancelled. A cancelled visitor leaves the queue without passing.</summary>
+   ///<summary>Waits for passage until admitted or cancelled, or until the gate's <see cref="IThreadGate.WaitTimeout"/> expires, and then throws a <see cref="ConditionWaitTimeoutException"/>.<br/>
+   /// A visitor that is cancelled or times out leaves the queue without passing.</summary>
    Unit AwaitPassThrough(CancellationToken cancellationToken);
 
    ///<summary>
@@ -29,6 +32,7 @@ public interface IThreadGateVisitor
    /// </summary>
    Task AwaitPassThroughAsync() => AwaitPassThroughAsync(CancellationToken.None);
 
-   ///<summary>Waits for passage until admitted or cancelled. A cancelled visitor leaves the queue without passing.</summary>
+   ///<summary>Waits for passage until admitted or cancelled, or until the gate's <see cref="IThreadGate.WaitTimeout"/> expires, and then throws a <see cref="ConditionWaitTimeoutException"/>.<br/>
+   /// A visitor that is cancelled or times out leaves the queue without passing.</summary>
    Task AwaitPassThroughAsync(CancellationToken cancellationToken);
 }

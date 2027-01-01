@@ -86,7 +86,7 @@ This is the key pattern for testing blocking behavior deterministically:
 | `Passed`    | Threads that have passed through                    |
 | `IsOpen`    | Whether the gate is currently open                  |
 
-`Requested == Queued + Passed` holds unless a call was cancelled: a cancelled thread leaves the queue without passing.
+`Requested == Queued + Passed` holds unless a call was cancelled or timed out: such a thread leaves the queue without passing.
 
 ### Awaiting State
 
