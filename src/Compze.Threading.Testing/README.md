@@ -10,10 +10,10 @@ An `IThreadGate` is a point that threads pass through by calling `AwaitPassThrou
 
 ```csharp
 // Closed gate — threads calling AwaitPassThrough() will block
-var myGate = IThreadGate.NewClosed(WaitTimeout.Seconds(5), "myGate");
+var closedGate = IThreadGate.NewClosed(WaitTimeout.Seconds(5), "closedGate");
 
 // Open gate — threads pass through immediately (useful as instrumentation)
-var myGate = IThreadGate.NewOpen(WaitTimeout.Seconds(5), "myGate");
+var openGate = IThreadGate.NewOpen(WaitTimeout.Seconds(5), "openGate");
 ```
 
 The timeout is how long awaiting operations will wait before throwing. The name appears in diagnostics and logging.
@@ -86,14 +86,14 @@ This is the key pattern for testing blocking behavior deterministically:
 | `Passed`    | Threads that have passed through                    |
 | `IsOpen`    | Whether the gate is currently open                  |
 
-`Requested == Queued + Passed` always holds.
+`Requested == Queued + Passed` holds unless a call was cancelled: a cancelled thread leaves the queue without passing.
 
 ### Awaiting State
 
 You can await any condition of the gate using TryAwait or Await manually:
 ```csharp
 gate.TryAwait(it => it.Passed > 2, WaitTimeout.Seconds(1)).Must().BeTrue(); //All TryAwait* methods Returns false on failure
-gate.Await(it => it.Passed > 2, WaitTimeout.Seconds(1)); //All Await* methods throw on failure
+gate.Await(it => it.Passed > 2, timeout: WaitTimeout.Seconds(1)); //All Await* methods throw on failure
 ```
 
 For all the common needs there are predefined convenience methods
@@ -139,12 +139,30 @@ Inject behavior that runs immediately after a thread passes through the gate —
 // Throw an exception in the handler
 gate.ThrowPostPassThrough(new IntentionalException());
 
-// Fail the current transaction (for testing exactly-once delivery)
-gate.FailTransactionOnPreparePostPassThrough(new Exception("deliberate failure"));
-
 // Custom action with access to the ThreadSnapshot
-gate.SetPostPassThroughAction(snapshot => Log($"Thread passed: {snapshot}"));
+gate.SetPostPassThroughAction(snapshot => Log($"Isolation level: {snapshot.Transaction?.IsolationLevel}"));
+
+// Fail the current transaction when it prepares to commit (for testing exactly-once delivery)
+gate.SetPostPassThroughAction(_ => Transaction.Current!.EnlistVolatile(new FailsOnPrepare(), EnlistmentOptions.None));
 ```
+
+The last one uses `System.Transactions`, and this class of yours:
+
+```csharp
+class FailsOnPrepare : IEnlistmentNotification
+{
+   public void Prepare(PreparingEnlistment preparingEnlistment) => preparingEnlistment.ForceRollback(new Exception("deliberate failure"));
+   public void Commit(Enlistment enlistment) => enlistment.Done();
+   public void Rollback(Enlistment enlistment) => enlistment.Done();
+   public void InDoubt(Enlistment enlistment) => enlistment.Done();
+}
+```
+
+The `ThreadSnapshot` is taken when the thread arrives at the gate, before it waits for the gate to open. Its `Transaction` is null if:
+
+- there was no ambient transaction
+- the ambient `TransactionScope` had completed, even if its transaction was still active
+- the transaction was disposed
 
 ### ExecuteWithExclusiveLockWhen
 
@@ -164,7 +182,7 @@ Pairs an entrance gate and an exit gate around a block of code. Lets you control
 ```csharp
 var section = IGatedCodeSection.NewClosed(WaitTimeout.Seconds(5), "mySection");
 
-// Threads enter the section by calling Enter()
+// Threads pass through the section by calling Execute()
 runner.Start(() => section.Execute(() => DoWork()));
 ```
 
@@ -174,7 +192,7 @@ Since both gates start closed, the thread blocks at the entrance. You then contr
 // Let one thread enter, observe it reach the exit gate
 section.LetOneThreadEnterAndReachExit();
 
-// The thread is now inside DoWork(), blocked at the exit gate
+// The thread has run DoWork(), and is now blocked at the exit gate
 section.EntranceGate.Passed.Must().Be(1);
 section.ExitGate.Queued.Must().Be(1);
 
@@ -214,14 +232,15 @@ section.ExitGate.AwaitPassedThroughCountEqualTo(1);
 
 ## TestingTaskRunner
 
-Runs the actors of a test and ensures they all complete successfully within a timeout. On dispose it rethrows the exception of the first
-actor that failed, or throws a `TimeoutException` if they don't all complete in time.
+Runs the actors of a test and ensures they all complete successfully within a timeout. On dispose it rethrows the exception of the
+actor that failed, or throws an `AggregateException` of all their exceptions if several failed, or a `TimeoutException` if they don't all
+complete in time.
 A synchronous action runs on a dedicated thread, since it typically blocks, at a gate or in the code under test, and a blocked
 thread-pool thread is one the code under test can't run on. An async function runs on the thread pool, since it holds no thread while
 it awaits.
 
 ```csharp
-using var runner = TestingTaskRunner.Create(10.Seconds());
+using var runner = TestingTaskRunner.Create(TimeSpan.FromSeconds(10));
 
 runner.Start(() => DoWork());
 runner.Start(
@@ -231,10 +250,9 @@ runner.Start(
 runner.Start(async () => await DoSomethingAsync());
 
 // RunAsync returns the actor's task, for a test that awaits that actor itself.
-await runner.RunAsync(() => DoWork()).WaitAsync(5.Seconds());
+await runner.RunAsync(() => DoWork()).WaitAsync(TimeSpan.FromSeconds(5));
 
-// On Dispose: waits for every actor to complete within the timeout,
-// rethrows the exception of the first that failed, or throws a TimeoutException
+// On Dispose: waits for every actor to complete within the timeout, and throws if any failed or didn't complete
 ```
 
 ## ExhaustedThreadPool
@@ -321,30 +339,30 @@ await Task.Run(() => ExhaustedThreadPool.Run(() => connection.Query(sql)));
 A realistic example testing that a blocking method does not return until explicitly unblocked:
 
 ```csharp
-[XF] public void does_not_return_until_signal_is_raised()
+[XF] public void Wait_does_not_return_until_the_signal_is_set()
 {
-   using var signal = new InterprocessSignal(name, global: true);
+   using var signal = new ManualResetEventSlim();
    var beforeAwaitingGate = IThreadGate.NewOpen(WaitTimeout.Seconds(5));
    var afterAwaitingGate  = IThreadGate.NewOpen(WaitTimeout.Seconds(5));
 
    _runner.Start(() =>
    {
       beforeAwaitingGate.AwaitPassThrough();     // instrumentation: "I'm about to block"
-      signal.TryAwait(TimeSpan.FromSeconds(2));  // the blocking call under test
+      signal.Wait();                             // the blocking call under test
       afterAwaitingGate.AwaitPassThrough();      // instrumentation: "I've unblocked"
    });
 
-   // 1. Confirm the thread has entered TryAwait
+   // 1. Confirm the thread has entered Wait
    beforeAwaitingGate.AwaitPassedThroughCountEqualTo(1);
 
-   // 2. Prove TryAwait is still blocking
+   // 2. Prove Wait is still blocking
    afterAwaitingGate.TryAwaitPassedThroughCountEqualTo(1, WaitTimeout.Milliseconds(50))
                     .Must().BeFalse();
 
    // 3. Trigger the unblock
-   signal.Raise();
+   signal.Set();
 
-   // 4. Confirm TryAwait returned
+   // 4. Confirm Wait returned
    afterAwaitingGate.AwaitPassedThroughCountEqualTo(1);
 }
 ```
