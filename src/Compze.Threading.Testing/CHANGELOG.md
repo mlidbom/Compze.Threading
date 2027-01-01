@@ -4,6 +4,21 @@ All notable changes to Compze.Threading.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.31.1-alpha
+
+- **Fixed: a thread can pass an `IThreadGate` when its ambient transaction can no longer be used.** `AwaitPassThrough` and
+  `AwaitPassThroughAsync` threw an `InvalidOperationException`, "The current TransactionScope is already complete.", when the ambient
+  `TransactionScope` had completed, and an `ObjectDisposedException` when the transaction was disposed. Background work that was started
+  in a scope inherits the scope, so a test with such work failed now and then, depending on when it reached the gate.
+- **`ThreadSnapshot.Transaction` is null in these cases:**
+  - there was no ambient transaction, as before
+  - the ambient `TransactionScope` had completed, even if its transaction was still active
+  - the transaction was disposed
+- **The documentation comments of `ThreadSnapshot` state when it is taken:** when the thread arrives at the gate, before it waits for
+  the gate to open. They said when it passes, which was never so.
+- **Every example in the README compiles.** One of them used `IThreadGate.FailTransactionOnPreparePostPassThrough`, which 0.19.0-alpha
+  removed.
+
 ## 0.31.0-alpha
 
 - **Added `ExhaustedThreadPool`,** which proves that a synchronous call needs no thread-pool thread, and so hides no wait for async
